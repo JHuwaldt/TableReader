@@ -1,0 +1,99 @@
+README for:  Table Reader
+Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Version:  1.8.0
+Date:  May 9, 2008
+Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
+
+
+Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several ASCII table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
+
+FDA stands for "Function Data Handling System ASCII". FDA is the most complete ASCII format that this program supports. It allows for any number of tables per file, with any number of dimensions per table, and it allows for both table level and file level comments (which are currently ignored by the table classes implemented in Table Reader).
+
+CSV stands for "Comma Separated Value". The CSV format is convenient for moving tables to and from Excel, but it requires that all the tables in the file have the exact same set of breakpoints and has only file level notes (not table level) that are contained in 4 lines of header at the start of the file.
+
+The NASA 2,3,or 4 argument table file is a name list format that only works with tables that have dimensions between 2 and 4. It does allow for table level notes, but not file level.
+
+The SAV file formats are specific to ART's (Advanced Rotorcraft Technology's) FlightLab simulation system (http://www.flightlab.com/).  These formats are only useful when working with FlightLab and are not useful for any other purpose.  Per FlightLab's requirements, they are hard coded with certain table names and relationships.  There are actually two different FlightLab SAV formats supported:  2D airfoil aero data SAV files and 3D uniform fuselage aero data SAV files.
+
+C81 airfoil aerodynamics tables are data tables used to provide airfoil aerodynamics data to the Bell C81 helicopter simulation system.  Table Reader assumes that there are three tables per file and that they are (in order):  sectional cl, cd, and cm.  Each of these three tables can have a different set of Mach and angle of attack breakpoints.
+
+POST and OTIS (http://otis.grc.nasa.gov/background.html) are trajectory optimization programs commonly used in the U.S. aerospace industry.
+
+S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hypersonic impact angle method that has a long history.  This program attempts to read tables from S/HABP Mark V print files, but will not work with S&C derivatives or overly complex combinations of cases.
+
+
+Revision History:
+
+Version: 1.8.0	9-MAY-2009
+Completely rewrote the table manipulation library from scratch.  This was done to support another project, but the results of that effort are being published here.  The new library uses JScience (http://jscience.org/) and, other than the FTableReader instances, is realtime safe.  Other changes: Tables can now be written out in OTIS table format, and a simple ability to read the output from S/HABP has been added, but it is extremely limited in what it can handle.
+
+Version: 1.7.0	4-JAN-2009
+Added support for saving plotted tables as Scaled Vector Graphics (SVG) files using the Apache Batik library (http://xmlgraphics.apache.org/batik/).  Corrected a bug with reading POST tables with zero dimensions (zero dimension tables--constants--are now ignored).  Added support for reading and writing POST tables with 3 independent variables.
+
+Version: 1.6.0	14-DEC-2008
+Added support for reading and writing POST table files.
+
+Version: 1.5.0	17-FEB-2008
+Added a completely new plotting package which allows interactive axis scaling (by dragging the mouse in the plot area), printing of plots and saving plots to a PNG file. Also added the ability to cross-plot data on tables with more than one independent variable. The project build process is now Apache Ant (http://ant.apache.org/) based.
+
+Version: 1.4.1	3-MAY-2005
+Increased the number of fraction digits in FDA output files from 4 to 5.
+Fixed a problem with the frameless menu bar on MacOS X.
+
+Version: 1.4.0	18-JUN-2004
+Installer will now work with Windows XP.
+New pluggable architecture makes adding new table readers/writers easy.
+Started using a new library that improves  MacOS X integration.Ê As a side-effect, the application on any platform has a "Windows" menu that can be used to navigate between all open windows.
+Dropped support for the "tblz" file format. ÊIf you have any files in this format, they will need to be converted to an ASCII format such as FDA before upgrading to this version.
+
+
+Version: 1.3.1	16-NOV-2002
+Added the ability to read C81 airfoil aero table files. I do not plan on adding the ability to write C81 format  files unless someone requests it.
+
+Version: 1.3.0	25-OCT-2002
+Added ability to view tables in tabular form and copy  table contents to the clipboard for pasting into a  spreadsheet like Excel.
+Fixed a bug with writing out CSV files where a comma was  added, incorrectly, to numbers greater than 1000.
+Made the program more MacOS X friendly (about box, better  menu integration, etc).
+Program first came under the GLP license.
+
+Version 1.2.4	08-SEP-2002
+ixed a bug in reading FlightLab Airfoil SAV files that  was introduced in version 1.2.2.
+
+Version 1.2.3	12-AUG-2002
+Fixed a serious bug introduced in Version 1.2.2 that caused the program to ignore the name of the file to save tables to provided by the user (it would just overwrite the  file last opened).
+
+Version 1.2.2	10-AUG-2002
+Learned that FlightLab Fuselage 2D uniform tables can come in any order in the SAV file. Modified the SAV file reader to reflect this reality.
+Removed the Swing file chooser that was being used and replaced it with the old AWT file chooser. It works for this application and looks better and is better behaved on most platforms -- especially MacOS X.
+
+Version 1.2.1	27-MAY-2002
+Added support for ART FlightLab SAV files. Picked up new version of plotting library that fixes a bug with plotting one-dimensional tables.
+
+Version 1.2.0	24-NOV-2001
+Added support for MacOS X application bundles.
+
+
+Legal notice:
+Table Reader functional table reading and writing program.
+Copyright (C) 2000-2009  Joseph A. Huwaldt <jhuwaldt@mac.com>
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.  Or visit the Free Software Foundation's web site:
+    http://www.gnu.org/copyleft/gpl.html
+
+Some of the code for this program is protected by the GNU Lesser General Public License.  You can find a copy of this license included with the program and with the source code.
+
+Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html).  You can find a copy of this license included with the program and with the source code.
+
+The source code for this program is available for download here:
+http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
+
+Feel free to contact me if you have any problems or questions about this program.
+
+Ad astra,
+
+Joseph A. Huwaldt
+jhuwaldt@mac.com

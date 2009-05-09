@@ -1,0 +1,569 @@
+/*
+*   OTISTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
+*
+*   Copyright (C) 2008-2009 by Joseph A. Huwaldt
+*   All rights reserved.
+*   
+*   This library is free software; you can redistribute it and/or
+*   modify it under the terms of the GNU Lesser General Public
+*   License as published by the Free Software Foundation; either
+*   version 2 of the License, or (at your option) any later version.
+*   
+*   This library is distributed in the hope that it will be useful,
+*   but WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+*   Library General Public License for more details.
+*
+*  You should have received a copy of the GNU Lesser General Public License
+*  along with this program; if not, write to the Free Software
+*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+*  Or visit:  http://www.gnu.org/licenses/lgpl.html
+**/
+package jahuwaldt.js.tables;
+
+import java.io.*;
+import java.util.NoSuchElementException;
+import java.util.Date;
+import java.text.DateFormat;
+
+import javolution.text.Text;
+import javolution.text.TypeFormat;
+import javolution.text.TextBuilder;
+import javolution.util.FastTable;
+
+import org.jscience.mathematics.number.Float64;
+import org.jscience.mathematics.number.Integer64;
+import org.jscience.mathematics.vector.Float64Vector;
+
+import jahuwaldt.js.util.TextTokenizer;
+
+
+
+/**
+*  A class that provides methods for reading
+*  or writing an OTIS table (*.itd or *.dat) formatted multi-table file.
+*  These files are used by the OTIS trajectory simulation system to
+*  store aerodynamic and propulsion data among other things.  See
+*  OTIS documentation for more information.
+*
+*  <p>  Modified by:  Joseph A. Huwaldt    </p>
+*
+*  @author    Joseph A. Huwaldt    Date:  January 10, 2008
+*  @version   May 8, 2009
+**/
+public class OTISTableReader implements FTableReader {
+
+	//  The preferred file extension for files of this reader's type.
+	public static final String kExtension = "dat";
+
+	//  A brief description of the format read by this reader.
+	public static final String kDescription = "OTIS Table";
+
+	//	The character used to indicate that a line is commented out.
+	private static final String COMMENT = "*";
+	
+	//	The delimiters used when parsing the file.
+	private static final String DELIMITERS = "\t ,";
+	
+	//	The code that signfies the end of the table data.
+	private static final Text END = Text.intern("END");
+	
+	private static final String kParseErrMsg = "Error parsing OTIS table file on line #";
+
+	//	Wrap output after this many columns of numbers.
+	private static final int MAX_COLUMNS = 10;
+	
+	
+	/**
+	*  Returns a string representation of the object.  This will return a brief
+	*  description of the format read by this reader.
+	**/
+	public String toString() {
+		return kDescription;
+	}
+	
+	/**
+	*  Returns the preferred file extension (not including the ".") for files of
+	*  this reader's type.
+	**/
+	public String getExtension() {
+		return kExtension;
+	}
+	
+	/**
+	*  Method that determines if this reader can read data from the specified input stream.
+	*  Will return FTableReader.YES if the stream is recognized as an OTIS table file.
+	*
+	*  @param  name   The name of the file.
+	*  @param  input  An input stream containing the data to be read.  Any methods that
+	*                 read from this stream must first set a mark and then reset back to
+	*                 that mark before the method returns (even if it returns with an
+	*                 exception).
+	*  @return FTableReader.NO if the file is not recognized at all or FTableReader.MAYBE if the
+	*           filename extension is "*.itd" or "*.dat".
+	**/
+	public int canReadData(String name, BufferedInputStream input) throws IOException {
+		int response = NO;
+		
+		name = name.toLowerCase().trim();
+		if (name.endsWith(".dat") || name.endsWith(".itd"))
+			response = MAYBE;
+		
+		return response;
+	}
+	
+	/**
+	*  Returns true.  This class can write data to an OTIS table file.
+	**/
+	public boolean canWriteData() {
+		return true;
+	}
+	
+	/**
+	* Compares this object with the specified object for order based on the
+	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
+	* zero, or a positive integer as this object is less than, equal to, or
+	* greater than the specified object.
+	**/
+	public int compareTo(Object o) {
+		return this.toString().compareTo(o.toString());
+	}
+	
+	/**
+	*  Method that reads in OTIS table formatted data
+	*  from the specified input stream and returns that data as an
+	*  {@link FTableList} object.
+	*
+	*  @param   input  An input stream containing the OTIS table formatted data.
+	*  @return  An {@link FTableList} object that contains the data read
+	*           in from the specified stream.
+	*  @throws IOException If there is a problem reading the specified stream.
+	**/
+	public FTableList read(InputStream input) throws IOException {
+		
+		// Create a reader to translate the input stream.
+		LineNumberReader reader = new LineNumberReader( new InputStreamReader( input ) );
+		
+		FTableList db = readStream( reader );
+		
+		return db;
+	}
+
+	/**
+	*  Method for writing out all the data stored in the specified
+	*  list of {@link Float64Table} objects to the specified output
+	*  stream in OTIS table format.
+	*
+	*  @param   output  The output stream to which the data is to be written.
+	*  @param   tables  The list of Float64Table objects to be written out.
+	*  @throws IOException Always thrown as writing of this format is not yet supported.
+	**/
+	public void write( OutputStream output, FTableList tables ) throws IOException {
+		
+		//	Wrap the output stream in a PrintWriter.
+		PrintWriter out = new PrintWriter(output);
+		
+		//	Loop over all the tables in the table list, writing out each one in turn.
+		for (Float64Table table : tables) {
+			writeTable(out, table);
+		}
+		
+		//	Write "END" at the end.
+		out.println("END");
+		
+		//	Flush the output stream before leaving.
+		out.flush();
+	}
+
+	/**
+	*  Read in an OTIS table formatted multi-table stream and create
+	*  a new table database with the new files.
+	*
+	*  @param  in  A reader that reads in the characters from the input stream.
+	*  @return A table database containing the tables read in from the stream.
+	**/
+	private static FTableList readStream( LineNumberReader in ) throws IOException {
+		
+		// Create an empty table database.
+		FTableList db = FTableList.newInstance();
+
+		//	Read in the 1st line to see if there is any data.
+		in.mark(10240);
+		Text aLine = readLineNoComments(in);
+		if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+		
+		while (aLine != null && !aLine.trim().equals(END)) {
+			in.reset();
+			
+			//	Read a single table from the file.
+			Float64Table theTable = readSingleTable(in);
+			
+			//	Add this table to the table database.
+			db.add(theTable);
+			
+			//	Is there more data?
+			in.mark(10240);
+			aLine = readLineNoComments(in);
+			
+		}
+		
+        return db;
+	}
+
+
+	/**
+	*  Read a single table from an OTIS formatted table file.
+	*
+	*  @param  in  A file reader that reads in the characters from the file.
+	*  @return A table containing the data read in from the disk file.
+	**/
+	private static Float64Table readSingleTable( LineNumberReader in ) throws IOException {
+		Float64Table theTable = null;
+		
+		try {
+			//	Read in the table name.
+			Text aLine = readLineNoComments(in);
+			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+			Text tblName = aLine.trim();
+			
+			//	Read the table descriptor.
+			aLine = readLineNoComments(in);
+			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+			Text descriptor = aLine.trim();
+			
+			//	Read in the scale factor.
+			aLine = readLineNoComments(in);
+			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+			double scaleF = TypeFormat.parseDouble( aLine.trim() );
+			
+			//	Read in the number of terms.
+			aLine = readLineNoComments(in);
+			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+			int numTerms = TypeFormat.parseInt( aLine.trim() );
+			if (numTerms != 1) throw new IOException("Reading of multiple term tables not supported for table \"" + tblName + "\".");
+			
+			//	Skip in the number of term 1 coefficients.
+			aLine = readLineNoComments(in);
+			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+		
+			//	Read in the number of independent variables in the table.
+			aLine = readLineNoComments(in);
+			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+			int numIndep = TypeFormat.parseInt( aLine.trim() );
+			if (numIndep < 1) throw new IOException("Must be at least 1 independent variable in table \"" + tblName + "\".");
+			
+			//	Loop over all the independent variables.
+			FastTable<Text> indepNames = FastTable.newInstance();
+			FastTable<Integer64> elemPerDim = FastTable.newInstance();
+			FastTable<Float64Vector> breakpoints = FastTable.newInstance();
+			TextTokenizer tokenizer = TextTokenizer.newInstance();
+			tokenizer.setDelimiters(DELIMITERS);
+			for (int i=0; i < numIndep; ++i) {
+				
+				//	Read in the name of the independent variable.
+				aLine = readLineNoComments(in);
+				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+				indepNames.add(aLine.trim());
+				
+				//	Read in the number of breakpoints in this independent variable.
+				aLine = readLineNoComments(in);
+				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+				int numBP = TypeFormat.parseInt( aLine.trim() );
+				elemPerDim.add(Integer64.valueOf(numBP));
+				FastTable<Float64> dimBreakpoints = FastTable.newInstance();
+				
+				//	Loop over and read in all the breakpoints.
+				int count = 0;
+				while (count < numBP) {
+					aLine = readLineNoComments(in);
+					if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+					
+					tokenizer.setText(aLine);
+					for (Text token : tokenizer) {
+						token = token.trim();
+						Float64 value = Float64.valueOf( token );
+						dimBreakpoints.add(value);
+						++count;
+					}
+					
+				}
+				
+				breakpoints.add(Float64Vector.valueOf(dimBreakpoints));
+				FastTable.recycle(dimBreakpoints);
+			}	//	Next i
+			TextTokenizer.recycle(tokenizer);	tokenizer = null;
+			
+			
+			//	Create an n-dimensional array to hold the dependent data.
+			Float64NDimArray depData = Float64NDimArray.newInstance( elemPerDim );
+			FastTable.recycle(elemPerDim);	elemPerDim = null;
+			
+			//	Recursively read in the dependent data.
+			FastTable<Integer64> indep = FastTable.newInstance();
+			for (int i=0; i < numIndep; ++i)	indep.add(Integer64.ZERO);
+			rReadData( numIndep - 1, in, indep, depData, breakpoints, scaleF );
+			
+			// Create a new floatTable object using this information.
+			theTable = Float64Table.valueOf( tblName, indepNames, breakpoints, depData );
+			
+			//	Add some notes to the table.
+			theTable.addNote(descriptor);
+			
+			
+			//	Recycle the tables.
+			FastTable.recycle(indepNames);
+			FastTable.recycle(breakpoints);
+			FastTable.recycle(indep);
+			Float64NDimArray.recycle(depData);
+			
+		} catch( NoSuchElementException e) {
+			e.printStackTrace();
+			throw new IOException( kParseErrMsg + in.getLineNumber() + "." );
+		} catch( NumberFormatException e ) {
+			e.printStackTrace();
+			throw new IOException( kParseErrMsg + in.getLineNumber() + "." );
+		}
+
+		return theTable;
+	}
+
+	/**
+	*  Recursively read in arrays of dependent data from an OTIS table
+	*  formatted stream into the parameter depData.
+	*
+	*  @param  dim  The dimension (independent) we are currently looping through.
+	*               Should initially be set to the number of independent variables - 1.
+	*  @param  in   A file reader that reads in the characters from the file.
+	*  @param  indep    A list of indexes into the data table (independents).
+	*  @param  depData  The dependent data array we are reading into.
+	*  @param  breakpoints  The array of breakpoint arrays.
+	**/
+	private static void rReadData( int dim, LineNumberReader in, FastTable<Integer64> indep, Float64NDimArray depData,
+								FastTable<Float64Vector> breakpoints, double scaleF )
+										throws IOException, NumberFormatException, NoSuchElementException {
+		if ( dim == 0 ) {
+			// Reached the lowest dimension, indep[] is now ready.
+			// Read in an array.
+			for (int i=1; i < indep.size(); ++i)
+				System.out.println("indep(" + i + ") = " + indep.get(i));
+			readDataArray( in, indep, depData, breakpoints.get(dim).getDimension(), scaleF );
+		
+		} else {
+			
+			// Loop over all the breakpoints in this dimension.
+			for ( int i = 0; i < breakpoints.get(dim).getDimension(); ++i ) {
+				
+				// Fill in the required value for indep[] at this dimension.
+				indep.set(dim, Integer64.valueOf(i));
+				
+				// Go on to the next lower dimension.
+				rReadData( dim - 1, in, indep, depData, breakpoints, scaleF );
+			}
+		}
+	}
+
+
+	/**
+	*  Read a single array of dependent values from an OTIS table file stream.
+	*  The data read in is stored in the parameter depData.
+	*
+	*  @param  in       A file reader that reads in the characters from the file.
+	*  @param  indep    A list of indexes into the data table (independents).
+	*  @param  depData  The array of dependent values we are reading into.
+	*  @param  length   The length of most rapidly varying breakpoint array
+	*                   ( breakpoints.get(numDims-1).getDimension() ).
+	*  @param  scaleF   A scale factor used to pre-multiply all the data in the table.
+	**/
+	private static void readDataArray( LineNumberReader in, FastTable<Integer64> indep,
+									Float64NDimArray depData, int length, double scaleF )
+										throws IOException, NumberFormatException, NoSuchElementException {
+		
+		TextTokenizer tokenizer = TextTokenizer.newInstance();
+		tokenizer.setDelimiters(DELIMITERS);
+
+		try {
+			// Loop over all the breakpoints in the last indepenent (the array) and read in the array.
+			int count = 0;
+			while (count < length - 1) {
+				Text aLine = readLineNoComments(in);
+				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+				
+				tokenizer.setText(aLine);
+				for (Text token : tokenizer) {
+					token = token.trim();
+					double value = TypeFormat.parseDouble( token );
+					value *= scaleF;
+					indep.set(0, Integer64.valueOf(count));		//	indep[0] = count;
+					depData.set( indep, value );
+					++count;
+				}
+			}
+		
+		} catch (ArrayIndexOutOfBoundsException e) {
+			e.printStackTrace();
+			throw new IOException("Unexpected number of elements found on line #" + in.getLineNumber() + ".");
+			
+		} finally {
+			TextTokenizer.recycle(tokenizer);
+		}
+	}
+
+
+	/**
+	*  Reads a line of text from the supplied file reader stripping out any
+	*  lines that are commented out.
+	**/
+	private static Text readLineNoComments(LineNumberReader reader) throws IOException {
+	
+		String aLine = reader.readLine();
+		while ( aLine != null && (aLine.startsWith(COMMENT) || aLine.trim().equals("")) )
+			aLine = reader.readLine();
+		
+		return (aLine != null ? Text.valueOf(aLine) : null);
+	}
+	
+	/**
+	*  Write out a single table to the output print stream.
+	**/
+	private void writeTable(PrintWriter out, Float64Table table) throws IOException {
+		
+		//	Write out any table notes first.
+		int numNotes = table.numberOfNotes();
+		if (numNotes > 0) {
+			for (Text note : table.getAllNotes()) {
+				out.println("*******************************************");
+				out.print("*  ");
+				out.println(note);
+				out.println("*******************************************");
+			}
+		}
+		
+		//	Write out the table name.
+		Text tblName = Text.valueOf(table.getName());
+		if (tblName.length() > 8)	tblName = tblName.subtext(0,8);
+		out.println(tblName);
+		
+		//	Write out the table descriptor (if there is one), otherwise just the table name again.
+		if (numNotes > 0) {
+			Text descriptor = table.getNote(0);
+			if (descriptor.length() > 8)	descriptor = descriptor.subtext(0,8);
+			out.println(descriptor);
+			
+		} else
+			out.println(tblName);
+		
+		//	Write out the scale factor (always 1).
+		out.println("1.");
+		
+		//	Write out the number of terms (always 1).
+		out.println("1");
+		
+		//	Write out the number of tabular coefficients.
+		out.println("NCOEF 1");
+		
+		//	Write out the number of dimensions.
+		int numIndep = table.getDimensions();
+		if (numIndep > 5)	throw new IOException("OTIS files may not have tables with more than 5 dimensions.");
+		out.println(numIndep);
+		
+		//	Loop over the dimensions and output the breakpoints.
+		FastTable<Integer64> elemPerDim = FastTable.newInstance();
+		FastTable<Float64Vector> breakpoints = FastTable.newInstance();
+		for (int i=0; i < numIndep; ++i) {
+		
+			//	Write out the name of this independent variable.
+			Text indepName = table.getIndepName(i).toUpperCase();
+			if (indepName.length() > 16)	indepName = indepName.subtext(0,16);
+			out.println(indepName);
+			
+			//	Output the number of breakpoints in this dimension.
+			int numBP = table.getNumBreakpoints(i);
+			elemPerDim.add(Integer64.valueOf(numBP));
+			out.println(numBP);
+			
+			//	Write out the breakpoints for this dimension.
+			Float64Vector dimBreakpoints = table.getBreakpoints(i);
+			breakpoints.add(dimBreakpoints);
+			int icol = 1;
+			for (int j=0; j < numBP; ++j) {
+				double bp = dimBreakpoints.getValue(j);
+				out.printf("%10g ", bp);
+				if (icol == MAX_COLUMNS) {
+					out.println();
+					icol = 0;
+				}
+				++icol;
+			}
+			if (icol != 1)	out.println();		//	Output a line feed if necessary.
+		}
+		
+		//	Recursively write out the dependent data.
+		FastTable<Integer64> indep = FastTable.newInstance();
+		for (int i=0; i < numIndep; ++i)	indep.add(Integer64.ZERO);
+		rWriteData( numIndep - 1, out, indep, table.getAll(), breakpoints );
+		
+		//	Put a blank line in.
+		out.println("*");
+	}
+	
+	/**
+	*  Recursively write out arrays of dependent data to an OTIS table
+	*  formatted stream.
+	*
+	*  @param  dim  The dimension (independent) we are currently looping through.
+	*               Should initially be set to the number of independent variables - 1.
+	*  @param  out   A PrintWriter that writes the characters to the file.
+	*  @param  indep    A list of indexes into the data table (independents).
+	*  @param  depData  The dependent data array we are writing from.
+	*  @param  breakpoints  The array of breakpoint arrays.
+	**/
+	private static void rWriteData( int dim, PrintWriter out, FastTable<Integer64> indep, Float64NDimArray depData,
+								FastTable<Float64Vector> breakpoints ) throws IOException {
+		if ( dim == 0 ) {
+			// Reached the lowest dimension, indep[] is now ready.
+			// Read in an array.
+			writeDataArray( out, indep, depData, breakpoints.get(dim).getDimension() );
+		
+		} else {
+			
+			// Loop over all the breakpoints in this dimension.
+			for ( int i = 0; i < breakpoints.get(dim).getDimension(); ++i ) {
+				
+				// Fill in the required value for indep[] at this dimension.
+				indep.set(dim, Integer64.valueOf(i));
+				
+				// Go on to the next lower dimension.
+				rWriteData( dim - 1, out, indep, depData, breakpoints );
+			}
+		}
+	}
+
+	/**
+	*  Write a single array of dependent values to an OTIS table file stream.
+	*
+	*  @param  out      A PrintWriter that writes the characters to the file.
+	*  @param  indep    A list of indexes into the data table (independents).
+	*  @param  depData  The array of dependent values we are writing out.
+	*  @param  length   The length of most rapidly varying breakpoint array
+	*                   ( breakpoints.get(numDims-1).getDimension() ).
+	**/
+	private static void writeDataArray( PrintWriter out, FastTable<Integer64> indep,
+									Float64NDimArray depData, int length ) throws IOException {
+		
+		// Loop over all the breakpoints in the last indepenent (the array) and write the array.
+		int icol = 1;
+		for (int i = 0; i < length; ++i) {
+			indep.set(0, Integer64.valueOf(i));		//	indep[0] = i;
+			double value = depData.getValue(indep);
+			out.printf("%10g ", value);
+			if (icol == MAX_COLUMNS) {
+				out.println();
+				icol = 0;
+			}
+			++icol;
+		}
+		if (icol != 1)	out.println();		//	Output a line feed if necessary.
+	}
+
+
+}
