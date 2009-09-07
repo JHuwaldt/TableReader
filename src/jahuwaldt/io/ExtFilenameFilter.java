@@ -32,12 +32,14 @@ import java.util.StringTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  June 18, 2004
-*  @version   April 5, 2009
+*  @version   September 2, 2009
 **/
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
 	private  Hashtable filters = null;
 
+	private  Hashtable nameFilters = null;
+	
 	private  String description = null;
 
 	private  String fullDescription = null;
@@ -105,6 +107,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 			addExtension( filters[i] );
 		}
 		setDescription( description );
+		nameFilters = new Hashtable(4);
 	}
 
 	/**
@@ -119,8 +122,12 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 			if ( f.isDirectory() )
 				return true;
 			
+			String name = f.getName().toLowerCase();
+			if (nameFilters.get(name) != null)
+				return true;
+			
 			String extension = getExtension( f );
-			if ( extension != null && filters.get( getExtension( f ) ) != null )
+			if ( extension != null && filters.get( extension ) != null )
 				return true;
 		}
 		return false;
@@ -138,6 +145,10 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	**/
 	public boolean accept( File dir, String name ) {
 		if (dir != null && name != null) {
+			
+			if (nameFilters.get(name) != null)
+				return true;
+
 			String extension = getExtension(name);
 			if (extension != null && filters.get(extension) != null)
 				return true;
@@ -202,6 +213,23 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 		}
 		
 		fullDescription = null;
+	}
+
+	/**
+	* Adds a full filename to filter against.
+	*
+	* For example: the following code will create a filter that filters
+	* out all files except those that end in ".jpg" and ".tif" or have the name "foo.bar":
+	*
+	*   ExtFilenameFilter filter = new ExtFilenameFilter();
+	*   filter.addExtension("jpg");
+	*   filter.addExtension("tif");
+	*   filter.addFileName("foo.bar");
+	**/
+	public void addFilename( String fileName ) {
+		if ( fileName != null && ! fileName.equals( "" ) ) {
+			nameFilters.put( fileName.toLowerCase(), this );
+		}
 	}
 
 	/**
