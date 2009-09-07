@@ -32,7 +32,7 @@ import java.util.BitSet;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1997
-*  @version July 24, 2004
+*  @version August 29, 2009
 **/
 public class MathTools {
 
@@ -621,6 +621,13 @@ public class MathTools {
 		return -tmp + Math.log(2.5066282746310005*ser/x);
 	}
 	
+	/**
+	*  Returns the smallest unit roundoff in quantities of size x, EPS, such that x + EPS > x.
+	**/
+	public double epsilon(double x) {
+		double eps = Double.longBitsToDouble(Double.doubleToLongBits(x) + 0x1L) - x;
+		return eps;
+	}
 	
 	/**
 	*  Used to test out the methods in this class.
