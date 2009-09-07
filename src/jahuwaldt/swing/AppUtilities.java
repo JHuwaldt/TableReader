@@ -900,20 +900,16 @@ public class AppUtilities {
 	*  @param filter    The filename filter to use (null means no filter).
 	*  @return The file selected by the user, or null if no file was selected.
 	**/
-	public static File selectFile(Component parent, int mode, String message, 
+	public static File selectFile(Frame parent, int mode, String message, 
 						String directory, String name, FilenameFilter filter) {
 		
-		Frame frame = null;
 		if (parent == null)
-			frame = new Frame();
-		else
-			frame = getFrameForComponent(parent);
-			
+			parent = new Frame();
 		if (message == null)
 			message = "";
 
 		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( frame, message, mode );
+		FileDialog fd = new FileDialog( parent, message, mode );
 		
 		if ( directory != null )
 			// Prompt the user with the existing directory path.
@@ -961,66 +957,44 @@ public class AppUtilities {
 	*  @return The file chosen by the user for saving out a file.  Returns null if the a valid file was not
 	*          chosen.
 	**/
-	public static File selectFile4Save(Component parent, String message, String directory, String name,
+	public static File selectFile4Save(Frame parent, String message, String directory, String name,
 					FilenameFilter filter, String extension, String existsErrMsg1, String existsErrMsg2) {
 
 		//	Have the user choose a file.
 		File chosenFile = selectFile(parent, FileDialog.SAVE, message, directory, name, filter);
 		
-		chosenFile = addExtensionToFile(parent, chosenFile, extension, existsErrMsg1, existsErrMsg2);
-
-		return chosenFile;
-	}
-	
-	/**
-	*  Return a version of the provided file reference that has the specified extension on it.
-	*  This is intended to be used as part of processing a user input file name.
-	*  <pre>
-	*  If the input file already has the extension, it is simply returned.
-	*  If the input file doesn't have the extension, it is added to the end.
-	*  If the modified file reference is an existing file, the user is asked if they want to overwrite it.
-	*  If the user chooses to overrite the existing file, then the file reference is returned.
-	*  If the user choses not to overwrite it, then null is returned.
-	*  </pre>
-	*
-	*  @param parent    The owner of the dialog (null is fine).
-	*  @param theFile  The file to enforce an extension for.  If null, then this dialog does nothing.
-	*  @param extension The extension to ensure the file has.  If null, then this method does nothing.
-	*  @param existsErrMsg1  The 1st part of the "file exists" error message.  Pass something like,
-	*						 "A file with the name \".
-	*  @param existsErrMsg2  The 2nd part of the "file exists" error message.  Pass something like,
-	*						 ""\" already exists.  Do you want to replace it?"
-	**/
-	public static File addExtensionToFile(Component parent, File theFile, String extension, String existsErrMsg1, String existsErrMsg2) {
-		
-		if (theFile != null && extension != null) {
-			if (!extension.startsWith("."))
-				extension = "." + extension;
+		if ( chosenFile != null ) {
+			String fileName = chosenFile.getName();
 			
-			String fileName = theFile.getName();
-			if ( !fileName.toLowerCase().endsWith(extension) ) {
-				//	Create a new file reference including the extension.
-				theFile = new File( theFile.getParent(), fileName + extension);
-	
-				//	Since we have changed the name from what the user input, make sure the newly named file
-				//	doesn't already exist.
-				if (theFile.exists()) {
-					// Build up a message to show the user.
-					StringBuffer buffer = new StringBuffer( existsErrMsg1 );
-					buffer.append( theFile.getName() );
-					buffer.append( existsErrMsg2 );
-					
-					//	Ask the user if they want to replace the existing file.
-					int result = JOptionPane.showConfirmDialog( parent, buffer.toString(), "Warning",
-											JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE );
-					if ( result != JOptionPane.YES_OPTION )
-						// The user does not want to overwrite the existing file.
-						theFile = null;
+			// The user has supplied a file name/path, make sure it has the required extension.
+			if (extension != null) {
+				if (!extension.startsWith("."))
+					extension = "." + extension;
+				
+				if ( !fileName.toLowerCase().endsWith(extension) ) {
+					//	Create a new file reference including the extension.
+					chosenFile = new File( chosenFile.getParent(), fileName + extension);
+		
+					//	Since we have changed the name from what the user input, make sure the newly named file
+					//	doesn't already exist.
+					if (chosenFile.exists()) {
+						// Build up a message to show the user.
+						StringBuffer buffer = new StringBuffer( existsErrMsg1 );
+						buffer.append( chosenFile.getName() );
+						buffer.append( existsErrMsg2 );
+						
+						//	Ask the user if they want to replace the existing file.
+						int result = JOptionPane.showConfirmDialog( parent, buffer.toString(), "Warning",
+												JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE );
+						if ( result != JOptionPane.YES_OPTION )
+							// The user does not want to overwrite the existing file.
+							chosenFile = null;
+					}
 				}
 			}
 		}
-		
-		return theFile;
+
+		return chosenFile;
 	}
 }
 
