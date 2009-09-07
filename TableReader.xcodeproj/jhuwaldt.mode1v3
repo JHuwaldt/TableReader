@@ -267,6 +267,7 @@
 							<key>PBXSmartGroupTreeModuleOutlineStateExpansionKey</key>
 							<array>
 								<string>88230FFA05D9926E00FE8D22</string>
+								<string>1C08E77C0454961000C914BD</string>
 								<string>1C37FABC05509CD000000102</string>
 							</array>
 							<key>PBXSmartGroupTreeModuleOutlineStateSelectionKey</key>
@@ -378,9 +379,9 @@
 			</array>
 			<key>TableOfContents</key>
 			<array>
-				<string>FCF682A50FB5AB49006A66A6</string>
+				<string>FC80C7DB1055B35700937AAC</string>
 				<string>1CE0B1FE06471DED0097A5F4</string>
-				<string>FCF682A60FB5AB49006A66A6</string>
+				<string>FC80C7DC1055B35700937AAC</string>
 				<string>1CE0B20306471E060097A5F4</string>
 				<string>1CE0B20506471E060097A5F4</string>
 			</array>
@@ -514,7 +515,9 @@
 	<integer>5</integer>
 	<key>WindowOrderList</key>
 	<array>
+		<string>1CD10A99069EF8BA00B06720</string>
 		<string>FCF682300FB5926E006A66A6</string>
+		<string>1C78EAAD065D492600B07095</string>
 		<string>/Users/jhuwaldt/Programming/Java/TableReader/TableReader.xcodeproj</string>
 	</array>
 	<key>WindowString</key>
@@ -595,7 +598,7 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>FCF682300FB5926E006A66A6</string>
-				<string>FCF682A70FB5AB49006A66A6</string>
+				<string>FC80C7E21055B60400937AAC</string>
 				<string>1CD0528F0623707200166675</string>
 				<string>XCMainBuildResultsModuleGUID</string>
 			</array>
@@ -637,8 +640,8 @@
 										<string>yes</string>
 										<key>sizes</key>
 										<array>
-											<string>{{0, 0}, {316, 185}}</string>
-											<string>{{316, 0}, {378, 185}}</string>
+											<string>{{0, 0}, {316, 194}}</string>
+											<string>{{316, 0}, {378, 194}}</string>
 										</array>
 									</dict>
 									<key>VerticalSplitView</key>
@@ -653,8 +656,8 @@
 										<string>yes</string>
 										<key>sizes</key>
 										<array>
-											<string>{{0, 0}, {694, 185}}</string>
-											<string>{{0, 185}, {694, 196}}</string>
+											<string>{{0, 0}, {694, 194}}</string>
+											<string>{{0, 194}, {694, 187}}</string>
 										</array>
 									</dict>
 								</dict>
@@ -687,7 +690,7 @@
 										<real>148</real>
 									</array>
 									<key>Frame</key>
-									<string>{{316, 0}, {378, 185}}</string>
+									<string>{{316, 0}, {378, 194}}</string>
 									<key>RubberWindowFrame</key>
 									<string>41 433 694 422 0 0 1440 878 </string>
 								</dict>
@@ -715,13 +718,13 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1CD10A99069EF8BA00B06720</string>
-				<string>FCF682320FB5926E006A66A6</string>
+				<string>FC80C7E31055B60400937AAC</string>
 				<string>1C162984064C10D400B95A72</string>
-				<string>FCF682330FB5926E006A66A6</string>
-				<string>FCF682340FB5926E006A66A6</string>
-				<string>FCF682350FB5926E006A66A6</string>
-				<string>FCF682360FB5926E006A66A6</string>
-				<string>FCF682370FB5926E006A66A6</string>
+				<string>FC80C7E41055B60400937AAC</string>
+				<string>FC80C7E51055B60400937AAC</string>
+				<string>FC80C7E61055B60400937AAC</string>
+				<string>FC80C7E71055B60400937AAC</string>
+				<string>FC80C7E81055B60400937AAC</string>
 			</array>
 			<key>ToolbarConfiguration</key>
 			<string>xcode.toolbar.config.debugV3</string>
@@ -885,7 +888,7 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1C78EAAD065D492600B07095</string>
-				<string>FCF682380FB5926E006A66A6</string>
+				<string>FC80C7E91055B60400937AAC</string>
 				<string>1C78EAAC065D492600B07095</string>
 			</array>
 			<key>ToolbarConfiguration</key>
