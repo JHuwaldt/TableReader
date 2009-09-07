@@ -40,7 +40,7 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   May 8, 2009
+*  @version   September 7, 2009
 **/
 public class MainWindow extends JFrame {
 
@@ -418,15 +418,15 @@ public class MainWindow extends JFrame {
 
 			InputStream input = null;
 			try  {
-				if ( allTables != null ) {
+				//  Get a reader for the selected file.
+				FTableReader reader = FTReaderFactory.getReader(theFile);
+				if (reader == null) return;
+				
+				// The user has selected one of the formats we support.
+				input = new FileInputStream(theFile);
+				FTableList newDB = reader.read(input);
 
-					//  Get a reader for the selected file.
-					FTableReader reader = FTReaderFactory.getReader(theFile);
-					if (reader == null) return;
-					
-					// The user has selected one of the ASCII formats we support.
-					input = new FileInputStream(theFile);
-					FTableList newDB = reader.read(input);
+				if ( allTables != null ) {
 
 					// Add the new tables to our table database and displayed list.
 					for (Float64Table newTable : newDB) {
@@ -435,13 +435,7 @@ public class MainWindow extends JFrame {
 					}
 						
 				} else {
-					//  Get a reader for the selected file.
-					FTableReader reader = FTReaderFactory.getReader(theFile);
-					if (reader == null) return;
-					
-					// The user has selected one of the ASCII formats we support.
-					input = new FileInputStream(theFile);
-					allTables = reader.read(input);
+					allTables = newDB;
 
 					//	Add all the new tables to our displayed list.
 					listModel.clear();
@@ -459,6 +453,7 @@ public class MainWindow extends JFrame {
 				JOptionPane.showMessageDialog( this, "The file \"" + fileName +
 						"\" was not found!", "File Not Found", JOptionPane.ERROR_MESSAGE );
 			} catch( IOException e ) {
+				e.printStackTrace();
 				JOptionPane.showMessageDialog( this, e.getMessage(), "I/O Error",
 						JOptionPane.ERROR_MESSAGE );
 			} finally {
@@ -631,7 +626,7 @@ public class MainWindow extends JFrame {
 				FTableReader reader = FTReaderFactory.getReader(theFile);
 				if (reader == null) return;
 				
-				// The user has selected one of the ASCII formats we support.
+				// The user has selected one of the formats we support.
 				input = new FileInputStream(theFile);
 				allTables = reader.read(input);
 
