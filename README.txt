@@ -1,11 +1,11 @@
 README for:  Table Reader
-Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.8.0
-Date:  May 9, 2008
+Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
+Version:  1.9.0
+Date:  September 7, 2008
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
 
 
-Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several ASCII table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
+Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several ASCII table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
 
 FDA stands for "Function Data Handling System ASCII". FDA is the most complete ASCII format that this program supports. It allows for any number of tables per file, with any number of dimensions per table, and it allows for both table level and file level comments (which are currently ignored by the table classes implemented in Table Reader).
 
@@ -17,12 +17,15 @@ The SAV file formats are specific to ART's (Advanced Rotorcraft Technology's) Fl
 
 C81 airfoil aerodynamics tables are data tables used to provide airfoil aerodynamics data to the Bell C81 helicopter simulation system.  Table Reader assumes that there are three tables per file and that they are (in order):  sectional cl, cd, and cm.  Each of these three tables can have a different set of Mach and angle of attack breakpoints.
 
-POST and OTIS (http://otis.grc.nasa.gov/background.html) are trajectory optimization programs commonly used in the U.S. aerospace industry.
+POST, POST II, and OTIS (http://otis.grc.nasa.gov/background.html) are trajectory optimization programs commonly used in the U.S. aerospace industry.
 
 S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hypersonic impact angle method that has a long history.  This program attempts to read tables from S/HABP Mark V print files, but will not work with S&C derivatives or overly complex combinations of cases.
 
 
 Revision History:
+
+Version: 1.9.0	7-SEP-2009
+Added the ability to read and write POST II table files.  There are some known limitations: table interpolation/extrapolation methods are ignored; all "multisub" tables that are part of a "multi" multivariate table must have the same set of breakpoints.
 
 Version: 1.8.0	9-MAY-2009
 Completely rewrote the table manipulation library from scratch.  This was done to support another project, but the results of that effort are being published here.  The new library uses JScience (http://jscience.org/) and, other than the FTableReader instances, is realtime safe.  Other changes: Tables can now be written out in OTIS table format, and a simple ability to read the output from S/HABP has been added, but it is extremely limited in what it can handle.
@@ -96,4 +99,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@mac.com
+jhuwaldt@me.com

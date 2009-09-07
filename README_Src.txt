@@ -1,5 +1,5 @@
 Table Reader Source Code README
-9-MAY-2009
+7-SEP-2009
 
 Most of the source code for Table Reader is protected either by the General Public License (GPL) or by the Lesser General Public License (LGPL).  Copies of both licenses are provided along with the source code and the header of each source file indicates it's legal status (GPL, LGPL, public domain, or not written by me).
 
@@ -39,4 +39,4 @@ That's all I can think of right now.  If you have any other problems with the so
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@mac.com
+jhuwaldt@me.com
