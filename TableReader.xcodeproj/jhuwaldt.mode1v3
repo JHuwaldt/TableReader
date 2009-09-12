@@ -379,9 +379,9 @@
 			</array>
 			<key>TableOfContents</key>
 			<array>
-				<string>FC80C7DB1055B35700937AAC</string>
+				<string>FCC5CC78105B1E00003B2CD2</string>
 				<string>1CE0B1FE06471DED0097A5F4</string>
-				<string>FC80C7DC1055B35700937AAC</string>
+				<string>FCC5CC79105B1E00003B2CD2</string>
 				<string>1CE0B20306471E060097A5F4</string>
 				<string>1CE0B20506471E060097A5F4</string>
 			</array>
@@ -598,7 +598,7 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>FCF682300FB5926E006A66A6</string>
-				<string>FC80C7E21055B60400937AAC</string>
+				<string>FCC5CC7E105B1EB3003B2CD2</string>
 				<string>1CD0528F0623707200166675</string>
 				<string>XCMainBuildResultsModuleGUID</string>
 			</array>
@@ -640,8 +640,8 @@
 										<string>yes</string>
 										<key>sizes</key>
 										<array>
-											<string>{{0, 0}, {316, 194}}</string>
-											<string>{{316, 0}, {378, 194}}</string>
+											<string>{{0, 0}, {316, 201}}</string>
+											<string>{{316, 0}, {378, 201}}</string>
 										</array>
 									</dict>
 									<key>VerticalSplitView</key>
@@ -656,8 +656,8 @@
 										<string>yes</string>
 										<key>sizes</key>
 										<array>
-											<string>{{0, 0}, {694, 194}}</string>
-											<string>{{0, 194}, {694, 187}}</string>
+											<string>{{0, 0}, {694, 201}}</string>
+											<string>{{0, 201}, {694, 180}}</string>
 										</array>
 									</dict>
 								</dict>
@@ -690,7 +690,7 @@
 										<real>148</real>
 									</array>
 									<key>Frame</key>
-									<string>{{316, 0}, {378, 194}}</string>
+									<string>{{316, 0}, {378, 201}}</string>
 									<key>RubberWindowFrame</key>
 									<string>41 433 694 422 0 0 1440 878 </string>
 								</dict>
@@ -718,13 +718,13 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1CD10A99069EF8BA00B06720</string>
-				<string>FC80C7E31055B60400937AAC</string>
+				<string>FCC5CC7F105B1EB3003B2CD2</string>
 				<string>1C162984064C10D400B95A72</string>
-				<string>FC80C7E41055B60400937AAC</string>
-				<string>FC80C7E51055B60400937AAC</string>
-				<string>FC80C7E61055B60400937AAC</string>
-				<string>FC80C7E71055B60400937AAC</string>
-				<string>FC80C7E81055B60400937AAC</string>
+				<string>FCC5CC80105B1EB3003B2CD2</string>
+				<string>FCC5CC81105B1EB3003B2CD2</string>
+				<string>FCC5CC82105B1EB3003B2CD2</string>
+				<string>FCC5CC83105B1EB3003B2CD2</string>
+				<string>FCC5CC84105B1EB3003B2CD2</string>
 			</array>
 			<key>ToolbarConfiguration</key>
 			<string>xcode.toolbar.config.debugV3</string>
@@ -865,7 +865,7 @@
 								<key>Frame</key>
 								<string>{{0, 0}, {650, 209}}</string>
 								<key>RubberWindowFrame</key>
-								<string>802 157 650 250 0 0 1440 878 </string>
+								<string>792 156 650 250 0 0 1440 878 </string>
 							</dict>
 							<key>Module</key>
 							<string>PBXDebugCLIModule</string>
@@ -888,13 +888,13 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1C78EAAD065D492600B07095</string>
-				<string>FC80C7E91055B60400937AAC</string>
+				<string>FCC5CC85105B1EB3003B2CD2</string>
 				<string>1C78EAAC065D492600B07095</string>
 			</array>
 			<key>ToolbarConfiguration</key>
 			<string>xcode.toolbar.config.consoleV3</string>
 			<key>WindowString</key>
-			<string>802 157 650 250 0 0 1440 878 </string>
+			<string>792 156 650 250 0 0 1440 878 </string>
 			<key>WindowToolGUID</key>
 			<string>1C78EAAD065D492600B07095</string>
 			<key>WindowToolIsVisible</key>

@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.9.0
-Date:  September 7, 2008
+Version:  1.9.2
+Date:  September 11, 2008
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,9 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+
+Version: 1.9.2	11-SEP-2009
+Fixed numerous bugs with reading POST and POST II table files.
 
 Version: 1.9.0	7-SEP-2009
 Added the ability to read and write POST II table files.  There are some known limitations: table interpolation/extrapolation methods are ignored; all "multisub" tables that are part of a "multi" multivariate table must have the same set of breakpoints.

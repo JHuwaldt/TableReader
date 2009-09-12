@@ -52,7 +52,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 7, 2008
-*  @version   September 7, 2009
+*  @version   September 11, 2009
 **/
 public class POST2TableReader implements FTableReader {
 
@@ -108,7 +108,6 @@ public class POST2TableReader implements FTableReader {
 		//	Mark the current position in the input stream so that we can return to it.
 		input.mark(10240);	//	10KB buffer
 		
-		int returnVal = NO;
 		try {
 			//	Create a buffer to hold the data read in from the file.
 			byte[] buffer = new byte[10238];
@@ -125,10 +124,12 @@ public class POST2TableReader implements FTableReader {
 		
 			//	Look for "monovar" or "multi" or "multisub" on a line that contains an equal sign.
 			Text aLine = findHeaderLine(reader);
-		
 			if (aLine == null)
-				returnVal = NO;
-						
+				return NO;
+				
+		} catch (Exception e) {
+			return NO;
+			
 		} finally {
 			input.reset();
 		}
@@ -170,11 +171,13 @@ public class POST2TableReader implements FTableReader {
 		
 		//	Create a tokenizer for the stream.
 		StreamTokenizer tokenizer = new StreamTokenizer(r);
-		tokenizer.lowerCaseMode(false);
+		tokenizer.lowerCaseMode(true);
 		tokenizer.commentChar('*');
 		tokenizer.commentChar('/');
 		tokenizer.whitespaceChars( ',', ',' );
 		tokenizer.wordChars('_','_');
+		tokenizer.wordChars('+','+');
+		tokenizer.wordChars('-','-');
 		
 		FTableList db = readStream( tokenizer );
 		
@@ -488,7 +491,7 @@ public class POST2TableReader implements FTableReader {
 	private static Text readLineNoComments(LineNumberReader reader) throws IOException {
 	
 		String aLine = reader.readLine();
-		while (aLine != null && (aLine.startsWith("c") || aLine.startsWith("/")) )
+		while (aLine != null && (aLine.startsWith("c") || aLine.startsWith("/") || aLine.startsWith("*")) )
 			aLine = reader.readLine();
 		if (aLine == null)	return null;
 		

@@ -1,13 +1,5 @@
  $
-p$tab
-c
-c  Updated Aerodynamics
-c  Sref = 158.4 sq. feet
-c  Lref = 14.2 feet
-c
-c  Beta = 0 deg
-c
-   table = 'cat', 2, 'alpha', 'mach', 19, 18, 8*1,
+p$tab table = 'cat', 2, 'alpha', 'mach', 19, 18, 8*1,
       0.5,
                -9,        0.71833331,
                -8,        0.72813065,
@@ -369,8 +361,7 @@ c
                 8,        1.16940470,
                 9,        1.23309400,
  $
-p$tab
-   table = 'cnat', 2, 'alpha', 'mach', 19, 18, 8*1,
+p$tab table = 'cnat', 2, 'alpha', 'mach', 19, 18, 8*1,
       0.5,
                -9,       -0.92750464,
                -8,       -0.80482230,
@@ -732,8 +723,7 @@ p$tab
                 8,        1.92522490,
                 9,        2.27151480,
  $
-p$tab
-   table = 'cmat', 2, 'alpha', 'mach', 19, 18, 8*1,
+p$tab table = 'cmat', 2, 'alpha', 'mach', 19, 18, 8*1,
       0.5,
                -9,       -12.9194830,
                -8,       -11.0758020,

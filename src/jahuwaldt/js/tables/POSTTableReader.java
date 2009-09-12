@@ -22,6 +22,7 @@
 package jahuwaldt.js.tables;
 
 import java.io.*;
+import static java.io.StreamTokenizer.*;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Date;
@@ -49,7 +50,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 8, 2008
-*  @version   March 26, 2008
+*  @version   September 11, 2009
 **/
 public class POSTTableReader implements FTableReader {
 
@@ -112,31 +113,20 @@ public class POSTTableReader implements FTableReader {
 			
 			//	Turn the buffer into a (potentially 10k long) string.
 			String str = new String(buffer, 0, byteCount);
+			str = preProcessesData(str);
 			
-			//	Convert the string into a line number reader.
-			LineNumberReader reader = new LineNumberReader(new StringReader(str));
-		
-			//	Look for the "[pl ]$tab" sequence.
-			String aLine = reader.readLine();
-			while(aLine != null) {
-				if ( aLine.length() > 4) {
-					aLine = aLine.substring(1).trim();
-					if (aLine.startsWith("$")) {
-						if ( aLine.toLowerCase().equals("$tab") )
-							break;
-					}
-				}
-				aLine = reader.readLine();
-			}
-		
-			if (aLine == null)
-				return NO;
+			//	Convert the String into a stream tokenizer.
+			StreamTokenizer tokenizer = createTokenizer(str);
+			
+			//	Look for the "$tab" sequence.
+			int ttype = findTable(tokenizer);
+			if (ttype == TT_WORD)	return YES;
 			
 		} finally {
 			input.reset();
 		}
 			
-		return YES;
+		return NO;
 	}
 	
 	/**
@@ -168,14 +158,39 @@ public class POSTTableReader implements FTableReader {
 	**/
 	public FTableList read(InputStream input) throws IOException {
 		
-		// Create a reader to translate the input stream.
-		LineNumberReader reader = new LineNumberReader( new InputStreamReader( input ) );
+		//	Read the input stream into a String buffer.
+		String data = readAll2String(input);
 		
-		FTableList db = readStream( reader );
+		//	Create a StreamTokenizer that reads from the String.
+		StreamTokenizer tokenizer = createTokenizer(data);
+		
+		//	Parse the data.
+		FTableList db = readStream( tokenizer );
 		
 		return db;
 	}
 
+	/**
+	*  Read in the entire file and return a a String which represents a buffer of the data.
+	**/
+	private String readAll2String(InputStream input) throws IOException {
+	
+		int size = input.available();
+		
+		//	Create a buffer to hold the data read in from the file.
+		byte[] buffer = new byte[size*2];
+		
+		//	Read in the data to a byte buffer.
+		int byteCount = input.read(buffer, 0, size*2);
+		if (byteCount < 0)	return null;
+		
+		//	Convert the byte buffer to a String.
+		String str = new String(buffer, 0, byteCount);
+		str = preProcessesData(str);
+		
+		return str;
+	}
+	
 	/**
 	*  Method for writing out all the data stored in the specified
 	*  list of {@link Float64Table} objects to the specified output
@@ -214,86 +229,102 @@ public class POSTTableReader implements FTableReader {
 	*  Read in a POST table formatted multi-table stream and create
 	*  a new table database with the data.
 	*
-	*  @param  in  A file reader that reads in the characters from the file.
+	*  @param  tokenizer  The tokenizer for the stream.
 	*  @return A table database containing the tables read in from the file.
 	**/
-	private static FTableList readStream( LineNumberReader in ) throws IOException {
+	private static FTableList readStream( StreamTokenizer tokenizer ) throws IOException {
 		
 		// Create an empty table database.
 		FTableList db = FTableList.newInstance();
 		
 		try {
-			//	Look for the "[pl ]$tab" sequence.
-			Text text = null;
-			String aLine = in.readLine();
-			while(aLine != null) {
-				text = Text.valueOf(aLine);
-				if ( text.length() > 4 && text.subtext(1).trim().equals(TABCODE) )
-					break;
-				aLine = in.readLine();
-			}
-			if (aLine == null)
-				throw new IOException("Could not find a \"$tab\" namelist.");
+			int ttype = tokenizer.nextToken();
+			while (ttype != TT_EOF) {
 			
-			TextTokenizer tokenizer = TextTokenizer.newInstance();
-			
-			while (aLine != null) {
-				//	Read in any comments.
-				FastTable<Text> noteList = FastTable.newInstance();
-				aLine = readComments(in, noteList);
-				if (aLine == null)
-					throw new IOException( kEOFErrMsg + in.getLineNumber() + ".");
-				if (noteList.size() > 0)
-					db.addAllNotes(noteList);
-				FastTable.recycle(noteList);
-				
-				//	Parse the table definition line.
-				tokenizer.setText(Text.valueOf(aLine).trim());
-				tokenizer.setDelimiters(DELIMITER);
+				//	Look for the "$tab table" sequence.
+				while (ttype != TT_EOF) {
+					if (ttype == TT_WORD && "$tab".equals(tokenizer.sval)) {
+						ttype = tokenizer.nextToken();
+						if (ttype == TT_WORD && "table".equals(tokenizer.sval))
+							break;
+					}
+					ttype = tokenizer.nextToken();
+				}
+				if (ttype == TT_EOF)	break;
+				if (ttype != TT_WORD)
+					throw new IOException("Could not find a \"$tab table\" sequence.");
+
+				//	Skip the equals sign.
+				ttype = tokenizer.nextToken();
+				if (ttype != '=')	throw new IOException("Expected an \"=\" sign, but didn't get it on line #" + tokenizer.lineno() + ".");
 				
 				//	Get the table name.
-				Text token = tokenizer.nextToken().trim();
-				if (!token.startsWith("table") || token.indexOf("=") < 0)
-					throw new IOException("Could not find the table name on line #" + in.getLineNumber() + ".");
-				Text tblName = parseQuotedText(token, "\'");
-				if (tblName == null || tblName.length() == 0)
-					throw new IOException("Could not parse the table name on line #" + in.getLineNumber() + ".");
-				
+				ttype = tokenizer.nextToken();
+				if (ttype != TT_WORD && ttype != '\'' && ttype != '"')
+					throw new IOException("Could not parse the table name on line #" + tokenizer.lineno() + ".");
+				String tblName = tokenizer.sval;
+
 				//	Get the number of dimensions.
-				token = tokenizer.nextToken().trim();
-				int numDim = TypeFormat.parseInt(token);
-				
+				ttype = tokenizer.nextToken();
+				if (ttype != TT_NUMBER)
+					throw new IOException("Could not find the table dimension on line #" + tokenizer.lineno() + ".");
+				int numDim = (int)tokenizer.nval;
 				if (numDim < 0 || numDim > 3)
-					throw new IOException("Number of breakpoints on line #" + in.getLineNumber() + " must be 1, 2 or 3.");
+					throw new IOException("Number of breakpoints on line #" + tokenizer.lineno() + " must be 1, 2 or 3.");
 				
 				if (numDim > 0) {
 					//	Get the independent variable names.
-					FastTable<Text> indepNames = FastTable.newInstance();
+					FastTable<String> indepNames = FastTable.newInstance();
 					for (int i=0; i < numDim; ++i) {
-						token = tokenizer.nextToken();
-						Text varName = parseQuotedText(token, "\'");
+						ttype = tokenizer.nextToken();
+						if (ttype != TT_WORD && ttype != '\'' && ttype != '"')
+							throw new IOException("Could not find a table independent variable name on line #" + tokenizer.lineno() + ".");
+						String varName = tokenizer.sval;
 						if (varName == null || varName.length() == 0)
-							throw new IOException("Could not parse a table independent variable name on line #" + in.getLineNumber() + ".");
+							throw new IOException("Could not parse a table independent variable name on line #" + tokenizer.lineno() + ".");
 						indepNames.add(varName);
 					}
 					
 					//	Get the number of breakpoints in each dimension.
 					int[] numBP = new int[numDim];
 					for (int i=0; i < numDim; ++i) {
-						token = tokenizer.nextToken().trim();
-						int num = TypeFormat.parseInt(token);
-						if (num < 1)	throw new IOException("Invalid number of breakpoints found on line #" + in.getLineNumber() + ".");
+						ttype = tokenizer.nextToken();
+						if (ttype != TT_NUMBER)
+							throw new IOException("Could not find number of breakpoints for dimension " + (i+1) +
+													" on line #" + tokenizer.lineno() + ".");
+						int num = (int)tokenizer.nval;
+						if (num < 1)	throw new IOException("Invalid number of breakpoints for dimension " + (i+1) +
+													" found on line #" + tokenizer.lineno() + ".");
 						numBP[i] = num;
 					}
 					
-					//	Dump the rest of this string.
-					tokenizer.restOfText();
+					//	Skip the interpolation type.
+					ttype = tokenizer.nextToken();
+					if (ttype != TT_NUMBER)
+						throw new IOException("Could not parse the interpolation type on line #" + tokenizer.lineno() + ".");
+					
+					//	Read in the direction of the values.
+					for (int i=0; i < numDim; ++i) {
+						ttype = tokenizer.nextToken();
+						if (ttype != TT_NUMBER)
+							throw new IOException("Could not parse the indep \"" + indepNames.get(i) + "\" direction on line #" + tokenizer.lineno() + ".");
+						int direction = (int)tokenizer.nval;
+						if (direction != 1)
+							throw new IOException("Table \"" + tblName + "\", indep \"" + indepNames.get(i) + "\" is decreasing and can not be read.");
+					}
+					
+					//	Skip the initial value of the pointers.
+					int skip = 1;
+					if (numDim == 2)	skip = 5;
+					if (numDim == 3)	skip = 21;
+					for (int i=0; i < skip; ++i)
+						ttype = tokenizer.nextToken();
 					
 					//	Read in the table based on the number of dimensions.
 					switch (numDim) {
-						case 1:	db.add(read1DTable(in, tokenizer, tblName, indepNames.get(0), numBP[0]));	break;
-						case 2: db.add(read2DTable(in, tokenizer, tblName, indepNames, numBP));		break;
-						case 3: db.add(read3DTable(in, tokenizer, tblName, indepNames, numBP));		break;
+						case 1:	db.add(read1DTable(tokenizer, tblName, indepNames.get(0), numBP[0]));	break;
+						case 2: db.add(read2DTable(tokenizer, tblName, indepNames, numBP));		break;
+						case 3: db.add(read3DTable(tokenizer, tblName, indepNames, numBP));		break;
 					}
 				
 					FastTable.recycle(indepNames);
@@ -301,25 +332,12 @@ public class POSTTableReader implements FTableReader {
 				} else
 					System.out.println("Warning: table \"" + tblName + "\" has dimension = 0.");
 				
-				//	Look for the next table (if there is one).
-				aLine = in.readLine();
-				while(aLine != null) {
-					text = Text.valueOf(aLine);
-					if ( text.length() >= 5 && text.subtext(1).trim().equals(TABCODE) )
-						break;
-					aLine = in.readLine();
-				}
-				
-			}	//	end while (aLine != null)
+			}	//	end while
 			
-			TextTokenizer.recycle(tokenizer);
 			
 		} catch( NoSuchElementException e) {
 			e.printStackTrace();
-			throw new IOException( kParseErrMsg + in.getLineNumber() + "." );
-		} catch( NumberFormatException e ) {
-			e.printStackTrace();
-			throw new IOException( kParseErrMsg + in.getLineNumber() + "." );
+			throw new IOException( kParseErrMsg + tokenizer.lineno() + "." );
 		}
 		
         return db;
@@ -329,10 +347,10 @@ public class POSTTableReader implements FTableReader {
 	/**
 	*  Method that reads in and returns a 1D table from the input stream.
 	*
-	*  @param  reader  A file reader that reads in the characters from the file.
+	*  @param  tokenizer  A tokenizer that returns tokens from the input stream.
 	*  @return A table containing the 1D table data read in from the file.
 	**/
-	private static Float64Table read1DTable(LineNumberReader reader, TextTokenizer tokenizer, Text tblName, Text indepName, int numBP)
+	private static Float64Table read1DTable(StreamTokenizer tokenizer, String tblName, String indepName, int numBP)
 												throws IOException, NumberFormatException, NoSuchElementException {
 		
 		//	Create an independent and dependent variable array.
@@ -341,21 +359,14 @@ public class POSTTableReader implements FTableReader {
 		
 		//	Begin reading in data by looping over the breakpoints.
 		for (int i=0; i < numBP; ++i) {
-			//	Get a tokenizer that has some data.
-			tokenizer = getTokenizer(reader, tokenizer);
 			
 			//	Get the independent variable value.
-			Text token = tokenizer.nextToken().trim();
-			Float64 value = Float64.valueOf(TypeFormat.parseDouble( token ));
-			indepArr.add(value);
-			
-			//	Get a tokenizer that has some data.
-			tokenizer = getTokenizer(reader, tokenizer);
+			double value = TRUtils.nextNumber(tokenizer);
+			indepArr.add(Float64.valueOf(value));
 			
 			//	Get the dependent value.
-			token = tokenizer.nextToken().trim();
-			value = Float64.valueOf(TypeFormat.parseDouble( token ));
-			depArray.add(value);
+			value = TRUtils.nextNumber(tokenizer);
+			depArray.add(Float64.valueOf(value));
 		}
 		
 		Float64Table table = Float64Table.valueOf(tblName, indepName,
@@ -372,17 +383,17 @@ public class POSTTableReader implements FTableReader {
 	/**
 	*  Method that reads in and returns a 2D table from the input stream.
 	*
-	*  @param  reader  A file reader that reads in the characters from the file.
+	*  @param  tokenizer  A tokenizer that returns tokens from the input stream.
 	*  @return A table containing the 2D table data read in from the file.
 	**/
-	private static Float64Table read2DTable(LineNumberReader reader, TextTokenizer tokenizer, Text tblName, List<Text> indepNames, int[] numBP)
+	private static Float64Table read2DTable(StreamTokenizer tokenizer, String tblName, List<String> indepNames, int[] numBP)
 												throws IOException, NumberFormatException, NoSuchElementException {
 		
 		//	Reverse the independent variables.
 		int tmp = numBP[0];
 		numBP[0] = numBP[1];
 		numBP[1] = tmp;
-		Text tmpStr = indepNames.get(0);
+		String tmpStr = indepNames.get(0);
 		indepNames.set(0, indepNames.get(1));
 		indepNames.set(1,tmpStr);
 		
@@ -396,36 +407,25 @@ public class POSTTableReader implements FTableReader {
 		//	Begin reading in data by looping over the breakpoints.
 		for (int i=0; i < numBP[0]; ++i) {
 		
-			//	Get a tokenizer that has some data.
-			tokenizer = getTokenizer(reader, tokenizer);
-			
 			//	Get the independent value.
-			Text token = tokenizer.nextToken().trim();
-			Float64 value = Float64.valueOf(TypeFormat.parseDouble( token ));
-			indepArr1.add(value);
+			double value = TRUtils.nextNumber(tokenizer);
+			indepArr1.add(Float64.valueOf(value));
 			
 			FastTable<Float64> row = FastTable.newInstance();
 			for (int j=0; j < numBP[1]; ++j) {
 			
-				//	Get a tokenizer that has some data.
-				tokenizer = getTokenizer(reader, tokenizer);
-				
 				//	Get the independent variable value.
-				token = tokenizer.nextToken().trim();
-				value = Float64.valueOf(TypeFormat.parseDouble( token ));
+				value = TRUtils.nextNumber(tokenizer);
+				Float64 f64Value = Float64.valueOf(value);
 				if (i == 0)
-					indepArr2.add(value);
+					indepArr2.add(f64Value);
 				else
-					if (!indepArr2.get(j).equals(value))
-						throw new IOException("Inconnsistant independent variable values on line #" + reader.getLineNumber() + ".");
-				
-				//	Get a tokenizer that has some data.
-				tokenizer = getTokenizer(reader, tokenizer);
+					if (!indepArr2.get(j).equals(f64Value))
+						throw new IOException("Inconnsistant independent variable values on line #" + tokenizer.lineno() + ".");
 				
 				//	Get the dependent value.
-				token = tokenizer.nextToken().trim();
-				value = Float64.valueOf(TypeFormat.parseDouble( token ));
-				row.add(value);
+				value = TRUtils.nextNumber(tokenizer);
+				row.add(Float64.valueOf(value));
 			}
 			depArray.add(Float64Vector.valueOf(row));
 			FastTable.recycle(row);
@@ -446,17 +446,17 @@ public class POSTTableReader implements FTableReader {
 	/**
 	*  Method that reads in and returns a 3D table from the input stream.
 	*
-	*  @param  reader  A file reader that reads in the characters from the file.
+	*  @param  tokenizer  A tokenizer that returns tokens from the input stream.
 	*  @return A table containing the 3D table data read in from the file.
 	**/
-	private static Float64Table read3DTable(LineNumberReader reader, TextTokenizer tokenizer, Text tblName, List<Text> indepNames, int[] numBP)
+	private static Float64Table read3DTable(StreamTokenizer tokenizer, String tblName, List<String> indepNames, int[] numBP)
 												throws IOException, NumberFormatException, NoSuchElementException {
 		
 		//	Reverse the independent variables.
 		int tmp = numBP[0];
 		numBP[0] = numBP[2];
 		numBP[2] = tmp;
-		Text tmpStr = indepNames.get(0);
+		String tmpStr = indepNames.get(0);
 		indepNames.set(0, indepNames.get(2));
 		indepNames.set(2, tmpStr);
 		
@@ -465,7 +465,8 @@ public class POSTTableReader implements FTableReader {
 		for (int i=0; i < numBP[0]; ++i) {
 			FastTable<Float64Vector> col = FastTable.newInstance();
 			depArray.add(col);
-		}		
+		}
+		
 		//	Create the independent variable arrays.
 		FastTable<Float64> indepArr1 = FastTable.newInstance();
 		FastTable<Float64> indepArr2 = FastTable.newInstance();
@@ -474,52 +475,38 @@ public class POSTTableReader implements FTableReader {
 		//	Begin reading in data by looping over the breakpoints.
 		for (int i=0; i < numBP[0]; ++i) {
 		
-			//	Get a tokenizer that has some data.
-			tokenizer = getTokenizer(reader, tokenizer);
-			
 			//	Get the independent value.
-			Text token = tokenizer.nextToken().trim();
-			Float64 value = Float64.valueOf(TypeFormat.parseDouble( token ));
-			indepArr1.add(value);
+			double value = TRUtils.nextNumber(tokenizer);
+			indepArr1.add(Float64.valueOf(value));
 			
 			for (int j=0; j < numBP[1]; ++j) {
 			
-				//	Get a tokenizer that has some data.
-				tokenizer = getTokenizer(reader, tokenizer);
-				
 				//	Get the independent variable value.
-				token = tokenizer.nextToken().trim();
-				value = Float64.valueOf(TypeFormat.parseDouble( token ));
+				value = TRUtils.nextNumber(tokenizer);
+				Float64 f64Value = Float64.valueOf(value);
 				if (i == 0)
-					indepArr2.add(value);
+					indepArr2.add(f64Value);
 				else
-					if (!indepArr2.get(j).equals(value))
-						throw new IOException("Inconnsistant independent variable values on line #" + reader.getLineNumber() + ".");
+					if (!indepArr2.get(j).equals(f64Value))
+						throw new IOException("Inconnsistant independent variable values on line #" + tokenizer.lineno() + ".");
 				
 				FastTable<Float64> rank = FastTable.newInstance();
-				for (int k=0; k < numBP[1]; ++k) {
+				for (int k=0; k < numBP[2]; ++k) {
 				
-					//	Get a tokenizer that has some data.
-					tokenizer = getTokenizer(reader, tokenizer);
-					
 					//	Get the independent variable value.
-					token = tokenizer.nextToken().trim();
-					value = Float64.valueOf(TypeFormat.parseDouble( token ));
-					if (j == 0)
-						indepArr3.add(value);
+					value = TRUtils.nextNumber(tokenizer);
+					f64Value = Float64.valueOf(value);
+					if (i == 0 && j == 0)
+						indepArr3.add(f64Value);
 					else
-						if (!indepArr3.get(k).equals(value))
-							throw new IOException("Inconnsistant independent variable values on line #" + reader.getLineNumber() + ".");
-					
-					//	Get a tokenizer that has some data.
-					tokenizer = getTokenizer(reader, tokenizer);
+						if (!indepArr3.get(k).equals(f64Value))
+							throw new IOException("Inconnsistant independent variable values on line #" + tokenizer.lineno() + ".");
 					
 					//	Get the dependent value.
-					token = tokenizer.nextToken().trim();
-					value = Float64.valueOf(TypeFormat.parseDouble( token ));
-					rank.add(value);
+					value = TRUtils.nextNumber(tokenizer);
+					rank.add(Float64.valueOf(value));
 				}
-				depArray.get(j).add(Float64Vector.valueOf(rank));
+				depArray.get(i).add(Float64Vector.valueOf(rank));
 				FastTable.recycle(rank);
 			}
 		}
@@ -535,74 +522,6 @@ public class POSTTableReader implements FTableReader {
 		FastTable.recycle(depArray);
 		
 		return table;
-	}
-	
-	
-	/**
-	*  Return a reference to a tokenizer that has at least one token in it.
-	*  This is used when data may stretch across many lines or all be on one.
-	**/
-	private static TextTokenizer getTokenizer(LineNumberReader reader, TextTokenizer existing)
-					throws IOException {
-		
-		while (existing == null || !existing.hasMoreTokens()) {
-			Text aLine = readLineNoComments(reader);
-			if (aLine == null)	throw new IOException( kEOFErrMsg + reader.getLineNumber() + ".");
-			existing.setText(aLine);
-		}
-		
-		return existing;
-	}
-	
-	
-	/**
-	*  Method that reads in any table comments and places them in the specified list.
-	*  Returns the 1st non-comment line read.
-	**/
-	private static String readComments(LineNumberReader reader, List<Text> noteList) throws IOException {
-		
-		String aLine = reader.readLine();
-		while (aLine != null && (aLine.startsWith(COMMENT1) || aLine.startsWith(COMMENT2)) ) {
-			Text note = Text.valueOf(aLine).subtext(1).trim();
-			noteList.add(note);
-			aLine = reader.readLine();
-		}
-		
-		return aLine;
-	}
-	
-
-	/**
-	*  Reads a line of text from the supplied file reader stripping out any
-	*  lines that are commented out.
-	**/
-	private static Text readLineNoComments(LineNumberReader reader) throws IOException {
-	
-		String aLine = reader.readLine();
-		while (aLine != null && (aLine.startsWith(COMMENT1) || aLine.startsWith(COMMENT2)) )
-			aLine = reader.readLine();
-		
-		//	Strip off anything after the "/" comment character.
-		Text text = Text.valueOf(aLine);
-		int indx = text.indexOf("/");
-		if (indx >= 0)
-			text = text.subtext(0,indx);
-		
-		return text;
-	}
-	
-	
-	/**
-	*  Method that parses out quoted text from a string of text and returns whatever is between the quotes.
-	*
-	*  @param input     The text containing a quote.
-	*  @param quoteChar The character that delimits the quote.
-	*  @return All the text between the 1st and last occurance of quoteChar in the input Text.
-	**/
-	private static Text parseQuotedText(Text input, CharSequence quoteChar) {
-		int idx1 = input.indexOf(quoteChar,0) + 1;
-		int idx2 = input.lastIndexOf(quoteChar);
-		return input.subtext(idx1,idx2);
 	}
 	
 	
@@ -785,6 +704,168 @@ public class POSTTableReader implements FTableReader {
 		FastTable.recycle(pos);
 	}
 	
+	
+	/**
+	*  Create a StreamTokenizer using the specified data and set it up properly.
+	**/
+	private StreamTokenizer createTokenizer(String data) {
+	
+		//	Convert the String into a stream tokenizer.
+		StreamTokenizer tokenizer = new StreamTokenizer(new StringReader(data));
+		tokenizer.lowerCaseMode(true);
+		tokenizer.commentChar('/');
+		tokenizer.whitespaceChars( ',', ',' );
+		tokenizer.wordChars('_','_');
+		tokenizer.wordChars('$','$');
+		tokenizer.wordChars('*','*');
+		tokenizer.wordChars('+','+');
+		tokenizer.wordChars('-','-');
+		
+		return tokenizer;
+	}
+	
+	/**
+	*  Takes the input string and strips out any lines that start with "C" or "c" in the 1st column.
+	*  Also replaces any characters from the 1st column with a space.  Also expands and
+	*  repeated numbers (e.g.: "8*1" becomes "1, 1, 1, 1, 1, 1, 1, 1,".
+	**/
+	private String preProcessesData(String data) {
+		if (data.length() == 0)		return data;
+		StringBuffer buf = new StringBuffer(data.toLowerCase());
+		
+		//	First look for a "c" in the 1st column.
+		int start = 0;
+		while (true) {
+			if (start != 0 || buf.charAt(0) != 'c') {
+				start = buf.indexOf("\nc", start);
+				if (start < 0)	break;
+			}
+			int end = buf.indexOf("\n", start+1);
+			if (end < 0)	end = buf.length();
+			buf = buf.delete(start,end);
+		}
+		
+		//	Now replace any characters in the 1st column with spaces.
+		start = -1;
+		while (true) {
+			if (start != -1) {
+				start = buf.indexOf("\n", start);
+				if (start < 0)	break;
+			}
+			++start;
+			if (start < buf.length())
+				buf.setCharAt(start, ' ');
+		}
+		
+		//	Now expand any repeated numbers
+		int idx = -1;
+		while (true) {
+			idx = buf.indexOf("*", ++idx);
+			if (idx < 0)	break;
+			
+			//	Back up until white space or a comma is encountered.
+			start = idx;
+			char c = 0;
+			while (c != ' ' && c != ',' && start > 0)
+				c = buf.charAt(--start);
+			++start;
+			
+			//	Extract the repeat number.
+			String str = buf.substring(start, idx);
+			int repeat = 0;
+			try {
+				//	Try to convert the string to a number.
+				repeat = Integer.valueOf(str);
+			} catch (Exception e) {
+				//	On any exception, just continue on.
+				continue;
+			}
+			
+			//	Go forward until the next white space or comma.
+			int end = idx;
+			c = 0;
+			while (c != ' ' && c != ',' && end < buf.length()-1)
+				c = buf.charAt(++end);
+			
+			//	Extract the number being repeated.
+			str = buf.substring(idx+1, end);
+			int value = 0;
+			try {
+				//	Try to convert the string to a number.
+				value = Integer.valueOf(str);
+			} catch (Exception e) {
+				//	On any exception, just continue on.
+				continue;
+			}
+			
+			//	Delete the repeat coded number.
+			buf = buf.delete(start,end);
+			
+			//	Now insert the repeated number.
+			str = Integer.toString(value);
+			buf = buf.insert(start,str);
+			str = str + ",";
+			for (int i=1; i < repeat; ++i)
+				buf = buf.insert(start,str);
+		}
+		
+		//	Convert any Hollerith constants into quoted strings.
+		idx = 0;
+		while (true) {
+			idx = buf.indexOf("h", ++idx);
+			if (idx < 0)	break;
+			
+			//	Back up until white space, equal sign, or a comma is encountered.
+			start = idx;
+			char c = 0;
+			while (c != ' ' && c != ',' && c != '=' && start > 0)
+				c = buf.charAt(--start);
+			++start;
+			
+			//	Extract the size number.
+			String str = buf.substring(start, idx);
+			int size = 0;
+			try {
+				//	Try to convert the string to a number.
+				size = Integer.valueOf(str);
+			} catch (Exception e) {
+				//	On any exception, just continue on looking for the next "h".
+				continue;
+			}
+			
+			//	Extract the string.
+			int end = idx+1+size;
+			str = buf.substring(idx+1,end);
+			
+			//	Delete the Hollerith constant.
+			buf = buf.delete(start,end);
+			
+			//	Insert a quoted string.
+			buf = buf.insert(start, "'" + str + "'");
+		}
+		
+		return buf.toString();
+	}
+	
+	/**
+	*  Look for the "$tab table" sequence indicating the start of a table.
+	*  If a "$tab table" sequence is found, this method returns TT_WORD.
+	**/
+	private int findTable(StreamTokenizer tokenizer) throws IOException {
+		
+		int ttype = tokenizer.ttype;
+		while (ttype != TT_EOF) {
+			if (ttype == TT_WORD && "$tab".equals(tokenizer.sval)) {
+				//	Found "$tab", now, the next token needs to be "table".
+				ttype = tokenizer.nextToken();
+				if (ttype == TT_WORD && "table".equals(tokenizer.sval))
+					break;
+			}
+			ttype = tokenizer.nextToken();
+		}
+		
+		return ttype;
+	}
 	
 	/**
 	*  Format a number for output to a table file.

@@ -22,6 +22,7 @@
 package jahuwaldt.js.tables;
 
 import java.io.StreamTokenizer;
+import static java.io.StreamTokenizer.*;
 import java.io.IOException;
 
 
@@ -32,7 +33,7 @@ import java.io.IOException;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  June 13, 2004
-*  @version   March 24, 2009
+*  @version   September 11, 2009
 **/
 public class TRUtils {
 
@@ -47,8 +48,8 @@ public class TRUtils {
 	**/
 	public static void nextLine( StreamTokenizer tokenizer ) throws IOException {
 		int tokentype;
-		while ( (tokentype = tokenizer.nextToken()) != StreamTokenizer.TT_EOF ) {
-			if ( tokentype == StreamTokenizer.TT_EOL )
+		while ( (tokentype = tokenizer.nextToken()) != TT_EOF ) {
+			if ( tokentype == TT_EOL )
 				break;
 		}
 	}
@@ -65,11 +66,11 @@ public class TRUtils {
 	
 		// Read in a number.
 		int tokentype = tokenizer.nextToken();
-		if ( tokentype == StreamTokenizer.TT_EOF )
+		if ( tokentype == TT_EOF )
 			throw new IOException( FTableReader.kEOFErrMsg + tokenizer.lineno() );
 		
 		else {
-			if ( tokentype != StreamTokenizer.TT_NUMBER )
+			if ( tokentype != TT_NUMBER )
 				throw new IOException( FTableReader.kExpNumberErrMsg + tokenizer.lineno() );
 		}
 		
@@ -77,7 +78,7 @@ public class TRUtils {
 		
 		// Check to see if this is an exponential number.
 		tokentype = tokenizer.nextToken();
-		if ( tokentype == StreamTokenizer.TT_WORD ) {
+		if ( tokentype == TT_WORD ) {
 			if ( tokenizer.sval.startsWith( "E+" ) || tokenizer.sval.startsWith( "E-" )
 				|| tokenizer.sval.startsWith( "e+" ) || tokenizer.sval.startsWith( "e-" ) ) {
 				
@@ -111,11 +112,11 @@ public class TRUtils {
 	public static String nextWord( StreamTokenizer tokenizer ) throws IOException {
 	
 		int tokentype = tokenizer.nextToken();
-		if ( tokentype == StreamTokenizer.TT_EOF )
+		if ( tokentype == TT_EOF )
 			throw new IOException( FTableReader.kEOFErrMsg + tokenizer.lineno() );
 		
 		else {
-			if ( tokentype != StreamTokenizer.TT_WORD )
+			if ( tokentype != TT_WORD )
 				throw new IOException( FTableReader.kExpWordErrMsg + tokenizer.lineno() );
 		}
 		
