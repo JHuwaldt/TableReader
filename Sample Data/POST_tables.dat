@@ -1,3 +1,4 @@
+c This is a comment.
  $
 p$tab table = 'cat', 2, 'alpha', 'mach', 19, 18, 8*1,
       0.5,
