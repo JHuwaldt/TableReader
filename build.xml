@@ -97,6 +97,5 @@
     <target name="clean" description="Remove build and dist directories">
 		<delete dir="${bin}"/>
 		<delete dir="${jars}"/>
-		<delete dir="${dist}"/>
 	</target>
 </project>
