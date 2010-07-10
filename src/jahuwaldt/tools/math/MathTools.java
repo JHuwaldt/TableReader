@@ -32,7 +32,7 @@ import java.util.BitSet;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1997
-*  @version August 29, 2009
+*  @version July 9, 2010
 **/
 public class MathTools {
 
@@ -573,7 +573,7 @@ public class MathTools {
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
 	public static final double sign(double a, double b) {
-		return Math.abs(a)*(b < 0 ? -1 : 1);
+		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
 
@@ -581,7 +581,7 @@ public class MathTools {
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
 	public static final float sign(float a, double b) {
-		return Math.abs(a)*(b < 0 ? -1 : 1);
+		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
 
@@ -589,7 +589,7 @@ public class MathTools {
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
 	public static final long sign(long a, double b) {
-		return Math.abs(a)*(b < 0 ? -1 : 1);
+		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
 
@@ -597,7 +597,7 @@ public class MathTools {
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
 	public static final int sign(int a, double b) {
-		return Math.abs(a)*(b < 0 ? -1 : 1);
+		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
 
@@ -622,9 +622,9 @@ public class MathTools {
 	}
 	
 	/**
-	*  Returns the smallest unit roundoff in quantities of size x, EPS, such that x + EPS > x.
+	*  Returns the smallest roundoff in quantities of size x, EPS, such that x + EPS > x.
 	**/
-	public double epsilon(double x) {
+	public static double epsilon(double x) {
 		double eps = Double.longBitsToDouble(Double.doubleToLongBits(x) + 0x1L) - x;
 		return eps;
 	}
@@ -666,7 +666,9 @@ public class MathTools {
         System.out.println("  The inv. hyperbolic tangent of " + (float)x + " = " + (float)atanh(x) + ".");
 		
 		System.out.println("  4.56 with the sign of -6.33 is " + sign(4.56F, -6.33));
-
+		System.out.println("  epsilon(0) is " + epsilon(0));
+		System.out.println("  epsilon(2387.8) is " + epsilon(2387.8));
+		
 	}
 
 }
