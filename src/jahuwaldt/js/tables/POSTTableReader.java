@@ -573,11 +573,7 @@ public class POSTTableReader implements FTableReader {
 			output.write(", ");
 		}
 		
-		//	Write out the various codes.
-		int size = 1 + 1 + 1;
-		if (numDim == 2)	size = 5 + 1 + 2;
-		if (numDim == 3)	size = 21 + 1 + 3;
-		output.write(Integer.toString(size) + "*1,");
+		output.write("8*1,");
 		output.newLine();
 		
 		//	Write out the table based on the number of dimensions.
