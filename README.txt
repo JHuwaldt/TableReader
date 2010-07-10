@@ -17,7 +17,7 @@ The SAV file formats are specific to ART's (Advanced Rotorcraft Technology's) Fl
 
 C81 airfoil aerodynamics tables are data tables used to provide airfoil aerodynamics data to the Bell C81 helicopter simulation system.  Table Reader assumes that there are three tables per file and that they are (in order):  sectional cl, cd, and cm.  Each of these three tables can have a different set of Mach and angle of attack breakpoints.
 
-POST, POST II, and OTIS (http://otis.grc.nasa.gov/background.html) are trajectory optimization programs commonly used in the U.S. aerospace industry.
+POST, POST II, and OTIS (http://otis.grc.nasa.gov/background.html) are trajectory optimization programs commonly used in the U.S. aerospace industry.  POST and POST II were developed by Lockheed-Martin and NASA and OTIS was developed by Boeing and NASA.
 
 S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hypersonic impact angle method that has a long history.  This program attempts to read tables from S/HABP Mark V print files, but will not work with S&C derivatives or overly complex combinations of cases.
 
