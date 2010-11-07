@@ -1,7 +1,7 @@
 /*
 *  TablePlotWindow -- Window that plots selected n-dimensional tables.
 *
-*  Copyright (C) 2000-2009, Joseph A. Huwaldt
+*  Copyright (C) 2000-2010, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -54,7 +54,8 @@ import org.jfree.chart.title.LegendTitle;
 import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 import org.jfree.chart.plot.XYPlot;
-import org.jfree.chart.renderer.xy.StandardXYItemRenderer;
+import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
+import org.jfree.chart.labels.StandardXYToolTipGenerator;
 import org.jfree.chart.plot.PlotOrientation;
 
 import org.w3c.dom.DOMImplementation;
@@ -78,7 +79,7 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 21, 2000
-*  @version   March 24, 2009
+*  @version   November 4, 2010
 **/
 public class TablePlotWindow extends JFrame {
 
@@ -131,7 +132,10 @@ public class TablePlotWindow extends JFrame {
 	
 	//	Indicies that give the order of the plotting of dimensions in the table.
 	private int[] dimOrder;
-
+	
+	//	Flag indicating if a cubic spline through the table data is shown or not.
+	private JCheckBox showCubicSplineCB = new JCheckBox("Show Cubic Spline", false);
+	
 
 	/**
 	*  Creates a new instance of a table plot window using the
@@ -219,19 +223,33 @@ public class TablePlotWindow extends JFrame {
 			}
 		} );
 		
-		//	Create a button panel and add all the buttons to it.
-		Box box = new Box(BoxLayout.X_AXIS);
-		box.setBackground( SystemColor.window );
-		box.add(Box.createGlue());
-		box.add(fullLeftBtn);
-		box.add(leftButton);
-		box.add(rightButton);
-		box.add(fullRightBtn);
-		box.add(Box.createHorizontalStrut(20));
-		box.add(xPlotBtn);
-		box.add(Box.createGlue());
-		box.add(Box.createHorizontalStrut(20));
-		box.add(closeButton);
+		//	Create a button box and add all the buttons to it.
+		Box btnBox = new Box(BoxLayout.X_AXIS);
+		btnBox.setBackground( SystemColor.window );
+		btnBox.add(Box.createGlue());
+
+		//	Create a cubic spline input
+		if (table.getDimensions() == 1) {
+			showCubicSplineCB.addActionListener(new ActionListener() {
+				public void actionPerformed(ActionEvent evt) {
+					//	Draw the plot with the new cubic spline option.
+					redrawPlot();
+				}
+			} );
+		
+			btnBox.add(showCubicSplineCB);
+			btnBox.add(Box.createHorizontalStrut(10));
+		}
+
+		btnBox.add(fullLeftBtn);
+		btnBox.add(leftButton);
+		btnBox.add(rightButton);
+		btnBox.add(fullRightBtn);
+		btnBox.add(Box.createHorizontalStrut(20));
+		btnBox.add(xPlotBtn);
+		btnBox.add(Box.createGlue());
+		btnBox.add(Box.createHorizontalStrut(20));
+		btnBox.add(closeButton);
 		if (table.getDimensions() < 3) {
             fullLeftBtn.setEnabled(false);
             leftButton.setEnabled(false);
@@ -242,9 +260,10 @@ public class TablePlotWindow extends JFrame {
             xPlotBtn.setEnabled(false);
 		}
 		
-		JPanel buttonPanel = new JPanel();
-		buttonPanel.add(box);
+		JPanel buttonPanel = new JPanel(new BorderLayout());
+		buttonPanel.add("South", btnBox);
 		buttonPanel.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
+		
 		cp.add("South", buttonPanel);
 		
 		//	Create the plot panel containing the plot itself.
@@ -450,13 +469,14 @@ public class TablePlotWindow extends JFrame {
 	**/
 	private ChartPanel createPlotPanel(Float64Table theTable, NumberFormat nf, List<Integer64> index) throws NoSuchMethodException {
 	
-        JFreeChart chart = createChart(theTable, nf, index, dimOrder);
+        JFreeChart chart = createChart(theTable, nf, index, dimOrder, showCubicSplineCB.isSelected());
 
 		ChartPanel chartPanel = new ChartPanel(chart);
         chartPanel.setMouseZoomable(true);
+		chartPanel.setFillZoomRectangle(false);	//	Use an outline (performance issues on Windows with filled rectangle).
         chartPanel.setHorizontalAxisTrace(false);
         chartPanel.setVerticalAxisTrace(false);
-        chartPanel.setPreferredSize(new java.awt.Dimension(550, 400));
+        chartPanel.setPreferredSize(new java.awt.Dimension(640, 480));
 		
 		
 		//	Modify the chart panel's pop-up menu.
@@ -511,8 +531,11 @@ public class TablePlotWindow extends JFrame {
 	*  @param table  The table being plotted.
 	*  @param  nf        Number format used to format plot labels.
 	*  @param  index     Pre-allocated storage space for indicies into the plot table.
+	*  @param  dimOrder  List of integers that give the order that the dimensions are to be plotted.
+	*  @param  showCubicSpline A flag indicating if a cubic spline should be drawn through the points of a 1D table.
 	**/
-	private static JFreeChart createChart(Float64Table table, NumberFormat nf, List<Integer64> index, int[] dimOrder) {
+	private static JFreeChart createChart(Float64Table table, NumberFormat nf, List<Integer64> index, int[] dimOrder,
+					boolean showCubicSpline) {
 	
 		// List of indexes into the n-dimensional table.
 		int dim = table.getDimensions();
@@ -526,7 +549,11 @@ public class TablePlotWindow extends JFrame {
 		if (dim < 2) {
 			//	Just a single run for 1D plots.
 			runList.addSeries(createRun(table, indepName, xArr, index, dimOrder));
-
+			
+			//	If the cubic spline option is enabled, then add a cubic spline through the points.
+			if (showCubicSpline)
+				runList.addSeries(createCubicSplineRun(table, xArr, index));
+			
 		} else {
 			//	All higher dimension plots are represented by a plot with multiple runs and panes.
 			String indepName2 = table.getIndepName(dimOrder[dim - 2]).toString();
@@ -553,13 +580,18 @@ public class TablePlotWindow extends JFrame {
 		//	Move legend to the right hand side of the plot.
         LegendTitle legend = chart.getLegend();
 		legend.setPosition(org.jfree.ui.RectangleEdge.RIGHT);
-
-		//	If there are more than 100 data points, don't use plot symbols.
-		if (xArr.getDimension() < 100) {
-			XYPlot plot = (XYPlot)chart.getPlot();
-			plot.setRenderer(new StandardXYItemRenderer(StandardXYItemRenderer.SHAPES_AND_LINES));
-		}
-
+		
+		//	Adjust the renderer features.
+		XYPlot plot = (XYPlot)chart.getPlot();
+		XYLineAndShapeRenderer renderer = new XYLineAndShapeRenderer(true,true);
+		renderer.setBaseToolTipGenerator(new StandardXYToolTipGenerator());
+		
+		//	Correct the line type for the cubic spline if it is used.
+		if (dim < 2 && showCubicSpline)
+			renderer.setSeriesShapesVisible(1, false);
+		
+		plot.setRenderer(renderer);
+		
 		return chart;
 	}
 
@@ -580,6 +612,239 @@ public class TablePlotWindow extends JFrame {
 		
 		return run;
 	}
+	
+	/**
+	*  Create a single cubic spline run from a 1D table.
+	**/
+	private static XYSeries createCubicSplineRun(Float64Table table, Float64Vector xArr, List<Integer64> index) {
+		
+		//	Get the dependent data.
+		Float64Vector yArr = table.getAll().vectorization();
+		int nx = xArr.getDimension();
+		int nxm1 = nx-1;
+		
+		//	Copy the X and Y values to temporary arrays for finding the cubic spline coefficients.
+		double[] tau = new double[nx];
+		double[][] coefs = new double[4][nx];
+		for (int i=0; i < nx; ++i) {
+			tau[i] = xArr.getValue(i);
+			coefs[0][i] = yArr.getValue(i);
+		}
+		
+		//	Set the slopes for the ends of the spline.
+		coefs[1][0] = 0;
+		double denom  = tau[1] - tau[0];
+		if (Math.abs(denom) > 1e-10)
+			coefs[1][0] = (coefs[0][1] - coefs[0][0]) / denom;
+		coefs[1][nxm1] = 0;
+		denom  = tau[nxm1] - tau[nxm1 - 1];
+		if (Math.abs(denom) > 1e-10)
+			coefs[1][nxm1] = (coefs[0][nxm1] - coefs[0][nxm1 - 1]) / denom;
+		
+		//	Compute the cubic spline coefficients.
+		cubspl(tau, coefs, 1,1);
+		
+		
+		XYSeries run = new XYSeries("Cubic Spline");
+		
+		//	Create 10 interpolated points in between each original table breakpoint.
+		int nPts = 20;
+		for (int i=0; i < nxm1; ++i) {
+			double x1 = tau[i];
+			double x2 = tau[i+1];
+			double dx = x2 - x1;
+			for (int j=0; j < nPts; ++j) {
+				double dx1 = dx/nPts*j;
+				double xs = x1 + dx1;
+				double depValue = coefs[0][i]+dx1*(coefs[1][i]+dx1*(coefs[2][i]+dx1*coefs[3][i]/3.)/2.);
+				run.add(xs, depValue);
+			}
+		}
+		run.add(tau[nxm1], coefs[0][nxm1]);
+		
+		return run;
+	}
+	
+	/**
+	*  Compute the coefficients of a simple cubic spline through a set of X,Y points.
+	*  From "cubspl.f", "A Practical Guide to Splines", by C. De Boor.  Ported from FORTRAN.
+	*
+	*  @param tau  An 1D array of abcissae of the data points.  Assumed to be strictly increasing.
+	*  @param coefs A 2D (4 by tau.length) array.  Index 0 contains the ordinates of the data points on input.
+	*               On exit, contains the polynomial coefficients of the cubic interpolating spline
+	*				with interior knots (or joints) tau(1), ..., tau(n-2). precisely, in the interval
+	*				(tau(i-1), tau(i)), the spline f is given by: f(x) = c(0,i-1)+h*(c(1,i-1)+h*(c(2,i-1)+h*c(3,i-1)/3.)/2.).
+	*				where h = x - tau(i-1).
+	*  @param ibcbeg 0  means no boundary condition at tau(0) is given. In this case, the not-a-knot condition
+	*				is used, i.e. the jump in the third derivative across tau(1) is forced to zero, thus
+	*				the first and the second cubic polynomial pieces are made to coincide.
+	*				1  means that the slope at tau(0) is made to equal coefs(1,0), supplied by input.
+	*  @param ibcend 0, 1, or 2 has analogous meaning concerning the boundary condition at tau(n-1),
+	*				with the additional information taken from coefs(1,n-1).
+	**/
+	private static void cubspl(double[] tau, double[][] coefs, int ibcbeg, int ibcend) {
+		//	a tridiagonal linear system for the unknown slopes s(i) of
+		//	f  at tau(i), i=1,...,n, is generated and then solved by gauss elimination,
+		//	with s(i) ending up in c(2,i), all i.  c(3,.) and c(4,.) are used initially for temporary storage.
+		int n = tau.length;
+		int nm1 = n - 1;
+		
+		//	compute first differences of tau sequence and store in c(2,.). also,
+		//	compute first divided difference of data and store in c(3,.).
+		for (int m=1; m < n; ++m) {
+			coefs[2][m] = tau[m] - tau[m-1];
+			coefs[3][m] = (coefs[0][m] - coefs[0][m-1])/coefs[2][m];
+		}
+		
+		//	construct first equation from the boundary condition, of the form
+		//			c(3,0)*s(0) + c(2,0)*s(1) = c(1,0)
+		if (ibcbeg < 1) {
+			if (n > 2) {
+				//	not-a-knot condition at left end and n .gt. 2.
+				coefs[3][0] = coefs[2][2];
+				coefs[2][0] = coefs[2][1] + coefs[2][2];
+				coefs[1][0] = ((coefs[2][1]+2*coefs[2][0])*coefs[3][1]*coefs[2][2]+
+								coefs[2][1]*coefs[2][1]*coefs[3][2])/coefs[2][0];
+								
+			} else {
+				//	no condition at left end and n = 2.
+				coefs[3][0] = 1;
+				coefs[2][0] = 1;
+				coefs[1][0] = 2*coefs[3][1];
+				cubspl400(coefs, ibcbeg, ibcend);
+				return;
+			}
+			
+		} else if (ibcbeg == 1) {
+			//	slope prescribed at left end.
+			coefs[3][0] = 1;
+			coefs[2][0] = 0;
+			
+		} else {
+			//	second derivative prescribed at left end.
+			coefs[3][0] = 2;
+			coefs[2][0] = 1;
+			coefs[1][0] = 3.*coefs[3][1] - coefs[2][1]/2.*coefs[1][0];
+		}
+		if (n == 2) {
+			cubspl400(coefs, ibcbeg, ibcend);
+			return;
+		}
+		
+		//	if there are interior knots, generate the corresp. equations and
+		//	carry out the forward pass of gauss elimination, after which
+		//	the m-th equation reads    c(3,m)*s(m) + c(2,m)*s(m+1) = c(1,m).
+		for (int m=1; m < nm1; ++m) {
+			double g = -coefs[2][m+1]/coefs[3][m-1];
+			coefs[1][m] = g*coefs[1][m-1] + 3.*(coefs[2][m]*coefs[3][m+1]+coefs[2][m+1]*coefs[3][m]);
+			coefs[3][m] = g*coefs[2][m-1] + 2.*(coefs[2][m]+coefs[2][m+1]);
+		}
+		
+		//	construct last equation from the second boundary condition, of the form
+		//		(-g*c(3,nm1-1))*s(nm1-1) + c(3,nm1)*s(nm1) = c(1,nm1)
+		//	if slope is prescribed at right end, one can go directly to back-
+		//	substitution, since c array happens to be set up just right for it
+		//	at this point.
+		if (ibcend < 1) {
+			if (n != 3 || ibcbeg != 0) {
+				//	not-a-knot and n .ge. 3, and either n.gt.3 or  also
+				//	not-a-knot at left end point.
+				double g = coefs[2][nm1-1] + coefs[2][nm1];
+				coefs[1][nm1] = ((coefs[2][nm1]+2.*g)*coefs[3][nm1]*coefs[2][nm1-1]+
+							coefs[2][nm1]*coefs[2][nm1]*(coefs[0][nm1-1]-coefs[0][nm1-2])/coefs[2][nm1-1])/g;
+				g = -g/coefs[3][nm1-1];
+				coefs[3][nm1] = coefs[2][nm1-1];
+				cubspl500(coefs, g);
+				return;
+			}
+		} else if (ibcend == 1) {
+			cubspl600(coefs);
+			return;
+			
+		}
+		
+		cubspl300(coefs);
+		
+	}
+	
+	private static void cubspl200(double[][] coefs) {
+		//	either (n=3 and not-a-knot also at left) or (n=2 and not not-a-knot at left end point).
+		int n = coefs[0].length;
+		int nm1 = n - 1;
+		
+		coefs[1][nm1] = 2*coefs[3][nm1];
+		coefs[3][nm1] = 1;
+		double g = -1/coefs[3][nm1 - 1];
+		
+		cubspl500(coefs, g);
+	}
+	
+	private static void cubspl300(double[][] coefs) {
+		//	second derivative prescribed at right endpoint.
+		int nm1 = coefs[0].length - 1;
+		
+		coefs[1][nm1] = 3.*coefs[3][nm1] + coefs[2][nm1]/2.*coefs[1][nm1];
+		coefs[3][nm1] = 2;
+		double g = -1./coefs[3][nm1-1];
+		
+		cubspl500(coefs, g);
+	}
+	
+	private static void cubspl400(double[][] coefs, int ibcbeg, int ibcend) {
+		int nm1 = coefs[0].length - 1;
+		if (ibcend < 1) {
+			if (ibcbeg > 0) {
+				cubspl200(coefs);
+				return;
+			}
+			//	not-a-knot at right endpoint and at left endpoint and n = 2.
+			coefs[1][nm1] = coefs[3][nm1];
+			cubspl600(coefs);
+			return;
+			
+		} else if (ibcend == 1) {
+			cubspl600(coefs);
+			
+		} else {
+			cubspl300(coefs);
+		}
+		
+	}
+	
+	private static void cubspl500(double[][] coefs, double g) {
+		int nm1 = coefs[0].length - 1;
+		
+		//	complete forward pass of gauss elimination.
+		coefs[3][nm1] = g*coefs[2][nm1-1] + coefs[3][nm1];
+		coefs[1][nm1] = (g*coefs[1][nm1-1]+coefs[1][nm1])/coefs[3][nm1];
+		
+		cubspl600(coefs);
+	}
+	
+	private static void cubspl600(double[][] c) {
+		//	carry out back substitution
+		int n = c[0].length;
+		int l = n - 1;
+		int j = l-1;
+		
+		while (true) {
+			c[1][j] = (c[1][j]-c[2][j]*c[1][j+1])/c[3][j];
+			--j;
+			if (j <= -1) {
+				//	generate cubic coefficients in each interval, i.e., the
+				//	deriv.s at its left endpoint, from value and slope at its endpoints.
+				for (int i=1; i < n; ++i) {
+					double dtau = c[2][i];
+					double divdf1 = (c[0][i]-c[0][i-1])/dtau;
+					double divdf3 = c[1][i-1] + c[1][i] - 2.*divdf1;
+					c[2][i-1] = 2.*(divdf1-c[1][i-1]-divdf3)/dtau;
+					c[3][i-1] = (divdf3/dtau)*(6./dtau);
+				}
+				break;
+			}
+		}
+	}
+	
 	
 	/**
 	*  Create a high dimension breakpoint panel.  These are for breakpoints shown as different plot panes.
@@ -839,5 +1104,6 @@ public class TablePlotWindow extends JFrame {
 		outputStream.close();
 		
 	}
+
 }
 
