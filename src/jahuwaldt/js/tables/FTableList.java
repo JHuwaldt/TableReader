@@ -2,7 +2,7 @@
 * FTableList	-- A list of Float64Table objects with some additional
 *                      information related to the collection of tables.
 *
-* Copyright (C) 1999-2009 by Joseph A. Huwaldt
+* Copyright (C) 1999-2010 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -46,7 +46,7 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 6, 2000
-*  @version   May 8, 2009
+*  @version   November 3, 2010
 **/
 public class FTableList extends FastTable<Float64Table> {
 
@@ -126,7 +126,26 @@ public class FTableList extends FastTable<Float64Table> {
 		
 		return table;
 	}
-
+	
+	/**
+	*  Removes the table with the specified name from this list.
+	*  Shifts any subsequent values to the left (subtracts one from their indices).
+	*  Returns the table that was removed from the list.
+	*
+	*  @param name  The name of the table that is to be removed.
+	*  @return The table matching the specified name.  If the specified
+	*          table isn't found (nothing is removed), then null is returned.
+	**/
+	public Float64Table remove(CharSequence name) {
+		
+		Float64Table table = null;
+		int index = getIndexFromName(name);
+		if (index >= 0)
+			table = this.remove(index);
+		
+		return table;
+	}
+	
 	/**
 	*  Returns the number of notes associated with this list of tables.
 	**/
