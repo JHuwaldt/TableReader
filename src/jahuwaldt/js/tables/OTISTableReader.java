@@ -49,7 +49,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   May 8, 2009
+*  @version   November 4, 2010
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -416,7 +416,7 @@ public class OTISTableReader implements FTableReader {
 	private static Text readLineNoComments(LineNumberReader reader) throws IOException {
 	
 		String aLine = reader.readLine();
-		while ( aLine != null && (aLine.startsWith(COMMENT) || aLine.trim().equals("")) )
+		while ( aLine != null && (aLine.startsWith(COMMENT) || aLine.startsWith("!") || aLine.trim().equals("")) )
 			aLine = reader.readLine();
 		
 		return (aLine != null ? Text.valueOf(aLine) : null);
