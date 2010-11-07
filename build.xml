@@ -2,7 +2,7 @@
 <project name="TableReader" default="install" basedir=".">
 	<property name="src" location="src"/> <!-- java source folder -->
 	<property name="bin" location="bin"/> <!-- intermediate build products -->
-	<property name="jars" location="jars"/> <!-- jar files -->
+	<property name="jars" location="dist"/> <!-- jar files -->
 	<property name="lib" location="lib"/> <!-- local libraries linked against -->
 	<property name="dist" location="dist"/> <!-- build product location -->
 	<property name="resources" location="resources"/> <!-- location of general java resources -->
@@ -96,6 +96,8 @@
     
     <target name="clean" description="Remove build and dist directories">
 		<delete dir="${bin}"/>
-		<delete dir="${jars}"/>
+		<delete includeemptydirs="true">
+			<fileset dir="${jars}" includes="**/*" />
+		</delete>
 	</target>
 </project>
