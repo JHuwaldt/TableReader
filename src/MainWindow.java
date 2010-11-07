@@ -1,7 +1,7 @@
 /*
 *  MainWindow  -- The main application window for the TableReader program.
 *
-*  Copyright (C) 2000-2009, Joseph A. Huwaldt
+*  Copyright (C) 2000-2010, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -18,7 +18,14 @@
 *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 *  Or visit:  http://www.gnu.org/licenses/gpl.html
 */
-import java.awt.*;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.Frame;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.awt.FileDialog;
+import java.awt.Cursor;
+import java.awt.Font;
 import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.event.*;
@@ -40,7 +47,7 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   September 7, 2009
+*  @version   November 7, 2010
 **/
 public class MainWindow extends JFrame {
 
@@ -197,6 +204,49 @@ public class MainWindow extends JFrame {
 	}
 
 
+	/**
+	*  Method that reads in the specified file and creates a new window for displaying
+	*  it's contents.
+	*
+	*  @param  app      A reference to the application that created this window.
+	*  @param  theFiles  The list of files to be loaded and displayed.  If null is passed, this
+	*                   method will simply create an empty window.
+	*  @return A reference to the new window that is created and displayed.
+	**/
+	public static MainWindow newWindowFromDataFiles(TableReader app, List<File> theFiles)
+										throws NoSuchMethodException {
+		if (theFiles == null)	theFiles = new ArrayList();
+		
+		// Create an instance of this window.
+		MainWindow window = new MainWindow(app);
+		
+		String windowName = "";
+		
+		//	Add the specified data files to the new window.
+		for (File file : theFiles) {
+			
+			//	Read the file and add it to the current window.
+			FTableList data = readData(window, file, false);
+		
+			if (data != null) {
+				//	Add the new tables to the new window.
+				window.addNewTables(data);
+				
+				//	Build up a window name from the files opened.
+				if (!windowName.equals(""))
+					windowName += ",";
+				windowName += file.getName();
+			}
+		}
+		
+		if (!windowName.equals(""))
+			window.setName(windowName);
+		window.setVisible(true);
+		app.addWindow(window);
+		
+		return window;
+	}
+	
 	/**
 	*  Initializes the menus associated with this window.
 	**/
@@ -402,10 +452,8 @@ public class MainWindow extends JFrame {
 		// Bring up a file chooser.
 		FileDialog fd = new FileDialog( this, "Choose a table file to add:", FileDialog.LOAD );
 		// Prompt the user with the existing name/path.
-		if ( theFile != null ) {
+		if ( theFile != null )
 			fd.setDirectory( theFile.getPath() );
-			fd.setFile( theFile.getName() );
-		}
 
 		fd.setFilenameFilter( app.getFilenameFilter() );
 		fd.setVisible(true);
@@ -415,59 +463,93 @@ public class MainWindow extends JFrame {
 		if (fileName != null) {
 			// The user has supplied a file name/path.
             theFile = new File(fd.getDirectory(), fileName);
-
-			InputStream input = null;
-			try  {
-				//  Get a reader for the selected file.
-				FTableReader reader = FTReaderFactory.getReader(theFile);
-				if (reader == null) return;
-				
-				// The user has selected one of the formats we support.
-				input = new FileInputStream(theFile);
-				FTableList newDB = reader.read(input);
-
-				if ( allTables != null ) {
-
-					// Add the new tables to our table database and displayed list.
-					for (Float64Table newTable : newDB) {
-						allTables.add( newTable );
-						listModel.addElement(newTable.getName().toString());
-					}
-						
-				} else {
-					allTables = newDB;
-
-					//	Add all the new tables to our displayed list.
-					listModel.clear();
-					for (Float64Table newTable : allTables) {
-						listModel.addElement(newTable.getName().toString());
-					}
-				}
-
+			
+			//	Attempt to read in the data file.
+			FTableList newDB = readData(this, theFile, false);
+			
+			//	Add the newly read in tables to this window's display.
+			addNewTables(newDB);
+			if (newDB != null)
+				//	Save off a reference to the last opened file.
 				fileRef = theFile;
-
-				// Update the display.
-				this.repaint();
-				
-			} catch( FileNotFoundException e ) {
-				JOptionPane.showMessageDialog( this, "The file \"" + fileName +
-						"\" was not found!", "File Not Found", JOptionPane.ERROR_MESSAGE );
-			} catch( IOException e ) {
-				e.printStackTrace();
-				JOptionPane.showMessageDialog( this, e.getMessage(), "I/O Error",
-						JOptionPane.ERROR_MESSAGE );
-			} finally {
-				//  Make sure we close the stream no matter what happens.
-				if (input != null) {
-					try {
-						input.close();
-					} catch(IOException ignore) {}
-				}
-			}
 		}
 		
 	}
+	
+	/**
+	*  Add a new table database to the list of tables in this window.
+	*
+	*  @param newDB  A new list of data tables.
+	**/
+	public void addNewTables(FTableList newDB) {
+		if (newDB != null) {
+			if (allTables == null) {
+				//	Window currently has no data in it.
+				allTables = newDB;
+				
+				//	Add all the new tables to our displayed list.
+				listModel.clear();
+				for (Float64Table newTable : allTables) {
+					listModel.addElement(newTable.getName().toString());
+				}
+				
+			} else {
+				//	Add to existing window's data.
+				for (Float64Table newTable : newDB) {
+					allTables.add( newTable );
+					listModel.addElement(newTable.getName().toString());
+				}
+			}
+			
+			// Update the display.
+			this.repaint();
+		}
+	}
+	
+	/**
+	*  Method that reads in a data file and return the resulting model data structure.
+	*
+	*  @param parent    The parent frame for dialogs (null is fine).
+	*  @param theFile   The file to be read in.  If null is passed, this
+	*                   method will do nothing.
+	*  @param skipUnknown If <code>true</code>, then files with unknown types will be silently ignored.
+	*                     If <code>false</code>, then files with unknown types are reported to the user.
+	**/
+	private static FTableList readData(Frame parent, File theFile, boolean skipUnkown) {
+		if (theFile == null)	return null;
+		
+		FTableList tables = null;
+		InputStream input = null;
+		try  {
+			//  Get a reader for the selected file.
+			FTableReader reader = FTReaderFactory.getReader(theFile);
+			if (reader == null) {
+				if (skipUnkown)	return null;
+				throw new IOException("A reader for the file, \"" + theFile.getName() + "\", can not be found.");
+			}
+			
+			// The user has selected one of the formats we support.
+			input = new FileInputStream(theFile);
+			tables = reader.read(input);
 
+		} catch( FileNotFoundException e ) {
+			JOptionPane.showMessageDialog( parent, "The file \"" + theFile.getName() +
+					"\" was not found!", "File Not Found", JOptionPane.ERROR_MESSAGE );
+		} catch( IOException e ) {
+			e.printStackTrace();
+			JOptionPane.showMessageDialog( parent, e.getMessage(), "I/O Error",
+					JOptionPane.ERROR_MESSAGE );
+		} finally {
+			//  Make sure we close the stream no matter what happens.
+			if (input != null) {
+				try { input.close(); } catch(IOException ignore) {}
+			}
+		}
+		
+		return tables;
+	}
+	
+	
 	/**
 	*  Handle the user clicking on the "Remove" button.  Removes
 	*  the selected tables from the list of currently open tables.
@@ -492,12 +574,13 @@ public class MainWindow extends JFrame {
 			int result = JOptionPane.showConfirmDialog( this, buffer.toString(), "Warning",
 			JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE );
 			if ( result == JOptionPane.YES_OPTION ) {
-
+				//	Get the indicies for the selected rows of the table.
+				int[] rows = tableList.getSelectedIndices();
+				
 				// The user has confirmed, so remove the selected tables from database and list.
-				for ( Object item : selection ) {
-					String tableName = (String)item;
-					allTables.remove( tableName );
-					listModel.removeElement(tableName);
+				for ( int row : rows ) {
+					allTables.remove( row );
+					listModel.removeElement( row );
 				}
 				
 				if ( allTables.size() == 0 )
@@ -523,11 +606,11 @@ public class MainWindow extends JFrame {
 			if ( !tableList.isSelectionEmpty() ) {
 
 				// Get a list of the items the user has selected.
-				Object[] selection = tableList.getSelectedValues();
+				int[] selection = tableList.getSelectedIndices();
 
-				for (Object item : selection ) {
+				for (int item : selection ) {
 					// Create an instance of a lookup window for each selected table.
-					Float64Table theTable = allTables.get( (String) item );
+					Float64Table theTable = allTables.get( item );
 					LookupWindow lookup = new LookupWindow( app, theTable );
 					lookup.setVisible(true);
 					app.addWindow(lookup);
@@ -549,11 +632,11 @@ public class MainWindow extends JFrame {
 			if ( !tableList.isSelectionEmpty() ) {
 
 				// Get a list of the items the user has selected.
-				Object[] selection = tableList.getSelectedValues();
+				int[] selection = tableList.getSelectedIndices();
 
-				for ( Object item : selection ) {
+				for ( int item : selection ) {
 					// Create an instance of a plot window for each selected table.
-					Float64Table theTable = allTables.get( (String) item );
+					Float64Table theTable = allTables.get( item );
 					TablePlotWindow plot = new TablePlotWindow( app, theTable );
 					plot.setVisible(true);
 					app.addWindow(plot);
@@ -575,11 +658,11 @@ public class MainWindow extends JFrame {
 			if ( !tableList.isSelectionEmpty() ) {
 
 				// Get a list of the items the user has selected.
-				Object[] selection = tableList.getSelectedValues();
+				int[] selection = tableList.getSelectedIndices();
 
-				for ( Object item : selection ) {
+				for ( int item : selection ) {
 					// Create an instance of a view window for each selected table.
-					Float64Table theTable = allTables.get( (String) item );
+					Float64Table theTable = allTables.get( item );
 					TableViewWindow window = new TableViewWindow( app, theTable );
 					window.setVisible(true);
 					app.addWindow(window);
@@ -591,25 +674,32 @@ public class MainWindow extends JFrame {
 								"Copy the following message and e-mail it to the author:", e);
 		}
 	}
-
+	
 	/**
 	*  Handle the user choosing "Open" from the File menu.
 	*  Reads in a table file selected by the user and replaces any
 	*  existing tables with the ones from that file.
 	**/
 	public void handleOpen( ActionEvent event ) {
-
-		// Does this data already have a file name/path associated with it?
-		File theFile = fileRef;
-		
+		//	Open a file using the stored path.
+		openFileDialog(fileRef, false);
+	}
+	
+	/**
+	*  Method that brings up an "Open" dialog allowing the user to select a file from the specified directory.
+	*
+	*  @param dir  The directory where the dialog should be opened (or <code>null</code> to use the default).
+	*  @param addFlag If true, then the new tables are added to the existing list of tables, if false, then
+	*				the existing tables are replaced with the new ones.
+	**/
+	public void openFileDialog(File dir, boolean addFlag) {
+	
 		// Bring up a file chooser.
 		FileDialog fd = new FileDialog( this, "Choose a name for this analysis file",
 											FileDialog.LOAD );
-		// Prompt the user with the existing name/path.
-		if ( theFile != null ) {
-			fd.setDirectory( theFile.getPath() );
-			fd.setFile( theFile.getName() );
-		}
+		// Prompt the user with the existing path.
+		if ( dir != null )
+			fd.setDirectory( dir.getPath() );
 
 		fd.setFilenameFilter( app.getFilenameFilter() );
 		fd.setVisible(true);
@@ -617,44 +707,35 @@ public class MainWindow extends JFrame {
 		// Get user input from the file dialog.
 		String fileName = fd.getFile();
 		if (fileName != null) {
+			
 			// The user has supplied a file name/path.
-            theFile = new File(fd.getDirectory(), fileName);
+            File theFile = new File(fd.getDirectory(), fileName);
 
-			InputStream input = null;
-			try  {
-				//  Get a reader for the selected file.
-				FTableReader reader = FTReaderFactory.getReader(theFile);
-				if (reader == null) return;
-				
-				// The user has selected one of the formats we support.
-				input = new FileInputStream(theFile);
-				allTables = reader.read(input);
+			//	Attempt to read in the data file.
+			FTableList newDB = readData(this, theFile, false);
+			
+			if (newDB != null) {
+				if (addFlag) {
+					//	Add the new ones to the existing list of tables.
+					addNewTables(newDB);
+					
+				} else {
+					//	Replace any existing tables with the new ones.
+					allTables = newDB;
+					
+					//	Add all the new tables to our displayed list.
+					listModel.clear();
+					for (Float64Table newTable : newDB) {
+						listModel.addElement(newTable.getName().toString());
+					}
+					
+					//	Save off a reference to the last opened file.
+					fileRef = theFile;
 
-				//	Add all the new tables to our displayed list.
-				listModel.clear();
-				for (Float64Table newTable : allTables) {
-					listModel.addElement(newTable.getName().toString());
+					// Update the display.
+					this.repaint();
 				}
 				
-				fileRef = theFile;
-
-				// Update the display.
-				this.repaint();
-				
-			} catch( FileNotFoundException e ) {
-				JOptionPane.showMessageDialog( this, "The file \"" + fileName +
-						"\" was not found!", "File Not Found", JOptionPane.ERROR_MESSAGE );
-			} catch( IOException e ) {
-				e.printStackTrace();
-				JOptionPane.showMessageDialog( this, e.getMessage(), "I/O Error",
-						JOptionPane.ERROR_MESSAGE );
-			} finally {
-				//  Make sure we close the stream no matter what happens.
-				if (input != null) {
-					try {
-						input.close();
-					} catch(IOException ignore) {}
-				}
 			}
 		}
 		

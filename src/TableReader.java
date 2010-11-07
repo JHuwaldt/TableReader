@@ -1,7 +1,7 @@
 /*
 *  TableReader  -- A Java Application for reading, viewing, and writing out functional tables.
 *
-*  Copyright (C) 2000-2009, Joseph A. Huwaldt
+*  Copyright (C) 2000-2010, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -23,9 +23,11 @@ import java.awt.FileDialog;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.awt.datatransfer.Clipboard;
+import java.io.File;
 import java.io.FilenameFilter;
 import java.net.URL;
 import java.util.List;
+import java.util.ArrayList;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JMenuBar;
@@ -54,16 +56,16 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   September 11, 2009
+*  @version   November 7, 2010
 **/
 public class TableReader extends MDIApplication {
 
 	// Some strings of information about this program.
 	private static final String aName = "Table Reader";
-	private static final String aVersion = "1.9.2";
+	private static final String aVersion = "1.10.0";
 	public static final String aAuthor = "Joseph A. Huwaldt";
-	public static final String aModDate = "September 11, 2009";
-	public static final String cwYear = "2000-2009";
+	public static final String aModDate = "November 7, 2010";
+	public static final String cwYear = "2000-2010";
 
 	// Definition of this application's menus.
 	private static final 
@@ -101,7 +103,7 @@ public class TableReader extends MDIApplication {
 			Browser.init();
 			
 			// Create an instance of our application to get things rolling.
-			new TableReader();
+			new TableReader(args);
 			
 			
          } catch (NoSuchMethodException e) {
@@ -124,22 +126,11 @@ public class TableReader extends MDIApplication {
     /**
     *  Construct a new TableReader application and open and empty window.
     **/
-    public TableReader() throws NoSuchMethodException {
+    public TableReader(String[] args) throws NoSuchMethodException {
         super(aName);
 
-		//  Get the list of data readers that are available.
-		FTableReader[] allReaders = FTReaderFactory.getAllReaders();
-		
-		// Set up the file name filter.
-		if (allReaders != null) {
-			int numReaders = allReaders.length;
-			for (int i=0; i < numReaders; ++i)
-				fnFilter.addExtension( allReaders[i].getExtension() );
-				
-			//  Add any other extensions that might be encountered that we should be able to read.
-			fnFilter.addExtension( "FDHS" );
-			fnFilter.addExtension( "itd" );
-		}
+		//	Define the file name filter for this application.
+		defineFNFilter();
 
 		//  Create the menu bar.
 		JMenuBar menuBar = createMenuBar();
@@ -150,12 +141,153 @@ public class TableReader extends MDIApplication {
 		//  window open.  This is standard MacOS behavior and will not happen on other platforms.
 		setFramelessJMenuBar( menuBar );
 		
-		//  Create a main window frame for this application.
-		MainWindow window = new MainWindow(this);
-		window.setVisible(true);
-		this.addWindow(window);
-    }
+		if (args.length > 0) {
+			//	Deal with the command line arguments.
+			
+			//	Return a list of arguments without the options.
+			List<String> argsNoOptions = argumentsWithoutOptions(args);
+				
+			if (argumentStartsWith(args, "-h") >= 0 || argumentStartsWith(args, "--help") >=0)
+				printHelpAndDie();
+				
+			if (argumentStartsWith(args, "-v") >= 0) {
+				System.out.print("TableReader version ");
+				System.out.println(aVersion);
+				System.out.println();
+			}
+			
+			//	Create an instance of the application window using the supplied data files.
+			MainWindow window = null;
+			if (argsNoOptions.size() > 0) {
+				List<File> files = new ArrayList();
+				for (String filename : argsNoOptions) {
+					File file = new File(filename);
+					files.add(file);
+				}
+				window = MainWindow.newWindowFromDataFiles(this, files);
+			}
+			
+			int idx = argumentStartsWith(args, "--dir");
+			if (idx >= 0) {
+				//	The user wants to have the user select a file from the specified directory.
+				
+				//	Parse out the file path name.
+				String path = args[idx+1].trim();
+				File dir = new File(path);
+				if (dir.exists()) {
+					
+					//	Create a new window if it hasn't been created already.
+					if (window == null) {
+						window = new MainWindow(this);
+						window.setVisible(true);
+						this.addWindow(window);
+					}
+					
+					//	Bring up the file selection dialog.
+					window.openFileDialog(dir.getAbsoluteFile(), true);
+				}
+				
+			}
+			
+			//	If the command-line options did not include opening any files, then exit.
+			if (idx < 0 && argsNoOptions.size() <= 0)
+				System.exit(0);
+				
 
+		} else {
+			//	No command line options, just create an empty window.
+			//  Create a main window frame for this application.
+			MainWindow window = new MainWindow(this);
+			window.setVisible(true);
+			this.addWindow(window);
+		}
+    }
+	
+	/**
+	*  Method that prints a help message to standard out and then exits the program.
+	**/
+	private static void printHelpAndDie() {
+		System.out.println();
+		System.out.println("TableReader -- Functional Table Reading/Plotting/Converting Program");
+		System.out.println("Usage:");
+		System.out.println("    java -jar TableReader.jar [--dir path] filename1 [filename2] [filename3] ...");
+		System.out.println("    where:");
+		System.out.println("        path = Optional directory where the user will be asked to select from a list of files.");
+		System.out.println("        filename = The functional table file to be plotted.");
+		System.out.println();
+		System.exit(0);
+	}
+	
+	/**
+	*  Returns the index of of the argument that starts with the specified string (ignoring case)
+	*  or -1 if the argument is not found.
+	**/
+	private int argumentStartsWith(String[] args, String value) {
+		value = value.toLowerCase();
+		int length = args.length;
+		for (int i=0; i < length; ++i) {
+			if (args[i].toLowerCase().startsWith(value))	return i;
+		}
+		return -1;
+	}
+	
+	/**
+	*  Takes the input list of arguments and strips out any arguments that are options
+	*  (i.e.: start with "-").
+	**/
+	private List<String> argumentsWithoutOptions(String[] args) {
+		List<String> list = new java.util.ArrayList();
+		int length = args.length;
+		for (int i=0; i < length; ++i) {
+			if (!args[i].startsWith("-"))
+				list.add(args[i]);
+				
+			//	Skip the next argument if this one starts with "--".
+			if (args[i].startsWith("--"))
+				++i;
+		}
+		return list;
+	}
+	
+	/**
+	*  Return the index to the argument that starts with the specified
+	*  value (ignoring case).
+	*
+	*  @param args  The list of all the arguments.
+	*  @param value The value we are looking for.
+	*  @return the index to the argument that starts with the specified
+	*          value ignoring case or -1 if none could be found.
+	**/
+	private int argumentIndex(String[] args, String value) {
+		value = value.toLowerCase();
+		int length = args.length;
+		for (int i=0; i < length; ++i)
+			if (args[i].toLowerCase().startsWith(value))
+				return i;
+		return -1;
+	}
+	
+	/**
+	*  Method that sets up the file name filter for this application.
+	**/
+	private void defineFNFilter() {
+	
+		//  Get the list of data readers that are available.
+		FTableReader[] allReaders = FTReaderFactory.getAllReaders();
+		
+		// Set up the file name filter.
+		if (allReaders != null) {
+			for (FTableReader reader : allReaders)
+				fnFilter.addExtension( reader.getExtension() );
+				
+			//  Add any other extensions that might be encountered that we should be able to read.
+			fnFilter.addExtension( "FDHS" );
+			fnFilter.addExtension( "itd" );
+			fnFilter.addExtension( "inp" );
+		}
+
+	}
+	
 	/**
 	*  Method that returns the version string for this application.
 	**/
@@ -272,12 +404,12 @@ public class TableReader extends MDIApplication {
 				
 				//  Create a standard looking dialog box that displays the credits.
 				String credits = "<html><body><b>Author:</b><br>" + aAuthor + "<br>";
-				credits += "<a href=\"mailto:jhuwaldt@mac.com\">jhuwaldt@mac.com</a><br>";
+				credits += "<a href=\"mailto:jhuwaldt@me.com\">jhuwaldt@me.com</a><br>";
 				credits += "<br><b>Special thanks to:</b>";
 				credits += "<br>Apache Batik: <a href=\"http://xmlgraphics.apache.org/batik/\">http://xmlgraphics.apache.org/batik/</a><br>";
 				credits += "by <a href=\"http://xmlgraphics.apache.org/\">The Apache XML Graphics Project</a><br>";
-				credits += "<br>MRJ Adapter: <a href=\"http://homepage.mac.com/sroy/mrjadapter/\">http://homepage.mac.com/sroy/mrjadapter/</a><br>";
-				credits += "by Steve Roy:  <a href=\"sroy@mac.com\">sroy@mac.com</a><br>";
+				credits += "<br>MRJ Adapter: <a href=\"https://mrjadapter.dev.java.net/\">https://mrjadapter.dev.java.net/</a><br>";
+				credits += "by Steve Roy:  <a href=\"steveroy@dev.java.net\">steveroy@dev.java.net</a><br>";
 				credits += "<br>Browser Opener: <a href=\"http://www.ostermiller.org/utils/Browser.html\">http://www.ostermiller.org/utils/Browser.html</a><br>";
 				credits += "by <a href=\"http://ostermiller.org/contact.pl?regarding=Java+Utilities\">Stephen Ostermiller</a><br>";
 				credits += "<br>JFreeChart: <a href=\"http://www.jfree.org/jfreechart/\">http://www.jfree.org/jfreechart/</a><br>";
