@@ -578,9 +578,11 @@ public class MainWindow extends JFrame {
 				int[] rows = tableList.getSelectedIndices();
 				
 				// The user has confirmed, so remove the selected tables from database and list.
-				for ( int row : rows ) {
+				length = rows.length;
+				for ( int i = length-1; i >= 0; --i ) {
+					int row = rows[i];
 					allTables.remove( row );
-					listModel.removeElement( row );
+					listModel.remove( row );
 				}
 				
 				if ( allTables.size() == 0 )
@@ -725,9 +727,8 @@ public class MainWindow extends JFrame {
 					
 					//	Add all the new tables to our displayed list.
 					listModel.clear();
-					for (Float64Table newTable : newDB) {
+					for (Float64Table newTable : newDB)
 						listModel.addElement(newTable.getName().toString());
-					}
 					
 					//	Save off a reference to the last opened file.
 					fileRef = theFile;
