@@ -1,11 +1,11 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.9.2
-Date:  September 11, 2008
+Version:  1.10.0
+Date:  November 7, 2010
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
 
 
-Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several ASCII table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
+Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write severa table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
 
 FDA stands for "Function Data Handling System ASCII". FDA is the most complete ASCII format that this program supports. It allows for any number of tables per file, with any number of dimensions per table, and it allows for both table level and file level comments (which are currently ignored by the table classes implemented in Table Reader).
 
@@ -23,6 +23,12 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.10.0 07-NOV-2010
+* Added the ability to run TableReader from a UNIX/DOS command line environment.
+* Fixed a bug where removing tables from the table list would not actually remove them, causing much confusion.
+* Modified plot renderer to always show plot symbols.
+* Added the ability to display an optional cubic spline on mono-varient tables.
+* OTIS tables that use "!" as a comment delimiter can now be read.
 
 Version: 1.9.2	11-SEP-2009
 Fixed numerous bugs with reading POST and POST II table files.

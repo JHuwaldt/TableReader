@@ -55,7 +55,14 @@
 			isa = PBXProject;
 			buildConfigurationList = 0A5CE55508BBAA1100F96152 /* Build configuration list for PBXProject "TableReader" */;
 			compatibilityVersion = "Xcode 3.0";
+			developmentRegion = English;
 			hasScannedForEncodings = 1;
+			knownRegions = (
+				English,
+				Japanese,
+				French,
+				German,
+			);
 			mainGroup = 88230FFA05D9926E00FE8D22;
 			projectDirPath = "";
 			projectRoot = "";
