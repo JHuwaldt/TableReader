@@ -22,6 +22,7 @@
 package jahuwaldt.tools.math;
 
 import java.util.BitSet;
+import java.math.BigInteger;
 
 
 /**
@@ -32,7 +33,7 @@ import java.util.BitSet;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1997
-*  @version July 9, 2010
+*  @version August 7, 2010
 **/
 public class MathTools {
 
@@ -56,6 +57,11 @@ public class MathTools {
     **/
     public static final double MIN_LOG = Math.log(Double.MIN_VALUE);
     
+	/**
+	*	The smallest roundoff in quantities of size 0, EPS, such that 0 + EPS > 0.
+	**/
+	public static final double EPS = epsilon(0.);
+	
 	/**
 	*  Prevent anyone from instantiating this utiltity class.
 	**/
@@ -291,7 +297,44 @@ public class MathTools {
 		return value;
 	}
 
-
+	/**
+	*  Returns the factorial of n (usually written as n!) for any value of n.  
+	*  The factorial of n is the product of all integers up to and including n.
+	*
+	*  @param n The number to calculate the factorial for.
+	*  @return The factorial of n.
+	**/
+	public static BigInteger factorial(int n) {
+		if (n < 0) throw new IllegalArgumentException("n must be positive");
+		if (n <= 12)	return BigInteger.valueOf(intFactorial(n));
+		
+		BigInteger fact = BigInteger.ONE;
+		for (int i=2; i <= n; ++i)
+			fact = fact.multiply(BigInteger.valueOf(i));
+		return fact;
+	}
+	
+	/**
+	*  Returns the factorial of n (usually written as n!) for values of n up to 12.  
+	*  The factorial of n is the product of all integers up to and including n.
+	*  This method is more efficient than "factorial()" for values of n <= 12.
+	*  Values of n > 12 cause a numberical overflow with this method.  Use
+	*  "factorial()" for larger values of n (or any value of n where performance is
+	*  not critical).
+	*
+	*  @param n The number to calculate the factorial for (0 <= n <= 12).
+	*  @return The factorial of n.
+	*  @see #factorial
+	**/
+	public static int intFactorial(int n) {
+		if (n < 0) throw new IllegalArgumentException("n must be positive");
+		if (n > 12)	throw new IllegalArgumentException("Integer overflow in factorial()!");
+		int fact = 1;
+		for (int i=2; i <= n; ++i)
+			fact *= i;
+		return fact;
+	}
+	
 	/**
 	*  Calculates the greatest common divisor between two input
 	*  integers.  The GCD is the largest number that can be
@@ -336,13 +379,15 @@ public class MathTools {
 	/**
 	*  Straight linear 1D interpolation between two points.
 	*
-	*  @param   x1,y1  Coordinates of the 1st point (the high point).
-	*  @param   x2,y2  Coordinates of the 2nd point (the low point).
+	*  @param   x1     X-coordinate of the 1st point (the high point).
+	*  @param   y1     Y-coordinate of the 1st point (the high point).
+	*  @param   x2     X-coordinate of the 2nd point (the low point).
+	*  @param   y2     Y-coordinate of the 2nd point (the low point).
 	*  @param   x      The X coordinate of the point for which we want to
 	*                  interpolate to determine a Y coordinate.  Will
 	*                  extrapolate if X is outside of the bounds of the 
 	*                  point arguments.
-	*  @return  The interpolated Y value corresponding to the input X
+	*  @return  The linearly interpolated Y value corresponding to the input X
 	*           value is returned.
 	**/
 	public static final double lineInterp( double x1, double y1, double x2,
@@ -397,89 +442,34 @@ public class MathTools {
 	}
 
     /**
-    *  Return the hyperbolic cosine of the specified argument
-    *  in the range MIN_LOG to MAX_LOG.
-    *  The hyperbolic cosine is defined as:
-    *      cosh(x) = (exp(x) + exp(-x))/2
+    *  Return the hyperbolic cosine of the specified argument.
     *
-    *  @param  x  Value to determine hyperbolic cosine of.
+    *  @param  x  The number whose hyperbolic cosine is to be returned.
+	*  @return The hyperbolic cosine of x.
+	*  @see Math
     **/
     public static final double cosh(double x) {
-        if (Double.isNaN(x))	return Double.NaN;
-        if (x < 0)	x = -x;
-        if (x > (MAX_LOG + LOG2))	return Double.POSITIVE_INFINITY;
-        
-        double y=0;
-        if (x >= (MAX_LOG - LOG2)) {
-            y = Math.exp(0.5*x);
-            y = (0.5*y)*y;
-            
-        } else {
-            y = Math.exp(x);
-            y = 0.5*y + 0.5/y;
-        }
-        
-        return y;
+        return Math.cosh(x);
     }
     
     /**
-    *  Return the hyperbolic sine of the specified argument
-    *  in the range MIN_LOG to MAX_LOG.
-    *  The hyperbolic sine is defined as:
-    *      sinh(x) = (exp(x) - exp(-x))/2
+    *  Return the hyperbolic sine of the specified argument.
     *
-    *  @param  x  Value to determine hyperbolic sine of.
+    *  @param  x  The number whose hyperbolic sine is to be returned.
+	*  @return The hyperbolic sine of x.
     **/
     public static final double sinh(double x) {
-        if (Double.isNaN(x))	return Double.NaN;
-        if (x == 0)	return 0;
-        if ( (x > (MAX_LOG + LOG2)) || (x > -(MIN_LOG - LOG2)) ) {
-            if (x > 0)
-                return Double.POSITIVE_INFINITY;
-            else
-                return Double.NEGATIVE_INFINITY;
-        }
-        
-        double a = Math.abs(x);
-        if ( a >= (MAX_LOG - LOG2) ) {
-            a = Math.exp(0.5*a);
-            a = (0.5*a)*a;
-            
-        } else {
-            a = Math.exp(a);
-            a = 0.5*a + 0.5/a;
-        }
-        if (x < 0)
-            a = -a;
-       
-        return a;
+		return Math.sinh(x);
     }
     
     /**
-    *  Returns the hyperbolic tangent of the specified argument
-    *  in the range MIN_LOG to MAX_LOG.
-    *  The hyperbolic tangent is defined as:
-    *      tanh(x) = sinh(x)/cosh(x) = 1 - 2/(exp(2*x) + 1)
+    *  Returns the hyperbolic tangent of the specified argument.
     *
-    *  @param  x  Value to determine the hyperbolic tangent of.
+    *  @param  x  The number whose hyperbolic tangent is to be returned.
+	*  @return The hyperbolic tangent of x.
     **/
     public static final double tanh(double x) {
-        if (Double.isNaN(x))	return Double.NaN;
-        if (x == 0)	return 0;
-        double z = Math.abs(x);
-        if (z > 0.5*MAX_LOG) {
-            if (x > 0)
-                return 1.0;
-            else
-                return -1.0;
-        }
-        
-        double s = Math.exp(2*z);
-        z = 1.0 - 2.0/(s + 1.0);
-        if (x < 0)
-            z = -z;
-        
-        return z;
+		return Math.tanh(x);
 	}
     
     /**
@@ -488,13 +478,14 @@ public class MathTools {
     *      acosh(x) = log(x + sqrt( (x-1)(x+1) )
     *
     *  @param x  Value to return inverse hyperbolic cosine of.
+	*  @return The inverse hyperbolic cosine of x.
     *  @throws IllegalArgumentException if x is less than 1.0. 
     **/
     public static final double acosh(double x) {
         if (Double.isNaN(x))		return Double.NaN;
         if (Double.isInfinite(x))	return x;
         if (x < 1.0)
-            throw new IllegalArgumentException("x less than 1.0");
+            throw new IllegalArgumentException("x may not be less than 1.0");
         
         double y = 0;
         if (x > 1.0E8) {
@@ -514,7 +505,8 @@ public class MathTools {
     *      asinh(x) = log( x + sqrt(1 + x*x) )
     *
     *  @param xx  Value to return inverse hyperbolic cosine of.
-    **/
+ 	*  @return The inverse hyperbolic sine of x.
+   **/
     public static final double asinh(double xx) {
         if (Double.isNaN(xx))	return Double.NaN;
         if (Double.isInfinite(xx))	return xx;
@@ -545,6 +537,7 @@ public class MathTools {
     *      atanh(x) = 0.5 * log( (1 + x)/(1 - x) )
     *
     *  @param x  Value to return inverse hyperbolic cosine of.
+	*  @return The inverse hyperbolic tangent of x.
     *  @throws IllegalArgumentException if x is outside the range -1, to +1.
     **/
     public static final double atanh(double x) {
