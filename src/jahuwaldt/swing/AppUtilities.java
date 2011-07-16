@@ -37,7 +37,7 @@ import java.util.Calendar;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 16, 2000
-*  @version  February 10, 2010
+*  @version  July 19, 2010
 **/
 public class AppUtilities {
 
@@ -94,9 +94,10 @@ public class AppUtilities {
 	*  be displayed in a GUI rather than being hidden at a console window or not displayed
 	*  at all.
 	*
-	*  @param parent  The component that the exception dialog should be associated with (null is fine).
+	*  @param parent  The component that the exception dialog should be associated with
+	*                 (<code>null</code> is fine).
 	*  @param title   The title of the dialog window.
-	*  @param message An optional message to display above the text pane (null is fine).
+	*  @param message An optional message to display above the text pane (<code>null</code> is fine).
 	*  @param th      The exception to be displayed in the text pane of the dialog.
 	**/
     public static void showException(Component parent, String title, String message, Throwable th)  {
@@ -115,7 +116,7 @@ public class AppUtilities {
 	*  Center the "inside" component inside of the bounding rectangle of
 	*  the "outside" component.
 	*
-	*  @returns  A point representing the upper left corner location
+	*  @return  A point representing the upper left corner location
 	*            required to center the inside component in the
 	*            outside one.
 	**/
@@ -133,7 +134,7 @@ public class AppUtilities {
 	/**
 	*  Center the specified component on the screen.
 	*
-	*  @returns  A point representing the upper left corner location
+	*  @return  A point representing the upper left corner location
 	*            required to center the specified component on the
 	*            screen.
 	**/
@@ -236,10 +237,14 @@ public class AppUtilities {
 	*  Fills in the GridBagConstraints record for a given component
 	*  with input items.
 	*
-	*  @param  gx,gy  Grid (cell) indicies for this compenent in the x and y dir
-	*                 (1,3 == 2nd column, 4th row).
-	*  @param  gw,gh  The number of cells this component spans.
-	*  @param  wx,wy  Proportional width/height of this grid cell compared to others.
+	*  @param  gx  Grid (cell) index for this compenent in the x direction
+	*                 (1 == 2nd column).
+	*  @param  gy  Grid (cell) index for this compenent in the y direction
+	*                 (3 == 4th row).
+	*  @param  gw  The number of cells this component spans in width.
+	*  @param  gh  The number of cells this component spans in height.
+	*  @param  wx  Proportional width of this grid cell compared to others.
+	*  @param  wy  Proportional height of this grid cell compared to others.
 	**/
 	public static void buildConstraints(GridBagConstraints gbc, int gx, int gy,
 								int gw, int gh, int wx, int wy) {
@@ -316,7 +321,7 @@ public class AppUtilities {
      * @param parentComponent the <code>Component</code> to check for a 
      *		<code>Frame</code>
      * @return the <code>Frame</code> that
-     *		contains the component, or null if the component is <code>null</code>,
+     *		contains the component, or <code>null</code> if the component is <code>null</code>,
      *		or does not have a valid <code>Frame</code> parent
 	 **/
 	 public static Frame getFrameForComponent(Component parentComponent) {
@@ -334,11 +339,12 @@ public class AppUtilities {
 	*  Requires Java 1.2 or later.
 	*
 	*  @param  url      A URL to the image to be loaded as a cursor.
-	*  @param  hsx, hsy The point on the image that represents the cursor hot spot.
+	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
+	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  name     The name to assign to this cursor for Java Accessability.
-	*  @param  observer The component to use to observe the loading of the image.  Pass null if none.
+	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
 	*  @return The custom cursor generated from the specified image.  If any error occures
-	*          null will be returned.
+	*          <code>null</code> will be returned.
 	**/
 	public static Cursor getImageCursor(URL url, int hsx, int hsy, String name, ImageObserver observer) {
 		Toolkit tk = Toolkit.getDefaultToolkit();
@@ -352,11 +358,12 @@ public class AppUtilities {
 	*  Requires Java 1.2 or later.
 	*
 	*  @param  path     The path to the image to be loaded as a cursor.
-	*  @param  hsx, hsy The point on the image that represents the cursor hot spot.
+	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
+	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  name     The name to assign to this cursor for Java Accessability.
-	*  @param  observer The component to use to observe the loading of the image.  Pass null if none.
+	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
 	*  @return The custom cursor generated from the specified image.  If any error occures
-	*          null will be returned.
+	*          <code>null</code> will be returned.
 	**/
 	public static Cursor getImageCursor(String path, int hsx, int hsy, String name, ImageObserver observer) {
 		Toolkit tk = Toolkit.getDefaultToolkit();
@@ -369,11 +376,12 @@ public class AppUtilities {
 	*  Requires Java 1.2 or later.
 	*
 	*  @param  img      The image to be loaded as a cursor.
-	*  @param  hsx, hsy The point on the image that represents the cursor hot spot.
+	*  @param  hsx  The x-coordinate of the point on the image that represents the cursor hot spot.
+	*  @param  hsy  The y coordinate of the point on the image that represents the cursor hot spot.
 	*  @param  name     The name to assign to this cursor for Java Accessability.
-	*  @param  observer The component to use to observe the loading of the image.  Pass null if none.
+	*  @param  observer The component to use to observe the loading of the image.  Pass <code>null</code> if none.
 	*  @return The custom cursor generated from the specified image.  If any error occures
-	*          null will be returned.
+	*          <code>null</code> will be returned.
 	**/
 	public static Cursor makeImageCursor(Image img, int hsx, int hsy, String name, ImageObserver observer) {
 		Cursor cursor = null;
@@ -434,6 +442,30 @@ public class AppUtilities {
 	
 	
 	/**
+	 *  <p>  Build up a JMenu from a description stored in a String
+	 *       array.  The description contains the text of each menu
+	 *       item, accelerator key, and the name of the method in the specified frame
+	 *       that handles the user choosing that menu item.
+	 *  </p>
+	 *  <p>  This is accomplished by the miracle of reflection.  </p>
+	 *
+	 *  @param  parent    This is the object that must contain the methods used to handle
+	 *                    action events for this menu's items.
+	 *  @param  name      Name of the menu to create.
+	 *  @param  menuDesc  List of String arrays that describes each of the menu items
+	 *          that will be built into this menu.  For each String array, item 0 is the menu item
+	 *          text string.  If this is <code>null</code>, a menu seperator will be placed in
+	 *          the menu at this location.  Item 1 is the accelerator key for the menu.
+	 *          Item 2 is the name of the method in "parent" that will handle the user
+	 *          choosing this menu item. If this is <code>null</code>, the menu item will be shown as disabled.
+	 *  @return A menu built up from the menu description supplied.
+	 **/
+	public static JMenu buildMenu( Object parent, String name, List<String[]> menuDesc )
+					throws NoSuchMethodException {
+		return buildMenu(parent, name, menuDesc.toArray(new String[menuDesc.size()][]));
+	}
+	
+	/**
 	*  <p>  Build up a JMenu from a description stored in a String
 	*       array.  The description contains the text of each menu
 	*       item, accelerator key, and the name of the method in the specified frame
@@ -446,11 +478,11 @@ public class AppUtilities {
 	*  @param  name      Name of the menu to create.
 	*  @param  menuDesc  String array that describes each of the menu items
 	*          that will be built into this menu.  Item 0 is the menu item
-	*          text string.  If this is null a menu seperator will be placed in
+	*          text string.  If this is <code>null</code>, a menu seperator will be placed in
 	*          the menu at this location.  Item 1 is the accelerator key for the menu.
 	*          Item 2 is the name of the method in "parent" that will handle the user
-	*          choosing this menu item. If this is null, the menu item will be shown as disabled.
-	*  @returns A menu built up from the menu description supplied.
+	*          choosing this menu item. If this is <code>null</code>, the menu item will be shown as disabled.
+	*  @return A menu built up from the menu description supplied.
 	**/
 	public static JMenu buildMenu( Object parent, String name, String[][] menuDesc )
 						throws NoSuchMethodException {
@@ -514,10 +546,10 @@ public class AppUtilities {
 	/**
 	*  <p>  Build up a ButtonGroup containing toggle buttons from a description
 	*       stored in a String array.  The description contains, for each button,
-	*       the text to appear in the button (null if no text), the name of
+	*       the text to appear in the button (<code>null</code> if no text), the name of
 	*       the method in the parent object that will be called when a button is
-	*       clicked on (if null is passed, the button is disabled), and the tool tip
-	*       text to display for the button (null for no tool tip).
+	*       clicked on (if <code>null</code> is passed, the button is disabled), and the tool tip
+	*       text to display for the button; (<code>null</code> for no tool tip).
 	*  </p>
 	*  <p>  This is accomplished by the miracle of reflection.  </p>
 	*
@@ -526,15 +558,15 @@ public class AppUtilities {
 	*                    used to observe the reading in of the button icon images.
 	*  @param  defs      String array that describes each of the text string that will
 	*          be displayed in the button.  Item 0 is the text to be displayed in each
-	*          button.  If this is null no text is displayed.
+	*          button.  If this is <code>null</code> no text is displayed.
 	*          Item 1 is the name of the method in "parent" that will handle the user
-	*          clicking on this button item. If this is null, the menu button will be
+	*          clicking on this button item. If this is <code>null</code>, the menu button will be
 	*          shown as disabled.  Item 2 is the tool tip to be shown above this button
-	*          item.  If null is passed no tool tip is shown.
+	*          item.  If <code>null</code> is passed no tool tip is shown.
 	*  @param  imgURLs   An array of URLs for the images to be displayed in the buttons.
-	*                    If "null" is passed in, then there will be no button images.
-	*                    If any element is null, that button will have no image.
-	*  @returns A button group built up from the button description supplied.
+	*                    If <code>null</code> is passed in, then there will be no button images.
+	*                    If any element is <code>null</code>, that button will have no image.
+	*  @return A button group built up from the button description supplied.
 	**/
 	public static ButtonGroup buildButtonGroup( ImageObserver parent, String[][] defs, URL[] imgURLs ) {
 		
@@ -557,10 +589,10 @@ public class AppUtilities {
 	/**
 	*  <p>  Build up a ButtonGroup containing toggle buttons from a description
 	*       stored in a String array.  The description contains, for each button,
-	*       the text to appear in the button (null if no text), the name of
+	*       the text to appear in the button (<code>null</code> if no text), the name of
 	*       the method in the parent object that will be called when a button is
-	*       clicked on (if null is passed, the button is disabled), and the tool tip
-	*       text to display for the button (null for no tool tip).
+	*       clicked on (if <code>null</code> is passed, the button is disabled), and the tool tip
+	*       text to display for the button (<code>null</code> for no tool tip).
 	*  </p>
 	*  <p>  This is accomplished by the miracle of reflection.  </p>
 	*
@@ -569,15 +601,15 @@ public class AppUtilities {
 	*                    used to observe the reading in of the button icon images.
 	*  @param  defs      String array that describes each of the text string that will
 	*          be displayed in the button.  Item 0 is the text to be displayed in each
-	*          button.  If this is null no text is displayed.
+	*          button.  If this is <code>null</code> no text is displayed.
 	*          Item 1 is the name of the method in "parent" that will handle the user
-	*          clicking on this button item. If this is null, the menu button will be
+	*          clicking on this button item. If this is <code>null</code>, the menu button will be
 	*          shown as disabled.  Item 2 is the tool tip to be shown above this button
-	*          item.  If null is passed no tool tip is shown.
+	*          item.  If <code>null</code> is passed no tool tip is shown.
 	*  @param  imgPaths  An array of image file paths for the images to be displayed in the buttons.
-	*                    If "null" is passed in, then there will be no button images.
-	*                    If any element is null, that button will have no image.
-	*  @returns A button group built up from the button description supplied.
+	*                    If <code>null</code> is passed in, then there will be no button images.
+	*                    If any element is <code>null</code>, that button will have no image.
+	*  @return A button group built up from the button description supplied.
 	**/
 	public static ButtonGroup buildButtonGroup( ImageObserver parent, String[][] defs, String[] imgPaths ) {
 		
@@ -600,11 +632,11 @@ public class AppUtilities {
 	/**
 	*  <p>  Build up a ButtonGroup containing toggle buttons from a description
 	*       stored in a String array.  The description contains, for each button,
-	*       the text to appear in the button (null if no text), the path to an
-	*       image file to display in the button (null for no image), the name of
+	*       the text to appear in the button (<code>null</code> if no text), the path to an
+	*       image file to display in the button (<code>null</code> for no image), the name of
 	*       the method in the parent object that will be called when a button is
-	*       clicked on (if null is passed, the button is disabled), and the tool tip
-	*       text to display for the button (null for no tool tip).
+	*       clicked on (if <code>null</code> is passed, the button is disabled), and the tool tip
+	*       text to display for the button (<code>null</code> for no tool tip).
 	*  </p>
 	*  <p>  This is accomplished by the miracle of reflection.  </p>
 	*
@@ -613,16 +645,16 @@ public class AppUtilities {
 	*                    used to observe the reading in of the button icon images.
 	*  @param  defs      String array that describes each of the text string that will
 	*          be displayed in the button.  Item 0 is the text to be displayed in each
-	*          button.  If this is null no text is displayed.
+	*          button.  If this is <code>null</code> no text is displayed.
 	*          Item 1 is the name of the method in "parent" that will handle the user
-	*          clicking on this button item. If this is null, the menu button will be
+	*          clicking on this button item. If this is <code>null</code>, the menu button will be
 	*          shown as disabled.  Item 2 is the tool tip to be shown above this button
-	*          item.  If null is passed no tool tip is shown.
+	*          item.  If <code>null</code> is passed no tool tip is shown.
 	*  @param  icons     An array of icon images to be displayed in the buttons.  If this
-	*                    array is null, there will be no images displayed in the buttons.
-	*                    If one of the elements of the array is null, that button will have
+	*                    array is <code>null</code>, there will be no images displayed in the buttons.
+	*                    If one of the elements of the array is <code>null</code>, that button will have
 	*                    no image.
-	*  @returns A button group built up from the button description supplied.
+	*  @return A button group built up from the button description supplied.
 	**/
 	public static ButtonGroup buildButtonGroup( ImageObserver parent, String[][] defs, ImageIcon[] icons ) {
 	
@@ -700,11 +732,11 @@ public class AppUtilities {
 	/**
 	*  <p>  Build up a List of buttons from a description stored in a String
 	*       array.  The description contains, for each button, the text to appear in
-	*       the button (null if no text), the path to an image file to display
-	*       in the button (null for no image), the name of the method in
+	*       the button (<code>null</code> if no text), the path to an image file to display
+	*       in the button (<code>null</code> for no image), the name of the method in
 	*       the parent object that will be called when a button is clicked
-	*       on (if null is passed, the button is disabled), and the tool tip
-	*       text to display for the button (null for no tool tip).
+	*       on (if <code>null</code> is passed, the button is disabled), and the tool tip
+	*       text to display for the button (<code>null</code> for no tool tip).
 	*  </p>
 	*  <p>  This is accomplished by the miracle of reflection.  </p>
 	*
@@ -712,14 +744,14 @@ public class AppUtilities {
 	*                    on one of the buttons in this group.  This object is also
 	*                    used to observe the reading in of the button icon images.
 	*  @param  defs      String array that describes each of the text string that will
-	*          be displayed in the button.  If this is null no text is displayed.
+	*          be displayed in the button.  If this is <code>null</code> no text is displayed.
 	*          Item 1 is the file path to the image to display in this button.
-	*          If null is passed, no image icon is displayed.  Item 2 is the name of the
+	*          If <code>null</code> is passed, no image icon is displayed.  Item 2 is the name of the
 	*          method in "parent" that will handle the user clicking on this button item.
-	*          If this is null, the menu button will be shown as disabled.  Item 3
-	*          is the tool tip to be shown above this button item.  If null is passed
+	*          If this is <code>null</code>, the menu button will be shown as disabled.  Item 3
+	*          is the tool tip to be shown above this button item.  If <code>null</code> is passed
 	*          no tool tip is shown.
-	*  @returns A List containing all the buttons built up from the description supplied.
+	*  @return A List containing all the buttons built up from the description supplied.
 	**/
 	public static List buildButtonList( ImageObserver parent, String[][] defs ) {
 		// Create a group for these buttons so that they toggle.
@@ -865,7 +897,7 @@ public class AppUtilities {
 	*                      allow any negative integer).
 	*  @param upperBound   The largest (most positive) value to allow the user to enter (use Integer.MAX_VALUE to
 	*                      allow any positive integer).
-	*  @return The integer value the user has entered or null if the user has canceled.
+	*  @return The integer value the user has entered or <code>null</code> if the user has canceled.
 	**/
 	public static Integer userEnteredInteger(Component parent, String msg, String title, int messageType,
 							int initialValue, int lowerBound, int upperBound) {
@@ -892,13 +924,13 @@ public class AppUtilities {
 	/**
 	*  Method that brings up a file chooser dialog and allows the user to select a file.
 	*
-	*  @param parent    The owner of the dialog (null is fine).
+	*  @param parent    The owner of the dialog (<code>null</code> is fine).
 	*  @param mode      Either FileDialog.LOAD or FileDialog.SAVE.
 	*  @param message   The message for the dialog.  Something like "Choose a name for this file:".
-	*  @param directory The directory to prompt the user with by default (null is fine).
-	*  @param name      The name of the file to propmt the user with by default (null is fine).
-	*  @param filter    The filename filter to use (null means no filter).
-	*  @return The file selected by the user, or null if no file was selected.
+	*  @param directory The directory to prompt the user with by default (<code>null</code> is fine).
+	*  @param name      The name of the file to propmt the user with by default (<code>null</code> is fine).
+	*  @param filter    The filename filter to use (<code>null</code> means no filter).
+	*  @return The file selected by the user, or <code>null</code> if no file was selected.
 	**/
 	public static File selectFile(Component parent, int mode, String message, 
 						String directory, String name, FilenameFilter filter) {
@@ -946,19 +978,19 @@ public class AppUtilities {
 	*  adds a user supplied extension to the file returned if it doesn't already have it.
 	*  N.B.:  No test is made to see if the user can actually write to that file!  See:  File.canWrite().
 	*
-	*  @param parent    The owner of the dialog (null is fine).
+	*  @param parent    The owner of the dialog (<code>null</code> is fine).
 	*  @param message   The message for the dialog.  Something like "Choose a name for this file:".
-	*  @param directory The directory to prompt the user with by default (null is fine).
-	*  @param name      The name of the file to propmt the user with by default (null is fine).
-	*  @param filter    The filename filter to use (null means no filter).
+	*  @param directory The directory to prompt the user with by default (<code>null</code> is fine).
+	*  @param name      The name of the file to propmt the user with by default (<code>null</code> is fine).
+	*  @param filter    The filename filter to use (<code>null</code> means no filter).
 	*  @param extension The filename extension.  This is appended to the filename provided by the user
-	*                   if the filename input doesn't already have it.  Passing null means that no extension
-	*                   will be forced onto the filename.
+	*                   if the filename input doesn't already have it.  Passing <code>null</code>
+	*                   means that no extension will be forced onto the filename.
 	*  @param existsErrMsg1  The 1st part of the "file exists" error message.  Pass something like,
 	*						 "A file with the name \".
 	*  @param existsErrMsg2  The 2nd part of the "file exists" error message.  Pass something like,
 	*						 ""\" already exists.  Do you want to replace it?"
-	*  @return The file chosen by the user for saving out a file.  Returns null if the a valid file was not
+	*  @return The file chosen by the user for saving out a file.  Returns <code>null</code> if the a valid file was not
 	*          chosen.
 	**/
 	public static File selectFile4Save(Component parent, String message, String directory, String name,
@@ -980,12 +1012,12 @@ public class AppUtilities {
 	*  If the input file doesn't have the extension, it is added to the end.
 	*  If the modified file reference is an existing file, the user is asked if they want to overwrite it.
 	*  If the user chooses to overrite the existing file, then the file reference is returned.
-	*  If the user choses not to overwrite it, then null is returned.
+	*  If the user choses not to overwrite it, then <code>null</code> is returned.
 	*  </pre>
 	*
-	*  @param parent    The owner of the dialog (null is fine).
-	*  @param theFile  The file to enforce an extension for.  If null, then this dialog does nothing.
-	*  @param extension The extension to ensure the file has.  If null, then this method does nothing.
+	*  @param parent    The owner of the dialog (<code>null</code> is fine).
+	*  @param theFile  The file to enforce an extension for.  If <code>null</code>, then this dialog does nothing.
+	*  @param extension The extension to ensure the file has.  If <code>null</code>, then this method does nothing.
 	*  @param existsErrMsg1  The 1st part of the "file exists" error message.  Pass something like,
 	*						 "A file with the name \".
 	*  @param existsErrMsg2  The 2nd part of the "file exists" error message.  Pass something like,
