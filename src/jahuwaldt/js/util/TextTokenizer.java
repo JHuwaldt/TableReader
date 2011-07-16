@@ -86,7 +86,7 @@ import javolution.text.Text;
  *  <p>  Modified by:  Joseph A. Huwaldt   </p>
  *
  *  @author  Joseph A. Huwaldt   Date: March 12, 2009
- *  @version March 14, 2009
+ *  @version April 9, 2009
  */
 public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, Iterable<Text>, Realtime, Reusable {
 	private static final Text DEFAULT_DELIMS = Text.intern(" \t\n\r\f");
@@ -115,10 +115,6 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
     private char _maxDelimChar;
 
 
-	//////////////////////
-	// Factory Creation //
-	//////////////////////
-	
     /**
      * Return a text tokenizer with an initially empty string of text and with
 	 * no delimiters. Use {@link #setText} and {@link #setDelimiters} to make
@@ -138,20 +134,6 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
         o.setMaxDelimChar();
 		return o;
 	}
-
-	@SuppressWarnings("unchecked")
-	private static final ObjectFactory<TextTokenizer> FACTORY = new ObjectFactory<TextTokenizer>() {
-		@Override
-		protected TextTokenizer create() {
-			return new TextTokenizer();
-		}
-		protected void cleanup(TextTokenizer instance) {
-			instance.reset();
-		}
-	};
-
-	private TextTokenizer() { }
-
 
 	/**
 	*  Resets the internal state of this object to its default values.
@@ -417,7 +399,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * @return  <code>true</code> if there are more tokens;
      *          <code>false</code> otherwise.
      * @see     java.util.Enumeration
-     * @see     java.util.TextTokenizer#hasMoreTokens()
+     * @see     #hasMoreTokens()
      */
     public boolean hasMoreElements() {
 		return hasMoreTokens();
@@ -432,7 +414,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * @exception  NoSuchElementException  if there are no more tokens in this
      *               tokenizer's text.
      * @see        java.util.Enumeration
-     * @see        java.util.TextTokenizer#nextToken()
+     * @see        #nextToken()
      */
     public Text nextElement() {
 		return nextToken();
@@ -494,7 +476,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      *
      * @return  the number of tokens remaining in the text using the current
      *          delimiter set.
-     * @see     java.util.TextTokenizer#nextToken()
+     * @see     #nextToken()
      */
     public int countTokens() {
 		int count = 0;
@@ -562,6 +544,24 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		FACTORY.recycle(instance);
 	}
 	
+
+	//////////////////////
+	// Factory Creation //
+	//////////////////////
+	
+	@SuppressWarnings("unchecked")
+	private static final ObjectFactory<TextTokenizer> FACTORY = new ObjectFactory<TextTokenizer>() {
+		@Override
+		protected TextTokenizer create() {
+			return new TextTokenizer();
+		}
+		protected void cleanup(TextTokenizer instance) {
+			instance.reset();
+		}
+	};
+
+	private TextTokenizer() { }
+
 
 	/**
 	*  Testing code for this class.
