@@ -32,7 +32,7 @@ import java.util.StringTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  June 18, 2004
-*  @version   September 2, 2009
+*  @version   July 19, 2010
 **/
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
@@ -115,7 +115,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* false if it shouldn't.
 	*
 	* @see #getExtension
-	* @see FileFilter#accepts
+	* @see FileFilter#accept
 	**/
 	public boolean accept( File f ) {
 		if ( f != null ) {
@@ -141,7 +141,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @param name  The name of the file.
 	*
 	* @see #getExtension
-	* @see FileFilter#accepts
+	* @see FileFilter#accept
 	**/
 	public boolean accept( File dir, String name ) {
 		if (dir != null && name != null) {
@@ -254,10 +254,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Returns the human readable description of this filter. For
 	* example: "JPEG and GIF Image Files (*.jpg, *.gif)"
 	*
-	* @see setDescription
-	* @see setExtensionListInDescription
-	* @see isExtensionListInDescription
-	* @see FileFilter#getDescription
+	* @see #setDescription
+	* @see #setExtensionListInDescription
+	* @see #isExtensionListInDescription
 	**/
 	public String getDescription() {
 		if ( fullDescription == null ) {
@@ -286,9 +285,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Sets the human readable description of this filter. For
 	* example: filter.setDescription("Gif and JPG Images");
 	*
-	* @see setDescription
-	* @see setExtensionListInDescription
-	* @see isExtensionListInDescription
+	* @see #setDescription
+	* @see #setExtensionListInDescription
+	* @see #isExtensionListInDescription
 	**/
 	public void setDescription( String description ) {
 		this.description = description;
@@ -302,9 +301,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Only relevent if a description was provided in the constructor
 	* or using setDescription();
 	*
-	* @see getDescription
-	* @see setDescription
-	* @see isExtensionListInDescription
+	* @see #getDescription
+	* @see #setDescription
+	* @see #isExtensionListInDescription
 	**/
 	public void setExtensionListInDescription( boolean b ) {
 		useExtensionsInDescription = b;
@@ -318,9 +317,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Only relevent if a description was provided in the constructor
 	* or using setDescription();
 	*
-	* @see getDescription
-	* @see setDescription
-	* @see setExtensionListInDescription
+	* @see #getDescription
+	* @see #setDescription
+	* @see #setExtensionListInDescription
 	**/
 	public boolean isExtensionListInDescription() {
 		return useExtensionsInDescription;
