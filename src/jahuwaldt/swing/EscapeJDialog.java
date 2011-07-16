@@ -17,6 +17,7 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
+
 /**
 *  A dialog that responds to the user pressing the escape
 *  or enter keys for default buttons (cancel and OK).
@@ -24,17 +25,17 @@ import javax.swing.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Unknown    Date:  August 31, 2000
-*  @version   July 1, 2008
+*  @version   October 14, 2008
 **/
 public class EscapeJDialog extends JDialog implements ContainerListener, KeyListener {
 
 	public EscapeJDialog(Component parentComponent, String title) {
-		super(getFrameForComponent(parentComponent), title);
+		super(AppUtilities.getFrameForComponent(parentComponent), title);
 		addKeyAndContainerListenerRecursively(this);
 	}
 
 	public EscapeJDialog(Component parentComponent, String title, boolean model) {
-		super(getFrameForComponent(parentComponent), title, model);
+		super(AppUtilities.getFrameForComponent(parentComponent), title, model);
 		addKeyAndContainerListenerRecursively(this);
 	}
 
@@ -172,21 +173,4 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 		setVisible(false);
 	}
 
-	/**
-     * Returns the specified component's toplevel <code>Frame</code>.
-     * 
-     * @param parentComponent the <code>Component</code> to check for a 
-     *		<code>Frame</code>
-     * @return the <code>Frame</code> that
-     *		contains the component, or null if the component is <code>null</code>,
-     *		or does not have a valid <code>Frame</code> parent
-	 **/
-	 private static Frame getFrameForComponent(Component parentComponent) {
-		if (parentComponent == null)
-			return null;
-		if (parentComponent instanceof Frame)
-			return (Frame)parentComponent;
-		return getFrameForComponent(parentComponent.getParent());
-	 }
-	 
 }
