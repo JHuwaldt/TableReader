@@ -48,6 +48,9 @@
 			<fileset dir="${resources}/"
 				excludes="${resources}/Manifest"
 			/>
+			<fileset dir="${src}/"
+				excludes="*/.java"
+			/>
 			<!-- Merge library jars into final jar file -->
 			<zipgroupfileset refid="lib.jars"/>
 		</jar>
