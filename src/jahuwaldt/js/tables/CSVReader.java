@@ -1,7 +1,7 @@
 /*
 *   CSVReader -- A class that can read and write specially organized CSV table file.
 *
-*   Copyright (C) 2000-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -45,7 +45,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   March 26, 2009
+*  @version   October 9, 2011
 **/
 public class CSVReader implements FTableReader {
 
@@ -198,8 +198,9 @@ public class CSVReader implements FTableReader {
 		
 		// Read in the table names.
 		FastTable<Text> tblNames = FastTable.newInstance();
-		for (Text token : tokenizer)
-			tblNames.add(token);
+		for (Text token : tokenizer) {
+			tblNames.add(token.trim());
+		}
 		
 		if (tblNames.size() == 0)
 			throw new IOException("Could not find any dependent data names on line #"
@@ -255,7 +256,7 @@ public class CSVReader implements FTableReader {
 				try {
 				
 					// Read in the independent values.
-					Float64 value = Float64.valueOf(tokenizer.nextToken());
+					Float64 value = Float64.valueOf(tokenizer.nextToken().trim());
 					if ( i == 0 ) {
 						// First time through, store off old values.
 						old.set(j, value);
@@ -289,8 +290,9 @@ public class CSVReader implements FTableReader {
 			// Read in the dependent values.
 			for ( Float64Table table : tables ) {
 				try {
-				
-					Float64 value = Float64.valueOf(tokenizer.nextToken());
+					Text token = tokenizer.nextToken();
+					//System.out.println("token = " + token);
+					Float64 value = Float64.valueOf(token.trim());
 					table.set( pos, value );
 					
 				} catch (NoSuchElementException e) {
@@ -299,6 +301,9 @@ public class CSVReader implements FTableReader {
 				} catch (NumberFormatException e) {
 					throw new IOException("Could not parse " + table.getName() +
 								" value on line #" + reader.getLineNumber());
+				} catch (Exception e) {
+					throw new IOException("Problem parsing " + table.getName() +
+										  " value on line #" + reader.getLineNumber());
 				}
 			}
 		}
@@ -354,7 +359,7 @@ public class CSVReader implements FTableReader {
 		tokenizer.setText(aLine);
 		try {
 			for (Text token : tokenizer) {
-				Integer64 value = Integer64.valueOf(token);
+				Integer64 value = Integer64.valueOf(token.trim());
 				indepNum.add(value);
 			}
 		} catch (NumberFormatException e) {
@@ -381,11 +386,12 @@ public class CSVReader implements FTableReader {
 		
 		String aLine = reader.readLine();
 		if (aLine == null)	throw new IOException(kEOFErrMsg + reader.getLineNumber());
+		
 		tokenizer.setText(aLine);
 		try {
 			for ( int i = 0; i < numDims; ++i ) {
 				Text token = tokenizer.nextToken();
-				indepNames.add(token);
+				indepNames.add(token.trim());
 			}
 		} catch (NoSuchElementException e) {
 			throw new IOException("Expected " + numDims + " independent variables on line #"
