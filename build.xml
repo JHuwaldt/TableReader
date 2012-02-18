@@ -97,7 +97,7 @@
 	</target>
 	
 	<!-- Install target, for building the actual product -->
-	<target name="install" description="Create application" depends="package,exe">
+	<target name="install" description="Create application" depends="package">
 	</target>
 
     <target name="run" depends="install" description="Run the double-clickable application">
