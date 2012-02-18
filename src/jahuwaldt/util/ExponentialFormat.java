@@ -1,7 +1,7 @@
 /*
 *   ExponentialFormat - Class that formats and parses large and small numbers into/from exponetial notation.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -45,7 +45,7 @@ import java.text.ParsePosition;
 *  @see      java.util.Format
 *  @see      java.text.NumberFormat
 *  @author   Joseph A. Huwaldt    Date:  January 24, 2000
-*  @version  February 18, 2009
+*  @version  February 15, 2012
 **/
 public class ExponentialFormat extends NumberFormat {
 
@@ -319,7 +319,7 @@ public class ExponentialFormat extends NumberFormat {
 		}
 		
         //  Replace any "D" characters with "E" characters.
-        //  The "D" notation is an old Fortran IV thing and is required
+        //  The "D" notation is a Fortran format and is required
         //  to parse some old files.
         text = text.toUpperCase().replace('D', 'E');
 
@@ -343,7 +343,13 @@ public class ExponentialFormat extends NumberFormat {
 		boolean trailingM = text.endsWith(Eminus) && text.length() > 2;
 		if (trailingM)
 			text = text.substring(0,text.length()-2);
-
+		
+		//	Look for "NaN"
+		if (text.equals("NAN")) {
+			Number result = Double.valueOf("NaN");
+			parsePosition.setIndex(parsePosition.getIndex()+3);
+			return result;
+		}
 
         //  Now use the standard decimal parser.
 		int idx = parsePosition.getIndex();
