@@ -1,7 +1,7 @@
 /*
 *   OTISTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2008-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -49,7 +49,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   November 4, 2010
+*  @version   February 28, 2012
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -242,10 +242,22 @@ public class OTISTableReader implements FTableReader {
 			int numTerms = TypeFormat.parseInt( aLine.trim() );
 			if (numTerms != 1) throw new IOException("Reading of multiple term tables not supported for table \"" + tblName + "\".");
 			
-			//	Skip in the number of term 1 coefficients.
+			//	Skip direct variable multiplier.
 			aLine = readLineNoComments(in);
 			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
-		
+			String[] parts = aLine.trim().toString().split(" ");
+			parts[0] = parts[0].trim().toUpperCase();
+			if (parts[0].equals("NDVM")) {
+				int ndvm = TypeFormat.parseInt( parts[1].trim() );
+				if (ndvm != 0) throw new IOException("Reading of tables with direct variable multipliers is not supported for table \"" + tblName + "\".");
+			}
+			
+			//	Skip in the number of term 1 coefficients.
+			if (!parts[0].equals("NCOEF")) {
+				aLine = readLineNoComments(in);
+				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+			}
+			
 			//	Read in the number of independent variables in the table.
 			aLine = readLineNoComments(in);
 			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
@@ -268,6 +280,11 @@ public class OTISTableReader implements FTableReader {
 				//	Read in the number of breakpoints in this independent variable.
 				aLine = readLineNoComments(in);
 				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
+				int idx = aLine.indexOf(".");
+				if (idx >= 0) {
+					//	Trim off the degree of curve fit.
+					aLine = aLine.subtext(0,idx);
+				}
 				int numBP = TypeFormat.parseInt( aLine.trim() );
 				elemPerDim.add(Integer64.valueOf(numBP));
 				FastTable<Float64> dimBreakpoints = FastTable.newInstance();
@@ -344,8 +361,8 @@ public class OTISTableReader implements FTableReader {
 		if ( dim == 0 ) {
 			// Reached the lowest dimension, indep[] is now ready.
 			// Read in an array.
-			for (int i=1; i < indep.size(); ++i)
-				System.out.println("indep(" + i + ") = " + indep.get(i));
+			//for (int i=1; i < indep.size(); ++i)
+			//	System.out.println("indep(" + i + ") = " + indep.get(i));
 			readDataArray( in, indep, depData, breakpoints.get(dim).getDimension(), scaleF );
 		
 		} else {
