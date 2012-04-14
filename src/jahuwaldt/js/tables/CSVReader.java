@@ -1,7 +1,7 @@
 /*
 *   CSVReader -- A class that can read and write specially organized CSV table file.
 *
-*   Copyright (C) 2000-2011 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -27,7 +27,6 @@ import java.util.Date;
 import java.text.DateFormat;
 
 import javolution.text.Text;
-import javolution.text.TypeFormat;
 import javolution.util.FastTable;
 
 import org.jscience.mathematics.number.Float64;
@@ -35,6 +34,7 @@ import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
 import jahuwaldt.js.util.TextTokenizer;
+import jahuwaldt.util.GeneralFormat;
 
 
 /**
@@ -45,7 +45,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   October 9, 2011
+*  @version   March 6, 2012
 **/
 public class CSVReader implements FTableReader {
 
@@ -412,6 +412,7 @@ public class CSVReader implements FTableReader {
 	*  @param  tables  A list of tables to be written to the file.
 	**/
 	private static void writeCSVFile( BufferedWriter output, FTableList tables ) throws IOException {
+		GeneralFormat fmt = new GeneralFormat();
 		
 		Float64Table table0 = tables.get(0);
 		int numDims = table0.getDimensions();
@@ -419,7 +420,7 @@ public class CSVReader implements FTableReader {
 		// Write out the number of breakpoints in each dimension.
 		for (int i = 0; i < numDims; ++i ) {
 			if (i != 0)	output.write(DELIMITER);
-			TypeFormat.format(table0.getNumBreakpoints(i), output);
+			output.write(fmt.format(table0.getNumBreakpoints(i)));
 		}
 		output.newLine();
 
@@ -450,14 +451,14 @@ public class CSVReader implements FTableReader {
 				// Write out the independent values.
 				Float64Vector breakpoints = table0.getBreakpoints( j );
 				double value = breakpoints.getValue(pos.get(j).intValue());
-				TypeFormat.format(value, output);
+				output.write(fmt.format(value));
 				output.write( DELIMITER );
 			}
 
 			// Write out the dependent values.
 			for ( Float64Table table : tables ) {
 				double value = table.getValue( pos );
-				TypeFormat.format(value, output);
+				output.write(fmt.format(value));
 				output.write( DELIMITER );
 			}
 
