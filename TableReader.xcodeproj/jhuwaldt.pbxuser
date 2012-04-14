@@ -73,6 +73,11 @@
 		perUserProjectItems = {
 			FCB35432153A13D400285C09 /* PBXTextBookmark */ = FCB35432153A13D400285C09 /* PBXTextBookmark */;
 			FCB35434153A13D400285C09 /* PBXTextBookmark */ = FCB35434153A13D400285C09 /* PBXTextBookmark */;
+			FCB3543E153A160700285C09 /* PBXBookmark */ = FCB3543E153A160700285C09 /* PBXBookmark */;
+			FCB3543F153A160700285C09 /* PBXTextBookmark */ = FCB3543F153A160700285C09 /* PBXTextBookmark */;
+			FCB35442153A166400285C09 /* PBXTextBookmark */ = FCB35442153A166400285C09 /* PBXTextBookmark */;
+			FCB35445153A166400285C09 /* PBXTextBookmark */ = FCB35445153A166400285C09 /* PBXTextBookmark */;
+			FCB35447153A166400285C09 /* PBXTextBookmark */ = FCB35447153A166400285C09 /* PBXTextBookmark */;
 		};
 		sourceControlManager = FCF6822D0FB5920A006A66A6 /* Source Control */;
 		userBuildSettings = {
@@ -134,7 +139,7 @@
 		isa = PBXTextBookmark;
 		fRef = FCB35433153A13D400285C09 /* TableReader.java */;
 		rLen = 0;
-		rLoc = 9223372036854775833;
+		rLoc = 14689;
 		rType = 0;
 	};
 	FCB35433153A13D400285C09 /* TableReader.java */ = {
@@ -152,20 +157,83 @@
 		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
 		name = "TableReader.java: 428";
 		rLen = 0;
-		rLoc = 14065;
+		rLoc = 14012;
 		rType = 0;
 		vrLen = 3328;
 		vrLoc = 11626;
 	};
 	FCB35435153A13D400285C09 /* TableReader.java */ = {
 		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.java;
 		name = TableReader.java;
 		path = /Users/jhuwaldt/Programming/Java/TableReader/src/TableReader.java;
 		sourceTree = "<absolute>";
 		uiCtxt = {
-			sepNavIntBoundsRect = "{{0, 0}, {846, 6272}}";
-			sepNavSelRange = "{14065, 0}";
-			sepNavVisRange = "{0, 2400}";
+			sepNavIntBoundsRect = "{{0, 0}, {846, 6216}}";
+			sepNavSelRange = "{14602, 0}";
+			sepNavVisRange = "{11563, 3126}";
+			sepNavWindowFrame = "{{15, 106}, {886, 1067}}";
+		};
+	};
+	FCB3543E153A160700285C09 /* PBXBookmark */ = {
+		isa = PBXBookmark;
+		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
+	};
+	FCB3543F153A160700285C09 /* PBXTextBookmark */ = {
+		isa = PBXTextBookmark;
+		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
+		name = "TableReader.java: 39";
+		rLen = 0;
+		rLoc = 1460;
+		rType = 0;
+		vrLen = 2407;
+		vrLoc = 0;
+	};
+	FCB35442153A166400285C09 /* PBXTextBookmark */ = {
+		isa = PBXTextBookmark;
+		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
+		name = "TableReader.java: 436";
+		rLen = 0;
+		rLoc = 14602;
+		rType = 0;
+		vrLen = 3122;
+		vrLoc = 11567;
+	};
+	FCB35445153A166400285C09 /* PBXTextBookmark */ = {
+		isa = PBXTextBookmark;
+		fRef = FCB35446153A166400285C09 /* WingGeom.java */;
+		rLen = 0;
+		rLoc = 9223372036854775807;
+		rType = 0;
+	};
+	FCB35446153A166400285C09 /* WingGeom.java */ = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.java;
+		name = WingGeom.java;
+		path = /Users/jhuwaldt/Programming/Java/WingGeometry/src/WingGeom.java;
+		sourceTree = "<absolute>";
+	};
+	FCB35447153A166400285C09 /* PBXTextBookmark */ = {
+		isa = PBXTextBookmark;
+		fRef = FCB35448153A166400285C09 /* WingGeom.java */;
+		name = "WingGeom.java: 370";
+		rLen = 140;
+		rLoc = 12699;
+		rType = 0;
+		vrLen = 2209;
+		vrLoc = 11265;
+	};
+	FCB35448153A166400285C09 /* WingGeom.java */ = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.java;
+		name = WingGeom.java;
+		path = /Users/jhuwaldt/Programming/Java/WingGeometry/src/WingGeom.java;
+		sourceTree = "<absolute>";
+		uiCtxt = {
+			sepNavIntBoundsRect = "{{0, 0}, {839, 11312}}";
+			sepNavSelRange = "{12699, 140}";
+			sepNavVisRange = "{11265, 2233}";
+			sepNavWindowFrame = "{{938, 111}, {886, 1067}}";
 		};
 	};
 	FCF6822D0FB5920A006A66A6 /* Source Control */ = {

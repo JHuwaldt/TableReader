@@ -520,7 +520,7 @@
 	<key>StatusbarIsVisible</key>
 	<true/>
 	<key>TimeStamp</key>
-	<real>356127748.77354199</real>
+	<real>356128383.82548499</real>
 	<key>ToolbarDisplayMode</key>
 	<integer>1</integer>
 	<key>ToolbarIsVisible</key>
@@ -535,7 +535,8 @@
 	<integer>5</integer>
 	<key>WindowOrderList</key>
 	<array>
-		<string>FCB35430153A13D400285C09</string>
+		<string>FCB35443153A166400285C09</string>
+		<string>FCB3543C153A160700285C09</string>
 		<string>1CD10A99069EF8BA00B06720</string>
 		<string>/Users/jhuwaldt/Programming/Java/TableReader/TableReader.xcodeproj</string>
 		<string>FCF682300FB5926E006A66A6</string>

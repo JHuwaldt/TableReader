@@ -37,7 +37,7 @@ import javax.swing.UIManager;
 import javax.swing.event.HyperlinkListener;
 import javax.swing.event.HyperlinkEvent;
 
-import com.Ostermiller.util.Browser;
+import com.centerkey.utils.BareBonesBrowserLaunch;
 
 import net.roydesign.ui.StandardMacAboutFrame;
 import net.roydesign.app.QuitJMenuItem;
@@ -99,9 +99,6 @@ public class TableReader extends MDIApplication {
 			// Set the system look and feel to hide that hideous Java LAF.
 			AppUtilities.setSystemLAF();
 
-			//  Initialize the Browser Opener class.
-			Browser.init();
-			
 			// Create an instance of our application to get things rolling.
 			new TableReader(args);
 			
@@ -434,14 +431,8 @@ public class TableReader extends MDIApplication {
 				f.setHyperlinkListener(new HyperlinkListener() {
 					public void hyperlinkUpdate(HyperlinkEvent e) {
 						if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
-							try {
-								//  Display the selected URL in the default browser for this platform.
-								Browser.displayURL(e.getURL().toString());
-							} catch (Exception ex) {
-								AppUtilities.showException(null, "Unexpected Error",
-													"Copy the following message and e-mail it to the author:", ex);
-								ex.printStackTrace();
-							}
+							//  Display the selected URL in the default browser for this platform.
+							BareBonesBrowserLaunch.openURL(e.getURL().toString());
 						}
 					}
 				});
