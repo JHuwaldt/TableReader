@@ -1,7 +1,7 @@
 /*
 *  TableReader  -- A Java Application for reading, viewing, and writing out functional tables.
 *
-*  Copyright (C) 2000-2010, Joseph A. Huwaldt
+*  Copyright (C) 2000-2012, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -56,16 +56,16 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   October 9, 2011
+*  @version   April 14, 2012
 **/
 public class TableReader extends MDIApplication {
 
 	// Some strings of information about this program.
 	private static final String aName = "Table Reader";
-	private static final String aVersion = "1.11.0 beta2";
+	private static final String aVersion = "1.11.0";
 	public static final String aAuthor = "Joseph A. Huwaldt";
-	public static final String aModDate = "October 9, 2011";
-	public static final String cwYear = "2000-2011";
+	public static final String aModDate = "Arpil 14, 2012";
+	public static final String cwYear = "2000-2012";
 
 	// Definition of this application's menus.
 	private static final 
@@ -405,24 +405,27 @@ public class TableReader extends MDIApplication {
 				//  Create a standard looking dialog box that displays the credits.
 				String credits = "<html><body><b>Author:</b><br>" + aAuthor + "<br>";
 				credits += "<a href=\"mailto:jhuwaldt@me.com\">jhuwaldt@me.com</a><br>";
-				credits += "<br><b>Special thanks to:</b>";
-				credits += "<br>Apache Batik: <a href=\"http://xmlgraphics.apache.org/batik/\">http://xmlgraphics.apache.org/batik/</a><br>";
+				credits += "<br>The following open source libraries are used by this program and can be made available by the author:<br>";
+				credits += "<br><b>Apache Batik</b><br>";
+				credits += "<a href=\"http://xmlgraphics.apache.org/batik/\">http://xmlgraphics.apache.org/batik/</a><br>";
 				credits += "by <a href=\"http://xmlgraphics.apache.org/\">The Apache XML Graphics Project</a><br>";
-				credits += "<br>MRJ Adapter: <a href=\"https://mrjadapter.dev.java.net/\">https://mrjadapter.dev.java.net/</a><br>";
-				credits += "by Steve Roy:  <a href=\"steveroy@dev.java.net\">steveroy@dev.java.net</a><br>";
-				credits += "<br>Browser Opener: <a href=\"http://www.ostermiller.org/utils/Browser.html\">http://www.ostermiller.org/utils/Browser.html</a><br>";
-				credits += "by <a href=\"http://ostermiller.org/contact.pl?regarding=Java+Utilities\">Stephen Ostermiller</a><br>";
-				credits += "<br>JFreeChart: <a href=\"http://www.jfree.org/jfreechart/\">http://www.jfree.org/jfreechart/</a><br>";
-				credits += "by <a href=\"http://jroller.com/page/dgilbert/\">David Gilbert</a>";
-				credits += " and <a href=\"http://www.sherito.org/\">Thomas Morgner</a><br>";
-				credits += "<br>JScience: <a href=\"http://jscience.org/\">http://jscience.org/</a><br>";
+				credits += "<br><b>Bare Bones Browser Launch</b><br>";
+				credits += "<a href=\"http://www.centerkey.com/java/browser/\">http://www.centerkey.com/java/browser/</a><br>";
+				credits += "by Dem Pilafian: &nbsp;<a href=\"mailto:dem@pilafian.com\">dem@pilafian.com</a><br>";
+				credits += "<br><b>JScience</b><br>";
+				credits += "<a href=\"http://jscience.org/\">http://jscience.org/</a><br>";
 				credits += "by Jean-Marie Dautelle:  <a href=\"jean-marie@dautelle.com\">jean-marie@dautelle.com</a><br>";
+				credits += "<br><b>The JFreeChart Project</b><br>";
+				credits += "<a href=\"http://www.jfree.org/jfreechart/\">http://www.jfree.org/jfreechart/</a><br>";
+				credits += "<br><b>MRJ Adapter</b><br>";
+				credits += "<a href=\"http://java.net/projects/mrjadapter\">http://java.net/projects/mrjadapter</a><br>";
+				credits += "by Steve Roy: &nbsp;<a href=\"mailto:sroy@mac.com\">sroy@mac.com</a><br>";
 				credits += "<P ALIGN=CENTER><BR>" + aName + " comes with ABSOLUTELY NO WARRANTY;";
 				credits += "<BR>This is free software, and you are welcome to redistribute ";
 				credits += "it and it's source code under certain conditions.";
 				credits += "<BR>Source code is available at:";
-				credits += "<BR><a href=\"http://homepage.mac.com/jhuwaldt/java/\">";
-				credits += "http://homepage.mac.com/jhuwaldt/java/</a></P>";
+				credits += "<BR><a href=\"http://thehuwaldtfamily.org/java/\">";
+				credits += "http://thehuwaldtfamily.org/java/</a></P>";
 				credits += "</body></html>";
 				StandardMacAboutFrame f = new StandardMacAboutFrame(aName, getVersion() + " - " + aModDate);
 				f.setApplicationIcon(appIcon);

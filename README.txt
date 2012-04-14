@@ -1,11 +1,11 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.10.0
-Date:  November 7, 2010
+Version:  1.11.0
+Date:  April 14, 2012
 Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
 
 
-Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write severa table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
+Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
 
 FDA stands for "Function Data Handling System ASCII". FDA is the most complete ASCII format that this program supports. It allows for any number of tables per file, with any number of dimensions per table, and it allows for both table level and file level comments (which are currently ignored by the table classes implemented in Table Reader).
 
@@ -23,6 +23,13 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.11.0 14-APR-2012
+* Added support for reading and writing Dynetics Aero Table format files.
+* Modified to parse "NaN" as a number from most table formats (not tested on all readers).
+* Improved robustness of the CSV file reader.
+* Improved OTIS table file parsing to handle tables that have a direct variable multiplier (it is ignored) and have curve fit degree specified (it is ignored).
+* Fixed numerous small bugs.
+
 Version: 1.10.0 07-NOV-2010
 * Added the ability to run TableReader from a UNIX/DOS command line environment.
 * Fixed a bug where removing tables from the table list would not actually remove them, causing much confusion.
@@ -87,7 +94,7 @@ Added support for MacOS X application bundles.
 
 Legal notice:
 Table Reader functional table reading and writing program.
-Copyright (C) 2000-2009  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2000-2012  Joseph A. Huwaldt <jhuwaldt@me.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

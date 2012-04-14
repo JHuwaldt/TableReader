@@ -38,7 +38,7 @@
 				PBXFileTableDataSourceColumnSortingKey = PBXFileDataSource_Filename_ColumnID;
 				PBXFileTableDataSourceColumnWidthsKey = (
 					20,
-					243,
+					258,
 					20,
 					48,
 					43,
@@ -67,51 +67,12 @@
 					PBXFindDataSource_LocationID,
 				);
 			};
-			PBXPerProjectTemplateStateSaveDate = 310831016;
-			PBXWorkspaceStateSaveDate = 310831016;
+			PBXPerProjectTemplateStateSaveDate = 356125856;
+			PBXWorkspaceStateSaveDate = 356125856;
 		};
 		perUserProjectItems = {
-			FC9EB926128728A100C0F0E2 /* XCBuildMessageTextBookmark */ = FC9EB926128728A100C0F0E2 /* XCBuildMessageTextBookmark */;
-			FC9EB929128728AB00C0F0E2 /* PBXTextBookmark */ = FC9EB929128728AB00C0F0E2 /* PBXTextBookmark */;
-			FC9EB92C128728AB00C0F0E2 /* PBXTextBookmark */ = FC9EB92C128728AB00C0F0E2 /* PBXTextBookmark */;
-			FC9EB92E128728AB00C0F0E2 /* PBXTextBookmark */ = FC9EB92E128728AB00C0F0E2 /* PBXTextBookmark */;
-			FC9EB93B128728F500C0F0E2 /* XCBuildMessageTextBookmark */ = FC9EB93B128728F500C0F0E2 /* XCBuildMessageTextBookmark */;
-			FC9EB9401287291100C0F0E2 /* PBXTextBookmark */ = FC9EB9401287291100C0F0E2 /* PBXTextBookmark */;
-			FC9EB9411287291100C0F0E2 /* PBXTextBookmark */ = FC9EB9411287291100C0F0E2 /* PBXTextBookmark */;
-			FC9EB9431287296900C0F0E2 /* PBXTextBookmark */ = FC9EB9431287296900C0F0E2 /* PBXTextBookmark */;
-			FC9EB9441287296900C0F0E2 /* PBXTextBookmark */ = FC9EB9441287296900C0F0E2 /* PBXTextBookmark */;
-			FC9EB9451287299400C0F0E2 /* PBXTextBookmark */ = FC9EB9451287299400C0F0E2 /* PBXTextBookmark */;
-			FC9EB9461287299400C0F0E2 /* PBXTextBookmark */ = FC9EB9461287299400C0F0E2 /* PBXTextBookmark */;
-			FC9EB947128729D600C0F0E2 /* PBXTextBookmark */ = FC9EB947128729D600C0F0E2 /* PBXTextBookmark */;
-			FC9EB95112872B8E00C0F0E2 /* XCBuildMessageTextBookmark */ = FC9EB95112872B8E00C0F0E2 /* XCBuildMessageTextBookmark */;
-			FC9EB95612872BA200C0F0E2 /* PBXTextBookmark */ = FC9EB95612872BA200C0F0E2 /* PBXTextBookmark */;
-			FC9EB95912872BF100C0F0E2 /* PBXTextBookmark */ = FC9EB95912872BF100C0F0E2 /* PBXTextBookmark */;
-			FC9EB95A12872C3D00C0F0E2 /* PBXTextBookmark */ = FC9EB95A12872C3D00C0F0E2 /* PBXTextBookmark */;
-			FC9EB95D12872C7200C0F0E2 /* PBXTextBookmark */ = FC9EB95D12872C7200C0F0E2 /* PBXTextBookmark */;
-			FC9EB96212872CC800C0F0E2 /* PBXTextBookmark */ = FC9EB96212872CC800C0F0E2 /* PBXTextBookmark */;
-			FC9EB96312872D0200C0F0E2 /* PBXTextBookmark */ = FC9EB96312872D0200C0F0E2 /* PBXTextBookmark */;
-			FC9EB96612872D0F00C0F0E2 /* PBXTextBookmark */ = FC9EB96612872D0F00C0F0E2 /* PBXTextBookmark */;
-			FC9EB96912872D6000C0F0E2 /* PBXTextBookmark */ = FC9EB96912872D6000C0F0E2 /* PBXTextBookmark */;
-			FC9EB96C12872D9B00C0F0E2 /* PBXTextBookmark */ = FC9EB96C12872D9B00C0F0E2 /* PBXTextBookmark */;
-			FC9EB96D12872DA700C0F0E2 /* PBXTextBookmark */ = FC9EB96D12872DA700C0F0E2 /* PBXTextBookmark */;
-			FC9EB96E12872DC500C0F0E2 /* PBXTextBookmark */ = FC9EB96E12872DC500C0F0E2 /* PBXTextBookmark */;
-			FC9EB97112872DDC00C0F0E2 /* PBXTextBookmark */ = FC9EB97112872DDC00C0F0E2 /* PBXTextBookmark */;
-			FC9EB97812872FAF00C0F0E2 /* PBXBookmark */ = FC9EB97812872FAF00C0F0E2 /* PBXBookmark */;
-			FC9EB97912872FAF00C0F0E2 /* PBXTextBookmark */ = FC9EB97912872FAF00C0F0E2 /* PBXTextBookmark */;
-			FC9EB97B12872FAF00C0F0E2 /* PBXTextBookmark */ = FC9EB97B12872FAF00C0F0E2 /* PBXTextBookmark */;
-			FC9EB97C12872FAF00C0F0E2 /* PBXTextBookmark */ = FC9EB97C12872FAF00C0F0E2 /* PBXTextBookmark */;
-			FC9EB97D12872FAF00C0F0E2 /* PBXTextBookmark */ = FC9EB97D12872FAF00C0F0E2 /* PBXTextBookmark */;
-			FC9EB98012872FD200C0F0E2 /* PBXTextBookmark */ = FC9EB98012872FD200C0F0E2 /* PBXTextBookmark */;
-			FC9EB98112872FD200C0F0E2 /* PBXTextBookmark */ = FC9EB98112872FD200C0F0E2 /* PBXTextBookmark */;
-			FC9EB98212872FD200C0F0E2 /* PBXTextBookmark */ = FC9EB98212872FD200C0F0E2 /* PBXTextBookmark */;
-			FC9EB9871287301200C0F0E2 /* PBXTextBookmark */ = FC9EB9871287301200C0F0E2 /* PBXTextBookmark */;
-			FC9EB98C12875C2B00C0F0E2 /* XCBuildMessageTextBookmark */ = FC9EB98C12875C2B00C0F0E2 /* XCBuildMessageTextBookmark */;
-			FC9EB98F12875C3100C0F0E2 /* PBXTextBookmark */ = FC9EB98F12875C3100C0F0E2 /* PBXTextBookmark */;
-			FC9EB99612875D5B00C0F0E2 /* PBXBookmark */ = FC9EB99612875D5B00C0F0E2 /* PBXBookmark */;
-			FC9EB99712875D5B00C0F0E2 /* PBXTextBookmark */ = FC9EB99712875D5B00C0F0E2 /* PBXTextBookmark */;
-			FC9EB99A12875DA500C0F0E2 /* PBXTextBookmark */ = FC9EB99A12875DA500C0F0E2 /* PBXTextBookmark */;
-			FC9EB9AB1287690000C0F0E2 /* PBXBookmark */ = FC9EB9AB1287690000C0F0E2 /* PBXBookmark */;
-			FC9EB9AC1287690000C0F0E2 /* PBXTextBookmark */ = FC9EB9AC1287690000C0F0E2 /* PBXTextBookmark */;
+			FCB35432153A13D400285C09 /* PBXTextBookmark */ = FCB35432153A13D400285C09 /* PBXTextBookmark */;
+			FCB35434153A13D400285C09 /* PBXTextBookmark */ = FCB35434153A13D400285C09 /* PBXTextBookmark */;
 		};
 		sourceControlManager = FCF6822D0FB5920A006A66A6 /* Source Control */;
 		userBuildSettings = {
@@ -169,423 +130,43 @@
 		);
 		startupPath = "<<ProjectDirectory>>";
 	};
-	FC9EB925128728A100C0F0E2 /* MainWindow.java */ = {
-		isa = PBXFileReference;
-		lastKnownFileType = sourcecode.java;
-		name = MainWindow.java;
-		path = /Users/jhuwaldt/Programming/Java/TableReader/src/MainWindow.java;
-		sourceTree = "<absolute>";
-		uiCtxt = {
-			sepNavIntBoundsRect = "{{0, 0}, {839, 11620}}";
-			sepNavSelRange = "{18630, 0}";
-			sepNavVisRange = "{17419, 1972}";
-			sepNavWindowFrame = "{{651, 111}, {886, 1067}}";
-		};
-	};
-	FC9EB926128728A100C0F0E2 /* XCBuildMessageTextBookmark */ = {
+	FCB35432153A13D400285C09 /* PBXTextBookmark */ = {
 		isa = PBXTextBookmark;
-		comments = "Cannot find symbol";
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		fallbackIsa = XCBuildMessageTextBookmark;
-		rLen = 1;
-		rLoc = 577;
-		rType = 1;
-	};
-	FC9EB929128728AB00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 580";
-		rLen = 49;
-		rLoc = 18398;
-		rType = 0;
-		vrLen = 1891;
-		vrLoc = 17267;
-	};
-	FC9EB92C128728AB00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92D128728AB00C0F0E2 /* TableReader.java */;
+		fRef = FCB35433153A13D400285C09 /* TableReader.java */;
 		rLen = 0;
-		rLoc = 14924;
+		rLoc = 9223372036854775833;
 		rType = 0;
 	};
-	FC9EB92D128728AB00C0F0E2 /* TableReader.java */ = {
-		isa = PBXFileReference;
-		lastKnownFileType = sourcecode.java;
-		name = TableReader.java;
-		path = /Users/jhuwaldt/Programming/Java/TableReader/src/TableReader.java;
-		sourceTree = "<absolute>";
-	};
-	FC9EB92E128728AB00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 190";
-		rLen = 0;
-		rLoc = 5712;
-		rType = 0;
-		vrLen = 2121;
-		vrLoc = 4432;
-	};
-	FC9EB92F128728AB00C0F0E2 /* TableReader.java */ = {
+	FCB35433153A13D400285C09 /* TableReader.java */ = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.java;
 		name = TableReader.java;
 		path = /Users/jhuwaldt/Programming/Java/TableReader/src/TableReader.java;
 		sourceTree = "<absolute>";
 		uiCtxt = {
-			sepNavIntBoundsRect = "{{0, 0}, {978, 6188}}";
-			sepNavSelRange = "{12035, 0}";
-			sepNavVisRange = "{11157, 3260}";
 			sepNavWindowFrame = "{{15, 106}, {886, 1067}}";
 		};
 	};
-	FC9EB93B128728F500C0F0E2 /* XCBuildMessageTextBookmark */ = {
+	FCB35434153A13D400285C09 /* PBXTextBookmark */ = {
 		isa = PBXTextBookmark;
-		comments = "Cannot find symbol";
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		fallbackIsa = XCBuildMessageTextBookmark;
-		rLen = 1;
-		rLoc = 666;
-		rType = 1;
-	};
-	FC9EB9401287291100C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 665";
+		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
+		name = "TableReader.java: 428";
 		rLen = 0;
-		rLoc = 20936;
+		rLoc = 14065;
 		rType = 0;
-		vrLen = 2130;
-		vrLoc = 19269;
+		vrLen = 3328;
+		vrLoc = 11626;
 	};
-	FC9EB9411287291100C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 190";
-		rLen = 0;
-		rLoc = 5712;
-		rType = 0;
-		vrLen = 1940;
-		vrLoc = 4613;
-	};
-	FC9EB9431287296900C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 415";
-		rLen = 0;
-		rLoc = 12749;
-		rType = 0;
-		vrLen = 3269;
-		vrLoc = 11655;
-	};
-	FC9EB9441287296900C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 665";
-		rLen = 0;
-		rLoc = 20936;
-		rType = 0;
-		vrLen = 2130;
-		vrLoc = 19269;
-	};
-	FC9EB9451287299400C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 416";
-		rLen = 0;
-		rLoc = 12822;
-		rType = 0;
-		vrLen = 3269;
-		vrLoc = 11655;
-	};
-	FC9EB9461287299400C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 665";
-		rLen = 0;
-		rLoc = 20936;
-		rType = 0;
-		vrLen = 2130;
-		vrLoc = 19269;
-	};
-	FC9EB947128729D600C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 416";
-		rLen = 0;
-		rLoc = 12822;
-		rType = 0;
-		vrLen = 3269;
-		vrLoc = 11655;
-	};
-	FC9EB95112872B8E00C0F0E2 /* XCBuildMessageTextBookmark */ = {
-		isa = PBXTextBookmark;
-		comments = "Cannot find symbol";
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		fallbackIsa = XCBuildMessageTextBookmark;
-		rLen = 1;
-		rLoc = 175;
-		rType = 1;
-	};
-	FC9EB95612872BA200C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 180";
-		rLen = 0;
-		rLoc = 5712;
-		rType = 0;
-		vrLen = 2000;
-		vrLoc = 4651;
-	};
-	FC9EB95912872BF100C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 146";
-		rLen = 0;
-		rLoc = 4647;
-		rType = 0;
-		vrLen = 2235;
-		vrLoc = 3983;
-	};
-	FC9EB95A12872C3D00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 154";
-		rLen = 0;
-		rLoc = 4841;
-		rType = 0;
-		vrLen = 2313;
-		vrLoc = 3983;
-	};
-	FC9EB95D12872C7200C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 152";
-		rLen = 0;
-		rLoc = 4837;
-		rType = 0;
-		vrLen = 2378;
-		vrLoc = 3983;
-	};
-	FC9EB96212872CC800C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 182";
-		rLen = 0;
-		rLoc = 5702;
-		rType = 0;
-		vrLen = 2073;
-		vrLoc = 4788;
-	};
-	FC9EB96312872D0200C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 153";
-		rLen = 0;
-		rLoc = 4837;
-		rType = 0;
-		vrLen = 1906;
-		vrLoc = 4982;
-	};
-	FC9EB96612872D0F00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 181";
-		rLen = 0;
-		rLoc = 5712;
-		rType = 0;
-		vrLen = 1906;
-		vrLoc = 4982;
-	};
-	FC9EB96912872D6000C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 180";
-		rLen = 0;
-		rLoc = 5710;
-		rType = 0;
-		vrLen = 1978;
-		vrLoc = 4982;
-	};
-	FC9EB96C12872D9B00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 194";
-		rLen = 0;
-		rLoc = 6072;
-		rType = 0;
-		vrLen = 1996;
-		vrLoc = 4982;
-	};
-	FC9EB96D12872DA700C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 152";
-		rLen = 0;
-		rLoc = 4837;
-		rType = 0;
-		vrLen = 1985;
-		vrLoc = 4613;
-	};
-	FC9EB96E12872DC500C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 179";
-		rLen = 0;
-		rLoc = 5712;
-		rType = 0;
-		vrLen = 1936;
-		vrLoc = 4613;
-	};
-	FC9EB97112872DDC00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 144";
-		rLen = 0;
-		rLoc = 4647;
-		rType = 0;
-		vrLen = 2098;
-		vrLoc = 4157;
-	};
-	FC9EB97812872FAF00C0F0E2 /* PBXBookmark */ = {
-		isa = PBXBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-	};
-	FC9EB97912872FAF00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 720";
-		rLen = 0;
-		rLoc = 22947;
-		rType = 0;
-		vrLen = 736;
-		vrLoc = 22543;
-	};
-	FC9EB97B12872FAF00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 447";
-		rLen = 30;
-		rLoc = 14148;
-		rType = 0;
-		vrLen = 1020;
-		vrLoc = 13458;
-	};
-	FC9EB97C12872FAF00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 484";
-		rLen = 12;
-		rLoc = 15237;
-		rType = 0;
-		vrLen = 914;
-		vrLoc = 14669;
-	};
-	FC9EB97D12872FAF00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 187";
-		rLen = 0;
-		rLoc = 6072;
-		rType = 0;
-		vrLen = 2104;
-		vrLoc = 4157;
-	};
-	FC9EB98012872FD200C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 719";
-		rLen = 0;
-		rLoc = 22915;
-		rType = 0;
-		vrLen = 1083;
-		vrLoc = 21357;
-	};
-	FC9EB98112872FD200C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 484";
-		rLen = 12;
-		rLoc = 15237;
-		rType = 0;
-		vrLen = 909;
-		vrLoc = 14669;
-	};
-	FC9EB98212872FD200C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 187";
-		rLen = 0;
-		rLoc = 6072;
-		rType = 0;
-		vrLen = 2029;
-		vrLoc = 4232;
-	};
-	FC9EB9871287301200C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 65";
-		rLen = 0;
-		rLoc = 2233;
-		rType = 0;
-		vrLen = 2000;
-		vrLoc = 1743;
-	};
-	FC9EB98C12875C2B00C0F0E2 /* XCBuildMessageTextBookmark */ = {
-		isa = PBXTextBookmark;
-		comments = "Net.sf.launch4j.BuilderException: Icon doesn't exist.";
-		fRef = 886FEE5605D9BD280091015F /* build.xml */;
-		fallbackIsa = XCBuildMessageTextBookmark;
-		rLen = 1;
-		rLoc = 92;
-		rType = 1;
-	};
-	FC9EB98F12875C3100C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = 886FEE5605D9BD280091015F /* build.xml */;
-		name = "build.xml: 93";
-		rLen = 0;
-		rLoc = 4147;
-		rType = 0;
-		vrLen = 2506;
-		vrLoc = 2329;
-	};
-	FC9EB99612875D5B00C0F0E2 /* PBXBookmark */ = {
-		isa = PBXBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-	};
-	FC9EB99712875D5B00C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 582";
-		rLen = 0;
-		rLoc = 18602;
-		rType = 0;
-		vrLen = 1885;
-		vrLoc = 17419;
-	};
-	FC9EB99A12875DA500C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB925128728A100C0F0E2 /* MainWindow.java */;
-		name = "MainWindow.java: 583";
-		rLen = 0;
-		rLoc = 18630;
-		rType = 0;
-		vrLen = 1867;
-		vrLoc = 17419;
-	};
-	FC9EB9AB1287690000C0F0E2 /* PBXBookmark */ = {
-		isa = PBXBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-	};
-	FC9EB9AC1287690000C0F0E2 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FC9EB92F128728AB00C0F0E2 /* TableReader.java */;
-		name = "TableReader.java: 401";
-		rLen = 0;
-		rLoc = 12035;
-		rType = 0;
-		vrLen = 3207;
-		vrLoc = 11157;
+	FCB35435153A13D400285C09 /* TableReader.java */ = {
+		isa = PBXFileReference;
+		name = TableReader.java;
+		path = /Users/jhuwaldt/Programming/Java/TableReader/src/TableReader.java;
+		sourceTree = "<absolute>";
+		uiCtxt = {
+			sepNavIntBoundsRect = "{{0, 0}, {846, 6272}}";
+			sepNavSelRange = "{14065, 0}";
+			sepNavVisRange = "{0, 2400}";
+		};
 	};
 	FCF6822D0FB5920A006A66A6 /* Source Control */ = {
 		isa = PBXSourceControlManager;

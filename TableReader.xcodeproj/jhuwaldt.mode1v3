@@ -397,9 +397,9 @@
 			</array>
 			<key>TableOfContents</key>
 			<array>
-				<string>FC9EB91E1286E7AA00C0F0E2</string>
+				<string>FCB35369153A0CA400285C09</string>
 				<string>1CE0B1FE06471DED0097A5F4</string>
-				<string>FC9EB91F1286E7AA00C0F0E2</string>
+				<string>FCB3536A153A0CA400285C09</string>
 				<string>1CE0B20306471E060097A5F4</string>
 				<string>1CE0B20506471E060097A5F4</string>
 			</array>
@@ -520,7 +520,7 @@
 	<key>StatusbarIsVisible</key>
 	<true/>
 	<key>TimeStamp</key>
-	<real>310864148.91142398</real>
+	<real>356127748.77354199</real>
 	<key>ToolbarDisplayMode</key>
 	<integer>1</integer>
 	<key>ToolbarIsVisible</key>
@@ -535,7 +535,7 @@
 	<integer>5</integer>
 	<key>WindowOrderList</key>
 	<array>
-		<string>FC9EB9A91287690000C0F0E2</string>
+		<string>FCB35430153A13D400285C09</string>
 		<string>1CD10A99069EF8BA00B06720</string>
 		<string>/Users/jhuwaldt/Programming/Java/TableReader/TableReader.xcodeproj</string>
 		<string>FCF682300FB5926E006A66A6</string>
@@ -563,7 +563,7 @@
 								<key>PBXProjectModuleGUID</key>
 								<string>1CD0528F0623707200166675</string>
 								<key>PBXProjectModuleLabel</key>
-								<string>LookupWindow.java</string>
+								<string></string>
 								<key>StatusBarVisibility</key>
 								<true/>
 							</dict>
@@ -621,7 +621,7 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>FCF682300FB5926E006A66A6</string>
-				<string>FC9EB9201286E7AA00C0F0E2</string>
+				<string>FCB3536B153A0CA400285C09</string>
 				<string>1CD0528F0623707200166675</string>
 				<string>XCMainBuildResultsModuleGUID</string>
 			</array>
@@ -706,11 +706,11 @@
 									<key>DebugVariablesTableConfiguration</key>
 									<array>
 										<string>Name</string>
-										<real>120</real>
+										<real>125</real>
 										<string>Value</string>
-										<real>85</real>
+										<real>90</real>
 										<string>Summary</string>
-										<real>148</real>
+										<real>138</real>
 									</array>
 									<key>Frame</key>
 									<string>{{316, 0}, {378, 203}}</string>
@@ -741,13 +741,13 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1CD10A99069EF8BA00B06720</string>
-				<string>FC9EB930128728AB00C0F0E2</string>
+				<string>FCB35423153A0D6B00285C09</string>
 				<string>1C162984064C10D400B95A72</string>
-				<string>FC9EB931128728AB00C0F0E2</string>
-				<string>FC9EB932128728AB00C0F0E2</string>
-				<string>FC9EB933128728AB00C0F0E2</string>
-				<string>FC9EB934128728AB00C0F0E2</string>
-				<string>FC9EB935128728AB00C0F0E2</string>
+				<string>FCB35424153A0D6B00285C09</string>
+				<string>FCB35425153A0D6B00285C09</string>
+				<string>FCB35426153A0D6B00285C09</string>
+				<string>FCB35427153A0D6B00285C09</string>
+				<string>FCB35428153A0D6B00285C09</string>
 			</array>
 			<key>ToolbarConfiguration</key>
 			<string>xcode.toolbar.config.debugV3</string>
@@ -911,7 +911,7 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1C78EAAD065D492600B07095</string>
-				<string>FC9EB9421287291100C0F0E2</string>
+				<string>FCB35429153A0D6B00285C09</string>
 				<string>1C78EAAC065D492600B07095</string>
 			</array>
 			<key>ToolbarConfiguration</key>
