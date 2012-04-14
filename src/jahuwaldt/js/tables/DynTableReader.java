@@ -1,7 +1,7 @@
 /*
 *   DynTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
 *
-*   Copyright (C) 2011 by Joseph A. Huwaldt
+*   Copyright (C) 2011-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@ package jahuwaldt.js.tables;
 import java.io.*;
 import java.util.NoSuchElementException;
 import java.util.Date;
+import java.util.List;
 import java.text.DateFormat;
 
 import javolution.text.Text;
@@ -41,25 +42,26 @@ import jahuwaldt.js.util.TextTokenizer;
 
 /**
 *  A class that provides methods for reading
-*  or writing a Dyn table (*.txt) formatted multi-table file.
+*  or writing a Dynetics table (*.dat) formatted multi-table file.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  August 22, 2011
-*  @version   September 15, 2011
+*  @version   March 13, 2012
 **/
 public class DynTableReader implements FTableReader {
 
 	//  The preferred file extension for files of this reader's type.
-	public static final String kExtension = "txt";
+	public static final String kExtension = "dat";
 
 	//  A brief description of the format read by this reader.
-	public static final String kDescription = "Dyn Table";
+	public static final String kDescription = "Dynetics Table";
 
 	//	The delimiters used when parsing the file.
 	private static final String DELIMITERS = "\t ";
+	private static final String TAB = "\t";
 	
-	private static final String kParseErrMsg = "Error parsing Dyn table file on line #";
+	private static final String kParseErrMsg = "Error parsing Dynetics table file on line #";
 
 	
 	/**
@@ -147,10 +149,10 @@ public class DynTableReader implements FTableReader {
 	}
 	
 	/**
-	*  Returns false.  This class can not yet write data to an Dyn table file.
+	*  Returns true.  This class can write data to an Dynetics table file.
 	**/
 	public boolean canWriteData() {
-		return false;
+		return true;
 	}
 	
 	/**
@@ -164,7 +166,7 @@ public class DynTableReader implements FTableReader {
 	}
 	
 	/**
-	*  Method that reads in Dyn table formatted data
+	*  Method that reads in Dynetics table formatted data
 	*  from the specified input stream and returns that data as an
 	*  {@link FTableList} object.
 	*
@@ -186,14 +188,27 @@ public class DynTableReader implements FTableReader {
 	/**
 	*  Method for writing out all the data stored in the specified
 	*  list of {@link Float64Table} objects to the specified output
-	*  stream in Dyn table format.
+	*  stream in Dynetics table format.
 	*
 	*  @param   output  The output stream to which the data is to be written.
 	*  @param   tables  The list of Float64Table objects to be written out.
 	*  @throws IOException Always thrown as writing of this format is not yet supported.
 	**/
 	public void write( OutputStream output, FTableList tables ) throws IOException {
-		throw new IOException("Writing Dyn files has not yet been implemented.");
+		if (tables == null || tables.size() < 1)	return;
+		
+		// Get a reference to the output stream.
+		BufferedWriter writer = new BufferedWriter( new OutputStreamWriter( output ) );
+		
+		//	Write out the comments.
+		writeFileComments(writer, tables);
+		
+		//	Write out the list of tables.
+		for (Float64Table table : tables)
+			writeTable(writer, table);
+		
+		//	Flush the output.
+		writer.flush();
 	}
 	
 	/**
@@ -272,8 +287,9 @@ public class DynTableReader implements FTableReader {
 					FastTable.recycle(dimBreakpoints);
 				}
 				
-				//	Skip variable name line.
+				//	Read in the table variable name.
 				tLine = readLine(in);
+				tblName = tLine.trim();
 				
 				//	Reverse the independents.
 				elemPerDim = reverse(elemPerDim);
@@ -338,7 +354,7 @@ public class DynTableReader implements FTableReader {
 	}
 	
 	/**
-	*  Recursively read in arrays of dependent data from an Dyn table
+	*  Recursively read in arrays of dependent data from an Dynetics table
 	*  formatted stream into the parameter depData.
 	*
 	*  @param  dim  The dimension (independent) we are currently looping through.
@@ -374,7 +390,7 @@ public class DynTableReader implements FTableReader {
 
 
 	/**
-	*  Read a single array of dependent values from an OTIS table file stream.
+	*  Read a single array of dependent values from a Dynetics table file stream.
 	*  The data read in is stored in the parameter depData.
 	*
 	*  @param  in       A file reader that reads in the characters from the file.
@@ -430,5 +446,144 @@ public class DynTableReader implements FTableReader {
 		return (aLine != null ? Text.valueOf(aLine) : null);
 	}
 	
+	
+	/**
+	 *  Write out the file level comments to the specified writer.
+	 **/
+	private static void writeFileComments(BufferedWriter output, FTableList tables) throws IOException {
+		List<Text> notes = tables.getAllNotes();
+		int size = notes.size();
+		if (size > 10)	size = 10;
+		for (int i=0; i < size; ++i) {
+			Text note = notes.get(i);
+			note.println(output);
+		}
+		
+		if (size == 0) {
+			//	Write out some generic table comments.
+			output.write("Title line #1");
+			output.newLine();
+			output.write("Insert title line #2 here.");
+			output.newLine();
+			output.write("Insert title line #3 here.");
+			output.newLine();	output.newLine();
+			output.write("Date and time written: ");
+			output.write(  DateFormat.getDateTimeInstance().format( new Date() ) );
+			output.newLine();
+			output.newLine();
+			output.newLine();
+			output.newLine();
+			output.newLine();
+			output.newLine();
+			size = 10;
+		}
+		
+		//	Fill out the rest with blank lines.
+		for (int i=size; i < 10; ++i)
+			output.newLine();
+	}
+	
+	/**
+	 * Write out a single table to a Dynetics table formatted output stream.
+	 *
+	 *  @param  output  Reference to a BufferedWriter to write the specified table to.
+	 *  @param  table   The table to be written out.
+	 **/
+	private static void writeTable(BufferedWriter output, Float64Table table) throws IOException {
+		
+		//	Write out the table name.
+		Text.valueOf(table.getName()).print(output);
+		output.write("_table");
+		output.newLine();
+		
+		//	Write out the number of break points in each dimension.
+		int numDims = table.getDimensions();
+		for (int i=numDims-1; i >= 0; --i) {
+			int numBP = table.getNumBreakpoints(i);
+			TypeFormat.format(numBP, output);
+			output.write(TAB);
+		}
+		output.newLine();
+		
+		//	Write out the independent variables and breakpoints.
+		for (int dim=numDims-1; dim >= 0; --dim) {
+			Text varName = table.getIndepName(dim);
+			varName.println(output);
+			
+			Float64Vector indepArr = table.getBreakpoints(dim);
+			int numBP = indepArr.getDimension();
+			for (int i=0; i < numBP; ++i) {
+				TypeFormat.format(indepArr.getValue(i), 10, false, false, output);
+				output.write(TAB);
+			}
+			output.newLine();
+		}
+		
+		//	Write out the table name again.
+		Text.valueOf(table.getName()).print(output);
+		output.newLine();
+		
+		//	Recursively write out the dependet data.
+		FastTable<Integer64> indep = FastTable.newInstance();
+		for (int i=0; i < numDims; ++i)	indep.add(Integer64.ZERO);
+		rWriteData(numDims-1, output, table, indep);
+		
+		//	Write out two blank lines.
+		output.newLine();
+		output.newLine();
+	}
+	
+	/**
+	 *  Recursively write out arrays of dependent data to a Dynetics table
+	 *  formatted stream.
+	 *
+	 *  @param  dim  The dimension (independent) we are currently looping through.
+	 *               Should initially be set to the number of independent variables - 1.
+	 *  @param  output  Reference to a BufferedWriter to write the specified table to.
+	 *  @param  table   The table to be written out.
+	 *  @param  indep   A list of indexes into the data table (independents).
+	 **/
+	private static void rWriteData( int dim, BufferedWriter output, Float64Table table,
+								   FastTable<Integer64> indep ) throws IOException {
+		
+		if ( dim == 0 ) {
+			// Reached the lowest dimension, indep[] is now ready.
+			// Write out an array.
+			//for (int i=1; i < indep.size(); ++i)
+			//	System.out.println("indep(" + i + ") = " + indep.get(i));
+			writeDataArray( output, table, indep );
+			
+		} else {
+			
+			// Loop over all the breakpoints in this dimension.
+			for ( int i = 0; i < table.getNumBreakpoints(dim); ++i ) {
+				
+				// Fill in the required value for indep[] at this dimension.
+				indep.set(dim, Integer64.valueOf(i));
+				
+				// Go on to the next lower dimension.
+				rWriteData( dim - 1, output, table, indep );
+			}
+		}
+		
+	}
+	
+	/**
+	 *  Write out a single array of dependent values to a Dynetics table file stream.
+	 *
+	 *  @param  output  Reference to a BufferedWriter to write the specified table to.
+	 *  @param  table   The table to be written out.
+	 *  @param  indep   A list of indexes into the data table (independents).
+	 **/
+	private static void writeDataArray( BufferedWriter output, Float64Table table,
+									   FastTable<Integer64> indep) throws IOException {
+		int length = table.getNumBreakpoints(0);
+		for (int i=0; i < length; ++i) {
+			indep.set(0, Integer64.valueOf(i));
+			TypeFormat.format(table.getValue(indep), 10, false, false, output);
+			output.write(TAB);
+		}
+		output.newLine();
+	}
 	
 }
