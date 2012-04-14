@@ -45,7 +45,7 @@ import java.text.ParsePosition;
 *  @see      java.util.Format
 *  @see      java.text.NumberFormat
 *  @author   Joseph A. Huwaldt    Date:  January 24, 2000
-*  @version  February 15, 2012
+*  @version  February 18, 2012
 **/
 public class ExponentialFormat extends NumberFormat {
 
@@ -346,7 +346,7 @@ public class ExponentialFormat extends NumberFormat {
 		
 		//	Look for "NaN"
 		if (text.equals("NAN")) {
-			Number result = Double.valueOf("NaN");
+			Number result = Double.valueOf(Double.NaN);
 			parsePosition.setIndex(parsePosition.getIndex()+3);
 			return result;
 		}
