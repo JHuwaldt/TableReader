@@ -149,7 +149,7 @@ public class DynTableReader implements FTableReader {
 	}
 	
 	/**
-	*  Returns true.  This class can write data to an Dynetics table file.
+	*  Returns false.  This class can write data to an Dynetics table file.
 	**/
 	public boolean canWriteData() {
 		return true;
