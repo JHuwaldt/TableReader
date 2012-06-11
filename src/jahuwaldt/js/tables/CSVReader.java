@@ -119,7 +119,7 @@ public class CSVReader implements FTableReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(FTableReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	

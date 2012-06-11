@@ -50,7 +50,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   March 26, 2009
+*  @version   May 28, 2012
 **/
 public class FDAReader implements FTableReader {
 
@@ -158,7 +158,7 @@ public class FDAReader implements FTableReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(FTableReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -447,7 +447,7 @@ public class FDAReader implements FTableReader {
 		TextTokenizer tokenizer = TextTokenizer.valueOf(aLine);
 		Text token = null;
 		
-		// Loop over all the breakpoints in the last indepenent (the array) and read in the array.
+		// Loop over all the breakpoints in the last independent (the array) and read in the array.
 		for ( int j = 0; j < length; ++j ) {
 			try {
 				
@@ -665,7 +665,7 @@ public class FDAReader implements FTableReader {
 		int numDims = indep.size();
 		int length = theTable.getNumBreakpoints( numDims - 1 );
 		
-		// Loop over all the breakpoints in the last indepenent (the array)
+		// Loop over all the breakpoints in the last independent (the array)
 		// and write out the data array.
 		for ( int j = 0; j < length; ++j ) {
 			indep.set(numDims - 1, Integer64.valueOf(j));			//	indep[numDims - 1] = j;

@@ -1,7 +1,7 @@
 /*
 * Float64Table -- A table of functional values of arbitrary dimension.
 *
-* Copyright (C) 1999-2009 by Joseph A. Huwaldt
+* Copyright (C) 1999-2012 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -31,7 +31,6 @@ import javolution.text.TextBuilder;
 import javolution.xml.XMLFormat;
 import javolution.xml.stream.XMLStreamException;
 import javolution.xml.XMLSerializable;
-import javolution.lang.MathLib;
 import javolution.util.FastTable;
 
 import org.jscience.mathematics.number.Float64;
@@ -50,9 +49,11 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  July 17, 1999
-*  @version   May 8, 2009
+*  @version   June 4, 2012
 **/
 public final class Float64Table implements Realtime, XMLSerializable {
+
+	private static final long serialVersionUID = -934363198544701471L;
 
 	/**
 	*  The name of this data table.
@@ -111,7 +112,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	public static Float64Table valueOf( CharSequence name, List<? extends CharSequence> indepNames,
 											List<Float64Vector> brkpoints, Float64NDimArray dData ) {
 
-		// Check for consistant inputs.
+		// Check for consistent inputs.
 		int numDims = indepNames.size();
 		if ( brkpoints == null || brkpoints.size() != numDims
 				|| (dData != null && dData.getDimensions() != numDims) ) {
@@ -128,7 +129,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 			//	Create an nD array full of zero values.
 			List<Integer64> elemPerDim = tbl.getNumBreakpoints();
 			tbl._depData = Float64NDimArray.newInstance( elemPerDim );
-			FastTable.recycle((FastTable)elemPerDim);
+			FastTable.recycle((FastTable<?>)elemPerDim);
 			
 		} else
 			tbl._depData = dData.copy();
@@ -149,7 +150,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	*  @throws ArrayIndexOutOfBoundsException
 	**/
 	public static Float64Table valueOf(  String name, String[] indepNames, double[][] brkpoints, Float64NDimArray dData ) {
-		//	Conver the Java arrays into lists.
+		//	Convert the Java arrays into lists.
 		FastTable<String> indepNamesList = FastTable.newInstance();
 		for (String aName : indepNames)
 			indepNamesList.add(aName);
@@ -181,7 +182,6 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	**/
 	public static Float64Table valueOf( CharSequence name, CharSequence indepName, Float64Vector indep, Float64Vector dependent ) {
 
-		int numDims = 1;
 		int length = indep.getDimension();
 		if ( dependent != null && dependent.getDimension() != length )
 			throw new ArrayIndexOutOfBoundsException( "Inconsistant number of dimensions between independent and dependent vectors." );
@@ -224,7 +224,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		Float64Vector indepV = Float64Vector.valueOf(indep);
 		Float64Vector dependentV = null;
 		if (dependent != null)
-			Float64Vector.valueOf(dependent);
+			dependentV = Float64Vector.valueOf(dependent);
 		
 		return valueOf(name, indepName, indepV, dependentV);
 	}
@@ -267,7 +267,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 			//	Create an nD array full of zero values.
 			List<Integer64> elemPerDim = tbl.getNumBreakpoints();
 			tbl._depData = Float64NDimArray.newInstance( elemPerDim );
-			FastTable.recycle((FastTable)elemPerDim);
+			FastTable.recycle((FastTable<?>)elemPerDim);
 		}
 		
 		return tbl;
@@ -359,7 +359,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 			//	Create an nD array full of zero values.
 			List<Integer64> elemPerDim = tbl.getNumBreakpoints();
 			tbl._depData = Float64NDimArray.newInstance( elemPerDim );
-			FastTable.recycle((FastTable)elemPerDim);
+			FastTable.recycle((FastTable<?>)elemPerDim);
 		}
 		
 		return tbl;
@@ -382,6 +382,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	*  @param  dependent  The 3D array of dependent variable values (ranks of rows of columns).  May pass
 	*                     null to create a table filled with zero values.
 	**/
+	@SuppressWarnings("rawtypes")
 	public static Float64Table valueOf( String name, String[] indepNames, double[] indep1,
 	                        double[] indep2, double[] indep3, double[][][] dependent) {
 		//	Convert the Java arrays into lists.
@@ -393,7 +394,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		Float64Vector indep2V = Float64Vector.valueOf(indep2);
 		Float64Vector indep3V = Float64Vector.valueOf(indep3);
 		
-		List<List<Float64Vector>> depData = null;
+		FastTable<List<Float64Vector>> depData = null;
 		if (dependent != null) {
 			depData = FastTable.newInstance();
 			for (double[][] row : dependent) {
@@ -409,8 +410,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		
 		//	Recycle the tables.
 		if (depData != null) {
-			for (List row : depData)
-				FastTable.recycle((FastTable)row);
+			for (List<Float64Vector> row : depData)
+				FastTable.recycle((FastTable)(row));
 			FastTable.recycle((FastTable)depData);
 		}
 		FastTable.recycle(indepNamesList);
@@ -867,11 +868,37 @@ public final class Float64Table implements Realtime, XMLSerializable {
 
 		// Recursively interpolate the functional value.
 		double value = rInterp( 0 );
-		_indep = null;		//	Let go of the input list of indepdendents.
+		_indep = null;		//	Let go of the input list of independents.
 		
 		return value;
 	}
 
+	/**
+	*  <p>  Look up a value in the table and return as a <code>double</code>.  Linear interpolation is used
+	*       to find values between the breakpoints contained in the table.
+	*  </p>
+	*  <p>  WARNING:  If the independent values supplied exceed the
+	*       table limits, the value returned will be extrapolated from
+	*       the last two entries in the table.
+	*  </p>
+	*
+	*  @param independents  The array of double n-dimensional independent variables to use
+	*                       for the table look up.
+	*  @return Returns the interpolated value of the table at the given
+	*          independent variables as a <code>double</code>.
+	**/
+	public double lookupValue( double... independents ) {
+		FastTable<Float64> indep = FastTable.newInstance();
+		for (double value : independents)
+			indep.add(Float64.valueOf(value));
+		
+		double value = lookupValue(indep);
+		
+		FastTable.recycle(indep);
+		
+		return value;
+	}
+	
 	/**
 	*  <p>  Look up a value in a 1D table.  Linear interpolation is used
 	*       to find value between the breakpoints contained in the
@@ -962,7 +989,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	/**
 	*  Linear interpolation routine.  Returns the value linearly
 	*  interpolated between the given dependent values for a
-	*  given indepdendent value.  If the independent value we are
+	*  given independent value.  If the independent value we are
 	*  interpolating with is outside the range of low and high
 	*  independents, then the return value is extrapolated.
 	*
@@ -1051,7 +1078,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 
 	/**
 	* Returns the text representation of this table by outputting the
-	* table name and the names of it's indepednent variables.
+	* table name and the names of it's independent variables.
 	*
 	* @return the text representation of this table.
 	**/
@@ -1133,7 +1160,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	* {@link javolution.context.AllocatorContext allocated} 
 	* by the calling thread (possibly on the stack).
 	*	
-	* @return an identical and independant copy of this table.
+	* @return an identical and independent copy of this table.
 	*/
 	public Float64Table copy() {
 		return copyOf(this);
@@ -1173,13 +1200,13 @@ public final class Float64Table implements Realtime, XMLSerializable {
 
 	/**
 	*  <p>  Recursive interpolation algorithm for n dimensional
-	*       data tables.  This routine is called recurively until the
+	*       data tables.  This routine is called recursively until the
 	*       highest dimension is reached.  Interpolated values are then
 	*       passed back up and the tree is walked until the entire problem
 	*       has been solved.
 	*  </p>
 	*
-	*  <p>  Writted by:  Joseph A. Huwaldt    Date: July 17, 1999     </p>
+	*  <p>  Written by:  Joseph A. Huwaldt    Date: July 17, 1999     </p>
 	*
 	*  @param  dim    The current dimension (used to indicate when the
 	*                 highest dimension has been reached).
@@ -1274,6 +1301,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
  	*/
 	protected static final XMLFormat<Float64Table> XML = new XMLFormat<Float64Table>(Float64Table.class) {
 
+		@SuppressWarnings("unchecked")
 		@Override
 		public Float64Table newInstance(Class<Float64Table> cls, InputElement xml) throws XMLStreamException {
 			
@@ -1299,7 +1327,6 @@ public final class Float64Table implements Realtime, XMLSerializable {
 			return T;
 		}
 
-		@SuppressWarnings("unchecked")
 		@Override
 		public void read(InputElement xml, Float64Table T) throws XMLStreamException {
 			//	Nothing to do.
@@ -1322,7 +1349,6 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	// Factory Creation //
 	//////////////////////
 
-	@SuppressWarnings("unchecked")
 	private static Float64Table newInstance(CharSequence name, CharSequence indepName) {
 		Float64Table o = FACTORY.object();
 		o._tblName = name;
@@ -1333,7 +1359,6 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static Float64Table newInstance(CharSequence name, List<? extends CharSequence> indepNames) {
 		Float64Table o = FACTORY.object();
 		o._tblName = name;
@@ -1344,7 +1369,6 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static Float64Table copyOf(Float64Table original) {
 		Float64Table o = FACTORY.object();
 		o._tblName = original._tblName;
@@ -1358,7 +1382,6 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<Float64Table> FACTORY = new ObjectFactory<Float64Table>() {
 		@Override
 		protected Float64Table create() {
@@ -1419,8 +1442,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
     public static void main (String args[]) {
 		System.out.println("Testing Float64Table:");
 		
-		FastTable<Integer64> pos = new FastTable();
-		FastTable<Float64> indep = new FastTable();
+		FastTable<Integer64> pos = new FastTable<Integer64>();
+		FastTable<Float64> indep = new FastTable<Float64>();
 		
 		//	Test a 1D table.
 		Float64Vector indep1 = Float64Vector.valueOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
@@ -1460,7 +1483,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		System.out.println("\nindep1 = " + indep1);
 		System.out.println("indep2 = " + indep2);
 		System.out.println("dep2D = " + dep2D);
-		List<String> indepNames = new FastTable();
+		List<String> indepNames = new FastTable<String>();
 		indepNames.add("indep2");
 		indepNames.add("indep1");
 		Float64Table table2 = Float64Table.valueOf(Text.valueOf("table2"), indepNames, indep2, indep1, dep2D);

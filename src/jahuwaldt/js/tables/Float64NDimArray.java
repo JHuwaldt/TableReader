@@ -1,7 +1,7 @@
 /*
 * Float64NDimArray -- An array of Float64 values with an arbitrary number of dimension.
 *
-* Copyright (C) 1999-2009 by Joseph A. Huwaldt
+* Copyright (C) 1999-2012 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -46,9 +46,11 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  July 15, 1999
-*  @version   March 17, 2009
+*  @version   May 28 2012
 **/
 public final class Float64NDimArray implements Realtime, XMLSerializable {
+
+	private static final long serialVersionUID = 8944471868568052320L;
 
 	/**
 	*  The number of elements per dimension.
@@ -459,7 +461,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 	*  @return the vectorization of this array.
 	**/
 	public Float64Vector vectorization() {
-		FastTable table = FastTable.newInstance();
+		FastTable<Float64> table = FastTable.newInstance();
 		int numElements = _numElements;
 		for (int i=0; i < numElements; ++i)
 			table.add(Float64.valueOf(_data[i]));
@@ -526,7 +528,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 	*  @param  srcArray  The source array to copy from.
 	*  @param  srcPos    Position in the source array to start copying
 	*          from.
-	*  @param  dstArray  The destenation Float64NDimArray to copy into.
+	*  @param  dstArray  The destination Float64NDimArray to copy into.
 	*  @param  dstPos    A list of indexes in the nDim array to copy to.
 	*  @param  length    The number of array elements to copy.
 	*  @throws ArrayIndexOutOfBoundsException if the specified position and length will not
@@ -549,7 +551,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 	*  @param  srcArray  The source Float64NDimArray array to copy from.
 	*  @param  srcPos    A list of indexes in the source array to start copying
 	*          from.
-	*  @param  dstArray  The destenation Java array to copy into.
+	*  @param  dstArray  The destination Java array to copy into.
 	*  @param  dstPos    Position in the destination array to copy to.
 	*  @param  length    The number of array elements to copy.
 	*  @throws ArrayIndexOutOfBoundsException if the specified position and length will not
@@ -653,7 +655,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 	* {@link javolution.context.AllocatorContext allocated} 
 	* by the calling thread (possibly on the stack).
 	*	
-	* @return an identical and independant copy of this array.
+	* @return an identical and independent copy of this array.
 	*/
 	public Float64NDimArray copy() {
 		return copyOf(this);
@@ -725,6 +727,7 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
  	*/
 	protected static final XMLFormat<Float64NDimArray> XML = new XMLFormat<Float64NDimArray>(Float64NDimArray.class) {
 
+		@SuppressWarnings("unchecked")
 		@Override
 		public Float64NDimArray newInstance(Class<Float64NDimArray> cls, InputElement xml) throws XMLStreamException {
 			
@@ -749,7 +752,6 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 			return arr;
 		}
 
-		@SuppressWarnings("unchecked")
 		@Override
 		public void read(InputElement xml, Float64NDimArray arr) throws XMLStreamException {
 			//	Nothing to do.
@@ -771,7 +773,6 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 	// Factory creation. //
 	///////////////////////
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<Float64NDimArray> FACTORY = new ObjectFactory<Float64NDimArray>() {
 		@Override
 		protected Float64NDimArray create() {
@@ -785,7 +786,6 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 		}
 	};
 
-	@SuppressWarnings("unchecked")
 	private static Float64NDimArray newInstance(int numElements) {
 		Float64NDimArray o = FACTORY.object();
 		o._numElements = numElements;
@@ -795,7 +795,6 @@ public final class Float64NDimArray implements Realtime, XMLSerializable {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static Float64NDimArray copyOf(Float64NDimArray original) {
 		Float64NDimArray o = Float64NDimArray.newInstance(original._numElements);
 		o._sizes.addAll(original._sizes);

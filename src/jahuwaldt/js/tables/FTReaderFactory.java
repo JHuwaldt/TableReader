@@ -1,7 +1,7 @@
 /*
 *   FReaderFactory	-- A factory object that returns FTableReader objects.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -44,12 +44,12 @@ import javolution.util.FastComparator;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   April 3, 2009
+*  @version   May 28, 2012
 **/
 public final class FTReaderFactory {
 
     /**
-	* All classloader resources with the name <code>FTableReader.properties</code> are loaded
+	* All class loader resources with the name <code>FTableReader.properties</code> are loaded
 	* as .properties definitions and merged together to create a global list of
 	* reader mappings.
 	**/
@@ -84,7 +84,7 @@ public final class FTReaderFactory {
 	*  @param pathName    The path or file name for the file that a reader is to be returned for.
 	*  @return A reader that is appropriate for the specified file, or <code>null</code> if the
 	*          user cancels the multiple reader selection dialog.
-	*  @throws IOException if an appropraite reader for the file could not be found.
+	*  @throws IOException if an appropriate reader for the file could not be found.
 	**/
 	public static FTableReader getReader(InputStream inputStream, String pathName) throws IOException {
 		
@@ -161,7 +161,7 @@ public final class FTReaderFactory {
 	*  @param theFile  The file to find a reader for.
 	*  @return A reader that is appropriate for the specified file, or <code>null</code> if the
 	*          user cancels the multiple reader selection dialog.
-	*  @throws IOException if an appropraite reader for the file could not be found.
+	*  @throws IOException if an appropriate reader for the file could not be found.
 	**/
 	public static FTableReader getReader(File theFile) throws IOException {
 	
@@ -234,7 +234,7 @@ public final class FTReaderFactory {
                     }
                     
                     // load all readers specified in 'mapping':
-                    for (Enumeration keys = mapping.propertyNames(); keys.hasMoreElements (); ) {
+                    for (Enumeration<?> keys = mapping.propertyNames(); keys.hasMoreElements (); ) {
                         final String format = (String)keys.nextElement();
                         final String implClassName = mapping.getProperty(format);
                         
@@ -262,14 +262,14 @@ public final class FTReaderFactory {
 
     /*
      * Loads and initializes a single resource for a given format name via a
-     * given classloader. For simplicity, all errors are converted to
+     * given class loader. For simplicity, all errors are converted to
      * RuntimeExceptions.
      */    
     private static FTableReader loadResource(final String className, final ClassLoader loader) {
         if (className == null) throw new IllegalArgumentException ("null input: className");
         if (loader == null) throw new IllegalArgumentException ("null input: loader");
         
-        final Class cls;
+        final Class<?> cls;
         final Object reader;
         try {
             cls = Class.forName(className, true, loader);
@@ -288,7 +288,7 @@ public final class FTReaderFactory {
     }
     
     /**
-     * This method decides on which classloader is to be used by all resource/class
+     * This method decides on which class loader is to be used by all resource/class
      * loading in this class. At the very least you should use the current thread's
      * context loader. A better strategy would be to use techniques shown in
      * http://www.javaworld.com/javaworld/javaqa/2003-06/01-qa-0606-load.html 

@@ -1,7 +1,7 @@
 /*
 *   POSTTableReader -- A class that can read and write POST table (*.dat) multi-table files.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2008-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -37,8 +37,6 @@ import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
-import jahuwaldt.js.util.TextTokenizer;
-
 
 /**
 *  A class that provides methods for reading
@@ -50,7 +48,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 8, 2008
-*  @version   September 11, 2009
+*  @version   May 29, 2012
 **/
 public class POSTTableReader implements FTableReader {
 
@@ -60,14 +58,7 @@ public class POSTTableReader implements FTableReader {
 	//  A brief description of the format read by this reader.
 	public static final String kDescription = "POST Table";
 
-	//	The characters used to indicate that a line is commented out.
-	private static final String COMMENT1 = "c";
-	private static final String COMMENT2 = "/";
-	
-	private static final String DELIMITER = ",";
 	private static final Text SPACE = Text.intern(" ");
-	private static final Text TABCODE = Text.intern("$tab");
-	
 	private static final String kParseErrMsg = "Error parsing POST table file on line #";
 
 	/**
@@ -142,7 +133,7 @@ public class POSTTableReader implements FTableReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(FTableReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	

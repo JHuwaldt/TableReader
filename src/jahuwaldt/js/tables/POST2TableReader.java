@@ -1,7 +1,7 @@
 /*
 *   POST2TableReader -- A class that can read and write POST II table (*.dat) multi-table files.
 *
-*   Copyright (C) 2009 by Joseph A. Huwaldt
+*   Copyright (C) 2009-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -24,22 +24,16 @@ package jahuwaldt.js.tables;
 import java.io.*;
 import static java.io.StreamTokenizer.*;
 import java.util.List;
-import java.util.Set;
-import java.util.NoSuchElementException;
 import java.util.Date;
 import java.text.DateFormat;
 
 import javolution.text.Text;
-import javolution.text.TypeFormat;
-import javolution.text.TextBuilder;
 import javolution.util.FastTable;
 import javolution.util.FastMap;
 
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
-
-import jahuwaldt.js.util.TextTokenizer;
 
 
 /**
@@ -52,7 +46,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 7, 2008
-*  @version   September 11, 2009
+*  @version   May 28, 2012
 **/
 public class POST2TableReader implements FTableReader {
 
@@ -69,8 +63,6 @@ public class POST2TableReader implements FTableReader {
 	private static final int MULTI = 2;
 	private static final int MULTISUB = 3;
 	
-	private static final String kParseErrMsg = "Error parsing POST 2 table file on line #";
-
 	//	A map of sub-table numbers for each table
 	private static final FastMap<CharSequence,Integer> _subTblNumMap = FastMap.newInstance();
 	
@@ -150,7 +142,7 @@ public class POST2TableReader implements FTableReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(FTableReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -628,31 +620,6 @@ public class POST2TableReader implements FTableReader {
 		++value;
 		_subTblNumMap.put(name, value);
 		return value;
-	}
-	
-	/**
-	*  Format a number for output to a table file.
-	*  This method formats the given number using the a TextBuilder
-	*  It then adds spaces to the start of the formatted number
-	*  until the string reaches the specified length.
-	*
-	*  @param  size   The overall length of the formatted number including
-	*                 the decimal point, minus sign, "E" notation, etc.
-	*  @param  number The number to be formatted.
-	**/
-	private static Text formatNumber( int size, double number ) throws IOException {
-	
-		TextBuilder buffer = TextBuilder.newInstance();
-		TypeFormat.format(number, size, false, false, buffer);
-		int length = buffer.length();
-		while (length < size) {
-			buffer.insert(0, " ");
-			++length;
-		}
-		Text text = buffer.toText();
-		TextBuilder.recycle(buffer);
-		
-		return text;
 	}
 
 }

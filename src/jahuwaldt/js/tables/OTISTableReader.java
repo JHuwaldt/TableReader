@@ -23,12 +23,8 @@ package jahuwaldt.js.tables;
 
 import java.io.*;
 import java.util.NoSuchElementException;
-import java.util.Date;
-import java.text.DateFormat;
-
 import javolution.text.Text;
 import javolution.text.TypeFormat;
-import javolution.text.TextBuilder;
 import javolution.util.FastTable;
 
 import org.jscience.mathematics.number.Float64;
@@ -49,7 +45,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   February 28, 2012
+*  @version   May 28, 2012
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -65,7 +61,7 @@ public class OTISTableReader implements FTableReader {
 	//	The delimiters used when parsing the file.
 	private static final String DELIMITERS = "\t ,";
 	
-	//	The code that signfies the end of the table data.
+	//	The code that signifies the end of the table data.
 	private static final Text END = Text.intern("END");
 	
 	private static final String kParseErrMsg = "Error parsing OTIS table file on line #";
@@ -125,7 +121,7 @@ public class OTISTableReader implements FTableReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(FTableReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -399,7 +395,7 @@ public class OTISTableReader implements FTableReader {
 		tokenizer.setDelimiters(DELIMITERS);
 
 		try {
-			// Loop over all the breakpoints in the last indepenent (the array) and read in the array.
+			// Loop over all the breakpoints in the last independent (the array) and read in the array.
 			int count = 0;
 			while (count < length - 1) {
 				Text aLine = readLineNoComments(in);
@@ -567,7 +563,7 @@ public class OTISTableReader implements FTableReader {
 	private static void writeDataArray( PrintWriter out, FastTable<Integer64> indep,
 									Float64NDimArray depData, int length ) throws IOException {
 		
-		// Loop over all the breakpoints in the last indepenent (the array) and write the array.
+		// Loop over all the breakpoints in the last independent (the array) and write the array.
 		int icol = 1;
 		for (int i = 0; i < length; ++i) {
 			indep.set(0, Integer64.valueOf(i));		//	indep[0] = i;

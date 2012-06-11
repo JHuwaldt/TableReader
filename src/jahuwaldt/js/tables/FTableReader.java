@@ -1,7 +1,7 @@
 /*
 * FTableReader	-- A class for reading table files of various formats.
 *
-* Copyright (C) 1999-2009 by Joseph A. Huwaldt
+* Copyright (C) 1999-2012 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -34,9 +34,9 @@ import java.io.OutputStream;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   March 26, 2009
+*  @version   May 28, 2012
 **/
-public interface FTableReader extends Comparable {
+public interface FTableReader extends Comparable<FTableReader> {
 
 	/**
 	*  Constant indicating that a reader can not read a specified file stream.
@@ -96,10 +96,10 @@ public interface FTableReader extends Comparable {
 	
 	/**
 	*  Interface for reading in data from an input stream
-	*  and returning that data as a list of {@linke Float64Table} objects.
+	*  and returning that data as a list of {@link Float64Table} objects.
 	*
 	*  @param   input  An input stream containing the data to be read.
-	*  @return  A list of {@linke Float64Table} objects that contain the data read
+	*  @return  A list of {@link Float64Table} objects that contain the data read
 	*           in from the specified stream.
 	*  @throws IOException If there is a problem reading the specified stream.
 	**/
@@ -107,10 +107,10 @@ public interface FTableReader extends Comparable {
 
 	/**
 	*  Interface for writing out all the data stored in the specified
-	*  list of {@linke Float64Table} objects to the specified output stream.
+	*  list of {@link Float64Table} objects to the specified output stream.
 	*
 	*  @param   output  The output stream to which the data is to be written.
-	*  @param   tables  The list of {@linke Float64Table} objects to be written out.
+	*  @param   tables  The list of {@link Float64Table} objects to be written out.
 	*  @throws IOException If there is a problem writing to the specified stream.
 	**/
 	public void write( OutputStream output, FTableList tables ) throws IOException;

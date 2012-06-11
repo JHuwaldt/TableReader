@@ -29,7 +29,6 @@ import java.text.DateFormat;
 
 import javolution.text.Text;
 import javolution.text.TypeFormat;
-import javolution.text.TextBuilder;
 import javolution.util.FastTable;
 
 import org.jscience.mathematics.number.Float64;
@@ -114,7 +113,7 @@ public class DynTableReader implements FTableReader {
 			try {
 				for (Text token : tokenizer) {
 					token = token.trim();
-					Float64 value = Float64.valueOf( token );
+					Float64.valueOf( token );
 				}
 				//	This is bad.  We got all numbers.
 				return response;
@@ -129,7 +128,7 @@ public class DynTableReader implements FTableReader {
 			try {
 				for (Text token : tokenizer) {
 					token = token.trim();
-					Float64 value = Float64.valueOf( token );
+					Float64.valueOf( token );
 				}
 				//	This is good.  We got all numbers.
 				response = YES;
@@ -161,7 +160,7 @@ public class DynTableReader implements FTableReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(FTableReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -170,7 +169,7 @@ public class DynTableReader implements FTableReader {
 	*  from the specified input stream and returns that data as an
 	*  {@link FTableList} object.
 	*
-	*  @param   input  An input stream containing the Dyn table formatted data.
+	*  @param   input  An input stream containing the Dynetics table formatted data.
 	*  @return  An {@link FTableList} object that contains the data read
 	*           in from the specified stream.
 	*  @throws IOException If there is a problem reading the specified stream.
@@ -212,12 +211,13 @@ public class DynTableReader implements FTableReader {
 	}
 	
 	/**
-	*  Read in a Dyn table formatted multi-table stream and create
+	*  Read in a Dynetics table formatted multi-table stream and create
 	*  a new table database with the new files.
 	*
 	*  @param  in  A reader that reads in the characters from the input stream.
 	*  @return A table database containing the tables read in from the stream.
 	**/
+	@SuppressWarnings("unchecked")
 	private static FTableList readStream( LineNumberReader in ) throws IOException {
 		
 		// Create an empty table database.
@@ -292,9 +292,9 @@ public class DynTableReader implements FTableReader {
 				tblName = tLine.trim();
 				
 				//	Reverse the independents.
-				elemPerDim = reverse(elemPerDim);
-				indepNames = reverse(indepNames);
-				breakpoints = reverse(breakpoints);
+				elemPerDim = (FastTable<Integer64>) reverse(elemPerDim);
+				indepNames = (FastTable<Text>) reverse(indepNames);
+				breakpoints = (FastTable<Float64Vector>) reverse(breakpoints);
 				
 				//	Create an n-dimensional array to hold the dependent data.
 				Float64NDimArray depData = Float64NDimArray.newInstance( elemPerDim );
@@ -343,11 +343,13 @@ public class DynTableReader implements FTableReader {
 	 *  do not refer to it after calling this.  Best just to replace
 	 *  it with the output of this method.
 	 **/
-	private static FastTable reverse(FastTable list) {
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static FastTable<?> reverse(FastTable list) {
 		FastTable tmp = FastTable.newInstance();
 		int size = list.size();
 		for (int i=size-1; i >= 0; --i) {
-			tmp.add(list.get(i));
+			Object item = list.get(i);
+			tmp.add(item);
 		}
 		FastTable.recycle(list);
 		return tmp;
@@ -407,7 +409,7 @@ public class DynTableReader implements FTableReader {
 		tokenizer.setDelimiters(DELIMITERS);
 
 		try {
-			// Loop over all the breakpoints in the last indepenent (the array) and read in the array.
+			// Loop over all the breakpoints in the last independent (the array) and read in the array.
 			int count = 0;
 			while (count < length - 1) {
 				Text aLine = readLine(in);
@@ -523,7 +525,7 @@ public class DynTableReader implements FTableReader {
 		Text.valueOf(table.getName()).print(output);
 		output.newLine();
 		
-		//	Recursively write out the dependet data.
+		//	Recursively write out the dependent data.
 		FastTable<Integer64> indep = FastTable.newInstance();
 		for (int i=0; i < numDims; ++i)	indep.add(Integer64.ZERO);
 		rWriteData(numDims-1, output, table, indep);

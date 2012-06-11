@@ -2,7 +2,7 @@
 * FTableList	-- A list of Float64Table objects with some additional
 *                      information related to the collection of tables.
 *
-* Copyright (C) 1999-2010 by Joseph A. Huwaldt
+* Copyright (C) 1999-2012 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -25,16 +25,11 @@ package jahuwaldt.js.tables;
 import java.util.List;
 
 import javolution.context.ObjectFactory;
-import javolution.lang.Realtime;
 import javolution.text.Text;
-import javolution.text.TextBuilder;
 import javolution.xml.XMLFormat;
 import javolution.xml.stream.XMLStreamException;
-import javolution.xml.XMLSerializable;
 import javolution.util.FastTable;
 
-import org.jscience.mathematics.number.Float64;
-import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.*;
 
 
@@ -46,10 +41,12 @@ import org.jscience.mathematics.vector.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 6, 2000
-*  @version   November 3, 2010
+*  @version   May 28, 2012
 **/
 public class FTableList extends FastTable<Float64Table> {
 
+	private static final long serialVersionUID = 3272329698640710146L;
+	
 	/**
 	*  A list of notes stored with the list of tables.
 	**/
@@ -191,7 +188,7 @@ public class FTableList extends FastTable<Float64Table> {
 
 	/**
 	*  Return all the notes associated with this list of tables
-	*  as an unmodifiable list.  If therea re no notes associated
+	*  as an unmodifiable list.  If there are no notes associated
 	*  with this list, then <code>null</code> is returned.
 	**/
 	public List<Text> getAllNotes() {
@@ -309,7 +306,7 @@ public class FTableList extends FastTable<Float64Table> {
 			
 			//	Read the data from the XML element.
 			FastTable<Float64Table> tables = xml.get("Tables", FastTable.class);
-			FastTable notes = xml.get("Notes", FastTable.class);
+			FastTable<Text> notes = xml.get("Notes", FastTable.class);
 			
 			if (xml.hasNext()) {
 				FastTable.recycle(tables);
@@ -365,7 +362,6 @@ public class FTableList extends FastTable<Float64Table> {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<FTableList> FACTORY = new ObjectFactory<FTableList>() {
 		@Override
 		protected FTableList create() {
@@ -385,9 +381,6 @@ public class FTableList extends FastTable<Float64Table> {
     public static void main (String args[]) {
 		System.out.println("Testing FTableList:");
 		
-		FastTable<Integer64> pos = new FastTable();
-		FastTable<Float64> indep = new FastTable();
-		
 		//	Test 2 tables.
 		Float64Vector indep1 = Float64Vector.valueOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
 		Float64Vector vector1 = Float64Vector.valueOf(0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100);
@@ -398,7 +391,7 @@ public class FTableList extends FastTable<Float64Table> {
 		dep2D.add(vector1);
 		dep2D.add(Float64Vector.valueOf(0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000));
 		dep2D.add(Float64Vector.valueOf(0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000));
-		List<Text> indepNames = new FastTable();
+		List<Text> indepNames = new FastTable<Text>();
 		indepNames.add(Text.valueOf("indep2"));
 		indepNames.add(Text.valueOf("indep1"));
 		Float64Table table2 = Float64Table.valueOf(Text.valueOf("table2"), indepNames, indep2, indep1, dep2D);
