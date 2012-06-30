@@ -67,17 +67,16 @@
 					PBXFindDataSource_LocationID,
 				);
 			};
-			PBXPerProjectTemplateStateSaveDate = 356125856;
-			PBXWorkspaceStateSaveDate = 356125856;
+			PBXPerProjectTemplateStateSaveDate = 362780124;
+			PBXWorkspaceStateSaveDate = 362780124;
 		};
 		perUserProjectItems = {
-			FCB35432153A13D400285C09 /* PBXTextBookmark */ = FCB35432153A13D400285C09 /* PBXTextBookmark */;
-			FCB35434153A13D400285C09 /* PBXTextBookmark */ = FCB35434153A13D400285C09 /* PBXTextBookmark */;
-			FCB3543E153A160700285C09 /* PBXBookmark */ = FCB3543E153A160700285C09 /* PBXBookmark */;
-			FCB3543F153A160700285C09 /* PBXTextBookmark */ = FCB3543F153A160700285C09 /* PBXTextBookmark */;
-			FCB35442153A166400285C09 /* PBXTextBookmark */ = FCB35442153A166400285C09 /* PBXTextBookmark */;
-			FCB35445153A166400285C09 /* PBXTextBookmark */ = FCB35445153A166400285C09 /* PBXTextBookmark */;
-			FCB35447153A166400285C09 /* PBXTextBookmark */ = FCB35447153A166400285C09 /* PBXTextBookmark */;
+			FC2ECB47159F960B00DD94D4 /* XCBuildMessageTextBookmark */ = FC2ECB47159F960B00DD94D4 /* XCBuildMessageTextBookmark */;
+			FC2ECB4A159F961400DD94D4 /* PBXTextBookmark */ = FC2ECB4A159F961400DD94D4 /* PBXTextBookmark */;
+			FC2ECB54159F969E00DD94D4 /* XCBuildMessageTextBookmark */ = FC2ECB54159F969E00DD94D4 /* XCBuildMessageTextBookmark */;
+			FC2ECB59159F970A00DD94D4 /* PBXTextBookmark */ = FC2ECB59159F970A00DD94D4 /* PBXTextBookmark */;
+			FC2ECB61159F986E00DD94D4 /* XCBuildMessageTextBookmark */ = FC2ECB61159F986E00DD94D4 /* XCBuildMessageTextBookmark */;
+			FC2ECB6D159F98B700DD94D4 /* PBXTextBookmark */ = FC2ECB6D159F98B700DD94D4 /* PBXTextBookmark */;
 		};
 		sourceControlManager = FCF6822D0FB5920A006A66A6 /* Source Control */;
 		userBuildSettings = {
@@ -135,106 +134,75 @@
 		);
 		startupPath = "<<ProjectDirectory>>";
 	};
-	FCB35432153A13D400285C09 /* PBXTextBookmark */ = {
-		isa = PBXTextBookmark;
-		fRef = FCB35433153A13D400285C09 /* TableReader.java */;
-		rLen = 0;
-		rLoc = 14689;
-		rType = 0;
-	};
-	FCB35433153A13D400285C09 /* TableReader.java */ = {
+	FC2ECB46159F960B00DD94D4 /* C81Reader.java */ = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.java;
-		name = TableReader.java;
-		path = /Users/jhuwaldt/Programming/Java/TableReader/src/TableReader.java;
+		name = C81Reader.java;
+		path = /Users/jhuwaldt/Programming/Java/TableReader/src/jahuwaldt/js/tables/C81Reader.java;
 		sourceTree = "<absolute>";
 		uiCtxt = {
-			sepNavWindowFrame = "{{15, 106}, {886, 1067}}";
+			sepNavIntBoundsRect = "{{0, 0}, {839, 3906}}";
+			sepNavSelRange = "{2238, 0}";
+			sepNavVisRange = "{1136, 2172}";
+			sepNavWindowFrame = "{{160, 111}, {886, 1067}}";
 		};
 	};
-	FCB35434153A13D400285C09 /* PBXTextBookmark */ = {
+	FC2ECB47159F960B00DD94D4 /* XCBuildMessageTextBookmark */ = {
 		isa = PBXTextBookmark;
-		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
-		name = "TableReader.java: 428";
-		rLen = 0;
-		rLoc = 14012;
-		rType = 0;
-		vrLen = 3328;
-		vrLoc = 11626;
+		comments = "Jahuwaldt.js.tables.C81Reader is not abstract and does not override abstract method compareTo(jahuwaldt.js.tables.FTableReader) in java.lang.Comparable";
+		fRef = FC2ECB46159F960B00DD94D4 /* C81Reader.java */;
+		fallbackIsa = XCBuildMessageTextBookmark;
+		rLen = 1;
+		rLoc = 39;
+		rType = 1;
 	};
-	FCB35435153A13D400285C09 /* TableReader.java */ = {
-		isa = PBXFileReference;
-		lastKnownFileType = sourcecode.java;
-		name = TableReader.java;
-		path = /Users/jhuwaldt/Programming/Java/TableReader/src/TableReader.java;
-		sourceTree = "<absolute>";
-		uiCtxt = {
-			sepNavIntBoundsRect = "{{0, 0}, {846, 6216}}";
-			sepNavSelRange = "{14602, 0}";
-			sepNavVisRange = "{11563, 3126}";
-			sepNavWindowFrame = "{{15, 106}, {886, 1067}}";
-		};
-	};
-	FCB3543E153A160700285C09 /* PBXBookmark */ = {
-		isa = PBXBookmark;
-		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
-	};
-	FCB3543F153A160700285C09 /* PBXTextBookmark */ = {
+	FC2ECB4A159F961400DD94D4 /* PBXTextBookmark */ = {
 		isa = PBXTextBookmark;
-		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
-		name = "TableReader.java: 39";
+		fRef = FC2ECB46159F960B00DD94D4 /* C81Reader.java */;
+		name = "C81Reader.java: 40";
 		rLen = 0;
-		rLoc = 1460;
+		rLoc = 1372;
 		rType = 0;
-		vrLen = 2407;
+		vrLen = 2099;
 		vrLoc = 0;
 	};
-	FCB35442153A166400285C09 /* PBXTextBookmark */ = {
+	FC2ECB54159F969E00DD94D4 /* XCBuildMessageTextBookmark */ = {
 		isa = PBXTextBookmark;
-		fRef = FCB35435153A13D400285C09 /* TableReader.java */;
-		name = "TableReader.java: 436";
+		comments = "Name clash: compareTo(java.lang.Object) in jahuwaldt.js.tables.C81Reader and compareTo(T) in java.lang.Comparable<jahuwaldt.js.tables.FTableReader> have the same erasure, yet neither overrides the other";
+		fRef = FC2ECB46159F960B00DD94D4 /* C81Reader.java */;
+		fallbackIsa = XCBuildMessageTextBookmark;
+		rLen = 1;
+		rLoc = 39;
+		rType = 1;
+	};
+	FC2ECB59159F970A00DD94D4 /* PBXTextBookmark */ = {
+		isa = PBXTextBookmark;
+		fRef = FC2ECB46159F960B00DD94D4 /* C81Reader.java */;
+		name = "C81Reader.java: 69";
 		rLen = 0;
-		rLoc = 14602;
+		rLoc = 2298;
 		rType = 0;
-		vrLen = 3122;
-		vrLoc = 11567;
+		vrLen = 2248;
+		vrLoc = 1039;
 	};
-	FCB35445153A166400285C09 /* PBXTextBookmark */ = {
+	FC2ECB61159F986E00DD94D4 /* XCBuildMessageTextBookmark */ = {
 		isa = PBXTextBookmark;
-		fRef = FCB35446153A166400285C09 /* WingGeom.java */;
+		comments = "CompareTo(java.lang.Object) is already defined in jahuwaldt.js.tables.C81Reader";
+		fRef = FC2ECB46159F960B00DD94D4 /* C81Reader.java */;
+		fallbackIsa = XCBuildMessageTextBookmark;
 		rLen = 0;
-		rLoc = 9223372036854775807;
-		rType = 0;
+		rLoc = 107;
+		rType = 1;
 	};
-	FCB35446153A166400285C09 /* WingGeom.java */ = {
-		isa = PBXFileReference;
-		lastKnownFileType = sourcecode.java;
-		name = WingGeom.java;
-		path = /Users/jhuwaldt/Programming/Java/WingGeometry/src/WingGeom.java;
-		sourceTree = "<absolute>";
-	};
-	FCB35447153A166400285C09 /* PBXTextBookmark */ = {
+	FC2ECB6D159F98B700DD94D4 /* PBXTextBookmark */ = {
 		isa = PBXTextBookmark;
-		fRef = FCB35448153A166400285C09 /* WingGeom.java */;
-		name = "WingGeom.java: 370";
-		rLen = 140;
-		rLoc = 12699;
+		fRef = FC2ECB46159F960B00DD94D4 /* C81Reader.java */;
+		name = "C81Reader.java: 66";
+		rLen = 0;
+		rLoc = 2238;
 		rType = 0;
-		vrLen = 2209;
-		vrLoc = 11265;
-	};
-	FCB35448153A166400285C09 /* WingGeom.java */ = {
-		isa = PBXFileReference;
-		lastKnownFileType = sourcecode.java;
-		name = WingGeom.java;
-		path = /Users/jhuwaldt/Programming/Java/WingGeometry/src/WingGeom.java;
-		sourceTree = "<absolute>";
-		uiCtxt = {
-			sepNavIntBoundsRect = "{{0, 0}, {839, 11312}}";
-			sepNavSelRange = "{12699, 140}";
-			sepNavVisRange = "{11265, 2233}";
-			sepNavWindowFrame = "{{938, 111}, {886, 1067}}";
-		};
+		vrLen = 2172;
+		vrLoc = 1136;
 	};
 	FCF6822D0FB5920A006A66A6 /* Source Control */ = {
 		isa = PBXSourceControlManager;

@@ -56,15 +56,15 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   April 14, 2012
+*  @version   June 30, 2012
 **/
 public class TableReader extends MDIApplication {
 
 	// Some strings of information about this program.
 	private static final String aName = "Table Reader";
-	private static final String aVersion = "1.11.0";
+	private static final String aVersion = "1.11.2";
 	public static final String aAuthor = "Joseph A. Huwaldt";
-	public static final String aModDate = "Arpil 14, 2012";
+	public static final String aModDate = "June 30, 2012";
 	public static final String cwYear = "2000-2012";
 
 	// Definition of this application's menus.

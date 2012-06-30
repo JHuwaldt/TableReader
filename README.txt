@@ -1,8 +1,8 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.11.0
-Date:  April 14, 2012
-Web site:  http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
+Version:  1.11.2
+Date:  June 30, 2012
+Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
 Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
@@ -23,6 +23,11 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.11.2 30-JUN-2012
+* Fixed a bug that prevented the reading of POST3D tables that start with "p$tab" rather than just "$tab".
+* Dynetics tables are now written out with two spaces for delimiters rather than a tab character.
+* The "END" is now omitted when writing out an OTIS file.
+
 Version: 1.11.0 14-APR-2012
 * Added support for reading and writing Dynetics Aero Table format files.
 * Modified to parse "NaN" as a number from most table formats (not tested on all readers).
@@ -108,7 +113,7 @@ Some of the code for this program is protected by the GNU Lesser General Public 
 Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html).  You can find a copy of this license included with the program and with the source code.
 
 The source code for this program is available for download here:
-http://homepage.mac.com/jhuwaldt/java/Applications/TableReader/TableReader.html
+http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 Feel free to contact me if you have any problems or questions about this program.
 

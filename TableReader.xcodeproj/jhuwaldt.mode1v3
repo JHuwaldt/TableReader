@@ -397,9 +397,9 @@
 			</array>
 			<key>TableOfContents</key>
 			<array>
-				<string>FCB35369153A0CA400285C09</string>
+				<string>FC2ECB3F159F95E400DD94D4</string>
 				<string>1CE0B1FE06471DED0097A5F4</string>
-				<string>FCB3536A153A0CA400285C09</string>
+				<string>FC2ECB40159F95E400DD94D4</string>
 				<string>1CE0B20306471E060097A5F4</string>
 				<string>1CE0B20506471E060097A5F4</string>
 			</array>
@@ -520,7 +520,7 @@
 	<key>StatusbarIsVisible</key>
 	<true/>
 	<key>TimeStamp</key>
-	<real>356128383.82548499</real>
+	<real>362781278.90787703</real>
 	<key>ToolbarDisplayMode</key>
 	<integer>1</integer>
 	<key>ToolbarIsVisible</key>
@@ -535,8 +535,6 @@
 	<integer>5</integer>
 	<key>WindowOrderList</key>
 	<array>
-		<string>FCB35443153A166400285C09</string>
-		<string>FCB3543C153A160700285C09</string>
 		<string>1CD10A99069EF8BA00B06720</string>
 		<string>/Users/jhuwaldt/Programming/Java/TableReader/TableReader.xcodeproj</string>
 		<string>FCF682300FB5926E006A66A6</string>
@@ -622,7 +620,7 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>FCF682300FB5926E006A66A6</string>
-				<string>FCB3536B153A0CA400285C09</string>
+				<string>FC2ECB41159F95E400DD94D4</string>
 				<string>1CD0528F0623707200166675</string>
 				<string>XCMainBuildResultsModuleGUID</string>
 			</array>
@@ -707,11 +705,11 @@
 									<key>DebugVariablesTableConfiguration</key>
 									<array>
 										<string>Name</string>
-										<real>125</real>
+										<real>135</real>
 										<string>Value</string>
-										<real>90</real>
+										<real>100</real>
 										<string>Summary</string>
-										<real>138</real>
+										<real>118</real>
 									</array>
 									<key>Frame</key>
 									<string>{{316, 0}, {378, 203}}</string>
@@ -742,13 +740,13 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1CD10A99069EF8BA00B06720</string>
-				<string>FCB35423153A0D6B00285C09</string>
+				<string>FC2ECB6E159F98B700DD94D4</string>
 				<string>1C162984064C10D400B95A72</string>
-				<string>FCB35424153A0D6B00285C09</string>
-				<string>FCB35425153A0D6B00285C09</string>
-				<string>FCB35426153A0D6B00285C09</string>
-				<string>FCB35427153A0D6B00285C09</string>
-				<string>FCB35428153A0D6B00285C09</string>
+				<string>FC2ECB6F159F98B700DD94D4</string>
+				<string>FC2ECB70159F98B700DD94D4</string>
+				<string>FC2ECB71159F98B700DD94D4</string>
+				<string>FC2ECB72159F98B700DD94D4</string>
+				<string>FC2ECB73159F98B700DD94D4</string>
 			</array>
 			<key>ToolbarConfiguration</key>
 			<string>xcode.toolbar.config.debugV3</string>
@@ -912,7 +910,7 @@
 			<key>TableOfContents</key>
 			<array>
 				<string>1C78EAAD065D492600B07095</string>
-				<string>FCB35429153A0D6B00285C09</string>
+				<string>FC2ECB74159F98B700DD94D4</string>
 				<string>1C78EAAC065D492600B07095</string>
 			</array>
 			<key>ToolbarConfiguration</key>
