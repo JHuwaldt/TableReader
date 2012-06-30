@@ -12,7 +12,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/TableReader.jar $DEST_DIR/.
-cp dist/TableReader.exe $DEST_DIR/.
+#cp dist/TableReader.exe $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
 mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
