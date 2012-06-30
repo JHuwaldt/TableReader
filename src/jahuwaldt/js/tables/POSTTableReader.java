@@ -48,7 +48,7 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 8, 2008
-*  @version   May 29, 2012
+*  @version   June 29, 2012
 **/
 public class POSTTableReader implements FTableReader {
 
@@ -234,9 +234,11 @@ public class POSTTableReader implements FTableReader {
 			
 				//	Look for the "$tab table" sequence.
 				while (ttype != TT_EOF) {
-					if (ttype == TT_WORD && "$tab".equals(tokenizer.sval)) {
+					String sval = tokenizer.sval;
+					if (ttype == TT_WORD && ("$tab".equals(sval) || "p$tab".equals(sval))) {
 						ttype = tokenizer.nextToken();
-						if (ttype == TT_WORD && "table".equals(tokenizer.sval))
+						sval = tokenizer.sval;
+						if (ttype == TT_WORD && "table".equals(sval))
 							break;
 					}
 					ttype = tokenizer.nextToken();
@@ -253,7 +255,7 @@ public class POSTTableReader implements FTableReader {
 				ttype = tokenizer.nextToken();
 				if (ttype != TT_WORD && ttype != '\'' && ttype != '"')
 					throw new IOException("Could not parse the table name on line #" + tokenizer.lineno() + ".");
-				String tblName = tokenizer.sval;
+				String tblName = tokenizer.sval.toUpperCase();
 
 				//	Get the number of dimensions.
 				ttype = tokenizer.nextToken();
@@ -270,7 +272,7 @@ public class POSTTableReader implements FTableReader {
 						ttype = tokenizer.nextToken();
 						if (ttype != TT_WORD && ttype != '\'' && ttype != '"')
 							throw new IOException("Could not find a table independent variable name on line #" + tokenizer.lineno() + ".");
-						String varName = tokenizer.sval;
+						String varName = tokenizer.sval.toUpperCase();
 						if (varName == null || varName.length() == 0)
 							throw new IOException("Could not parse a table independent variable name on line #" + tokenizer.lineno() + ".");
 						indepNames.add(varName);
