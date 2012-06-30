@@ -46,7 +46,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  August 22, 2011
-*  @version   March 13, 2012
+*  @version   June 29, 2012
 **/
 public class DynTableReader implements FTableReader {
 
@@ -58,7 +58,7 @@ public class DynTableReader implements FTableReader {
 
 	//	The delimiters used when parsing the file.
 	private static final String DELIMITERS = "\t ";
-	private static final String TAB = "\t";
+	private static final String TAB = "  ";  //  Use two spaces as the output delimiter
 	
 	private static final String kParseErrMsg = "Error parsing Dynetics table file on line #";
 
