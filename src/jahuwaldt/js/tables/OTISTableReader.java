@@ -45,7 +45,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   May 28, 2012
+*  @version   June 29, 2012
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -165,7 +165,7 @@ public class OTISTableReader implements FTableReader {
 		}
 		
 		//	Write "END" at the end.
-		out.println("END");
+		//out.println(END);
 		
 		//	Flush the output stream before leaving.
 		out.flush();
