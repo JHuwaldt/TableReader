@@ -1,7 +1,7 @@
 /*
 *   C81Reader	-- A class that can read C-81 airfoil aerodynamic tables.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -35,7 +35,7 @@ import java.text.ParseException;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  November 13, 2002
-*  @version   March 26, 2009
+*  @version   June 30, 2012
 **/
 public class C81Reader implements FTableReader {
 
@@ -55,6 +55,16 @@ public class C81Reader implements FTableReader {
 	**/
 	public String toString() {
 		return kDescription;
+	}
+	
+	/**
+	* Compares this object with the specified object for order based on the
+	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
+	* zero, or a positive integer as this object is less than, equal to, or
+	* greater than the specified object.
+	**/
+	public int compareTo(FTableReader o) {
+		return this.toString().compareTo(o.toString());
 	}
 	
 	/**
@@ -93,16 +103,6 @@ public class C81Reader implements FTableReader {
 	**/
 	public boolean canWriteData() {
 		return false;
-	}
-	
-	/**
-	* Compares this object with the specified object for order based on the
-	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
-	* zero, or a positive integer as this object is less than, equal to, or
-	* greater than the specified object.
-	**/
-	public int compareTo(Object o) {
-		return this.toString().compareTo(o.toString());
 	}
 	
 	/**

@@ -1,7 +1,7 @@
 /*
 *   FLABSavReader -- A class that can read and write FlightLab SAV multi-table files.
 *
-*   Copyright (C) 2000-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -51,7 +51,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   March 26, 2009
+*  @version   June 30, 2012
 *  @see http://www.flightlab.com
 **/
 public class FLABSavReader implements FTableReader {
@@ -101,6 +101,16 @@ public class FLABSavReader implements FTableReader {
 	**/
 	public String toString() {
 		return kDescription;
+	}
+	
+	/**
+	* Compares this object with the specified object for order based on the
+	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
+	* zero, or a positive integer as this object is less than, equal to, or
+	* greater than the specified object.
+	**/
+	public int compareTo(FTableReader o) {
+		return this.toString().compareTo(o.toString());
 	}
 	
 	/**
@@ -159,16 +169,6 @@ public class FLABSavReader implements FTableReader {
 	**/
 	public boolean canWriteData() {
 		return true;
-	}
-	
-	/**
-	* Compares this object with the specified object for order based on the
-	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
-	* zero, or a positive integer as this object is less than, equal to, or
-	* greater than the specified object.
-	**/
-	public int compareTo(Object o) {
-		return this.toString().compareTo(o.toString());
 	}
 	
 	/**

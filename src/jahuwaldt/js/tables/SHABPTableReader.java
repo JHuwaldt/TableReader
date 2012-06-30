@@ -1,7 +1,7 @@
 /*
 *   SHABPTableReader -- A class that can read S/HABP aerodynamics print files.
 *
-*   Copyright (C) 2009 by Joseph A. Huwaldt
+*   Copyright (C) 2009-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -46,7 +46,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 23, 2008
-*  @version   March 26, 2008
+*  @version   June 30, 2012
 **/
 public class SHABPTableReader implements FTableReader {
 
@@ -71,6 +71,16 @@ public class SHABPTableReader implements FTableReader {
 	**/
 	public String toString() {
 		return kDescription;
+	}
+	
+	/**
+	* Compares this object with the specified object for order based on the
+	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
+	* zero, or a positive integer as this object is less than, equal to, or
+	* greater than the specified object.
+	**/
+	public int compareTo(FTableReader o) {
+		return this.toString().compareTo(o.toString());
 	}
 	
 	/**
@@ -136,16 +146,6 @@ public class SHABPTableReader implements FTableReader {
 	**/
 	public boolean canWriteData() {
 		return false;
-	}
-	
-	/**
-	* Compares this object with the specified object for order based on the
-	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
-	* zero, or a positive integer as this object is less than, equal to, or
-	* greater than the specified object.
-	**/
-	public int compareTo(Object o) {
-		return this.toString().compareTo(o.toString());
 	}
 	
 	/**
