@@ -1,5 +1,5 @@
 /*
-*   ExponentialFormat - Class that formats and parses large and small numbers into/from exponetial notation.
+*   ExponentialFormat - Class that formats and parses large and small numbers into/from exponential notation.
 *
 *   Copyright (C) 1998-2012 by Joseph A. Huwaldt
 *   All rights reserved.
@@ -36,7 +36,7 @@ import java.text.ParsePosition;
 *  and exponent and the ability to parse "D" notation for the exponent in
 *  addition to the standard "E" notation. This class will also accept a lone
 *  "-" sign or "." decimal point without complaining (it will return a null,
-*  but still advance the parse position.  This class is based on a similar
+*  but still advance the parse position).  This class is based on a similar
 *  one by Elliote Rusty Harold, dated January 25, 1998, but has been
 *  heavily modified since then.
 *
@@ -45,11 +45,13 @@ import java.text.ParsePosition;
 *  @see      java.util.Format
 *  @see      java.text.NumberFormat
 *  @author   Joseph A. Huwaldt    Date:  January 24, 2000
-*  @version  February 18, 2012
+*  @version  June 12, 2012
 **/
 public class ExponentialFormat extends NumberFormat {
 
-    //  The natural logarithm of 10.
+	private static final long serialVersionUID = -3191890337772293106L;
+
+	//  The natural logarithm of 10.
 	private static final double LOG10 = Math.log(10);
 	
 	//  Some symbols we need.
@@ -352,9 +354,7 @@ public class ExponentialFormat extends NumberFormat {
 		}
 
         //  Now use the standard decimal parser.
-		int idx = parsePosition.getIndex();
 		Number result = parser.parse( text, parsePosition );
-		if (result == null)	return null;		//	Could not parse the text.
 		
 		//	Increment parse position if we removed a trailing E, had a lone minus or lone decimal.
 		if (trailingE || loneMinus || loneDecimal)
@@ -457,6 +457,12 @@ public class ExponentialFormat extends NumberFormat {
 		str = nf.format(lvalue);
 		System.out.println("    Formatted 123456789 = " + str);
 		System.out.println();
+		
+		str = "-100";
+		System.out.println("    Parsed value = " + nf.parse(str));
+		
+		str = "-";
+		System.out.println("    Parsed value = " + nf.parse(str));
 		
     }
     
