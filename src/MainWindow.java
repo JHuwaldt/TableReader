@@ -1,7 +1,7 @@
 /*
 *  MainWindow  -- The main application window for the TableReader program.
 *
-*  Copyright (C) 2000-2010, Joseph A. Huwaldt
+*  Copyright (C) 2000-2012, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -47,7 +47,7 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   November 7, 2010
+*  @version   July 23, 2012
 **/
 public class MainWindow extends JFrame {
 
@@ -453,7 +453,7 @@ public class MainWindow extends JFrame {
 		FileDialog fd = new FileDialog( this, "Choose a table file to add:", FileDialog.LOAD );
 		// Prompt the user with the existing name/path.
 		if ( theFile != null )
-			fd.setDirectory( theFile.getPath() );
+			fd.setDirectory( theFile.getParent() );
 
 		fd.setFilenameFilter( app.getFilenameFilter() );
 		fd.setVisible(true);
@@ -761,9 +761,11 @@ public class MainWindow extends JFrame {
 		FileDialog fd = new FileDialog( this, "Choose a name for this " + type + " file.",
 											FileDialog.SAVE );
 		// Prompt the user with the existing path.
-		if ( theFile != null )
-			fd.setDirectory( theFile.getPath() );
-
+		if ( theFile != null ) {
+			fd.setDirectory( theFile.getParent() );
+			fd.setFile(theFile.getName());
+		}
+		
 		fd.setFilenameFilter( app.getFilenameFilter() );
 		fd.setVisible(true);
 
