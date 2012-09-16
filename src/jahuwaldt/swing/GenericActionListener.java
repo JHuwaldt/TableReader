@@ -24,7 +24,7 @@ import java.lang.reflect .*;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 16, 2000
-*  @version   May 15, 2002
+*  @version   September 14, 2012
 **/
 public class GenericActionListener implements ActionListener {
 
@@ -40,6 +40,7 @@ public class GenericActionListener implements ActionListener {
 		this.targetMethod = targetMethod;
 	}
 
+    @Override
 	public void actionPerformed( ActionEvent event ) {
 		try {
 		

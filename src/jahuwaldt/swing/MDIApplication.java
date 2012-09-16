@@ -26,7 +26,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.ResourceBundle;
 import java.io.FilenameFilter;
-import javax.swing.SwingUtilities;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 
@@ -46,25 +45,25 @@ import net.roydesign.app.AboutJMenuItem;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 25, 2004
-*  @version   November 9, 2010
+*  @version   September 14, 2012
 **/
 public class MDIApplication extends Application {
 
 	/**
 	*  A list of all open document windows.
 	**/
-	private static Stack<Frame> openWindows = new Stack();
+	private static Stack<Frame> openWindows = new Stack<Frame>();
 	
 	/**
 	*  A list of references to JMenu objects used to hold "Windows" menus.
 	**/
-	private static List<SoftReference<JMenu>> windowsMenus = new ArrayList();
+	private static ArrayList<SoftReference<JMenu>> windowsMenus = new ArrayList<SoftReference<JMenu>>();
 	
 	/**
 	*  A list of objects that want to be notified if the application is going'
 	*  to quit.
 	**/
-	private static List<QuitListener> quitList = new ArrayList();
+	private static List<QuitListener> quitList = new ArrayList<QuitListener>();
 	
 	/**
 	*  The resource bundle for this application.
@@ -86,6 +85,7 @@ public class MDIApplication extends Application {
 		//  Handle "Application ReOpen Event" by bringing a window forward or by creating a
 		//  new blank document window if there are no currently open windows.
 		addReopenApplicationListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
@@ -114,6 +114,7 @@ public class MDIApplication extends Application {
 		//  Handle "Application ReOpen Event" by bringing a window forward or by creating a
 		//  new blank document window if there are no currently open windows.
 		addReopenApplicationListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
@@ -185,6 +186,7 @@ public class MDIApplication extends Application {
 		
 		//  Add a window event listener in order to keep the open windows list and menus up to date.
 		window.addWindowListener(new WindowAdapter() {
+            @Override
 			public void windowClosed(WindowEvent e) {
 				Object aWindow = e.getWindow();
 				int idx = openWindows.indexOf(aWindow);
@@ -198,6 +200,7 @@ public class MDIApplication extends Application {
 					handleQuit(null);
 			}
 			
+            @Override
 			public void windowActivated(WindowEvent e) {
 				Frame aWindow = (Frame)e.getWindow();
 				int idx = openWindows.indexOf(aWindow);
@@ -239,7 +242,7 @@ public class MDIApplication extends Application {
 	/**
 	*  Get an unmodifiable list of all the currently open windows in the application.
 	**/
-	public List allOpenWindows() {
+	public List<Frame> allOpenWindows() {
 		return Collections.unmodifiableList(openWindows);
 	}
 	
@@ -252,7 +255,7 @@ public class MDIApplication extends Application {
 		JMenu menu = new JMenu(title);
 		
 		//  Add the new menu to our list of Windows menus.
-		windowsMenus.add(new SoftReference(menu));
+		windowsMenus.add(new SoftReference<JMenu>(menu));
 		
 		createNewMenuItems(menu);
 		
@@ -277,9 +280,10 @@ public class MDIApplication extends Application {
 			//  Get the new title.
 			String title = window.getTitle();
 			
-			//  Loop over all the Windows Menus in existance.
+			//  Loop over all the Windows Menus in existence.
 			for (SoftReference<JMenu> ref : windowsMenus ) {
 				JMenu menu = ref.get();
+				
 				if (menu != null) {
 					JMenuItem item = menu.getItem(idx);
 					item.setText(title);
@@ -310,6 +314,7 @@ public class MDIApplication extends Application {
 			String title = window.getTitle();
 			for (Iterator<SoftReference<JMenu>> i=windowsMenus.iterator(); i.hasNext();) {
 				JMenu menu = i.next().get();
+				
 				if (menu != null) {
 					JMenuItem item = new JMenuItem(title);
 					item.addActionListener(new MenuListener(window));
@@ -349,6 +354,7 @@ public class MDIApplication extends Application {
 		MenuListener(Frame window) {
 			theWindow = window;
 		}
+        @Override
 		public void actionPerformed( ActionEvent event ) {
 			theWindow.setVisible(true);
 		}
@@ -390,7 +396,7 @@ public class MDIApplication extends Application {
 	*  Handle the user choosing "Quit" from the File menu.  This implementation
 	*  safely works around a bug in Java on early versions of MacOS X that could
 	*  cause a hang when displaying dialogs after choosing quit.  This implementation
-	*  dispatches a seperate "window closing" event to each window.  This gives each
+	*  dispatches a separate "window closing" event to each window.  This gives each
 	*  window an opportunity to cancel the quit process.
 	**/
 	public synchronized void handleQuit( ActionEvent event ) {

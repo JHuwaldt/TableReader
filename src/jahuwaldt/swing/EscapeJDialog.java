@@ -25,8 +25,9 @@ import javax.swing.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Unknown    Date:  August 31, 2000
-*  @version   October 14, 2008
+*  @version   September 14, 2014
 **/
+@SuppressWarnings("serial")
 public class EscapeJDialog extends JDialog implements ContainerListener, KeyListener {
 
 	public EscapeJDialog(Component parentComponent, String title) {
@@ -112,6 +113,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	*  This function is called whenever a Component or a Container
 	*  is added to another Container belonging to this Dialog.
 	**/
+    @Override
 	public void componentAdded(ContainerEvent e) {
 		addKeyAndContainerListenerRecursively(e.getChild());
 	}
@@ -120,6 +122,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	*  This function is called whenever a Component or a Container
 	*  is removed from another Container belonging to this Dialog.
 	**/
+    @Override
 	public void componentRemoved(ContainerEvent e) {
 		removeKeyAndContainerListenerRecursively(e.getChild());
 	}
@@ -131,6 +134,7 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
 	*  This function is called whenever a Component belonging to
 	*  this Dialog (or the Dialog itself) gets the KEY_PRESSED event.
 	**/
+    @Override
 	public void keyPressed(KeyEvent e) {
 		int code = e.getKeyCode();
 		if(code == KeyEvent.VK_ESCAPE){
@@ -148,8 +152,10 @@ public class EscapeJDialog extends JDialog implements ContainerListener, KeyList
      }
 
 	//	We need the following 2 functions to complete imlementation of KeyListener
+    @Override
 	public void keyReleased(KeyEvent e) { }
 
+    @Override
 	public void keyTyped(KeyEvent e) { }
 
 	/************************************************************/

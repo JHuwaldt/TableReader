@@ -15,13 +15,13 @@ package jahuwaldt.swing;
 
 
 /**
-*  An interface for objects that wish to recieve notification that the application
+*  An interface for objects that wish to receive notification that the application
 *  will soon be quitting.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  May 22, 2004
-*  @version   May 22, 2004
+*  @version   September 14, 2012
 **/
 public interface QuitListener {
 
@@ -30,7 +30,7 @@ public interface QuitListener {
 	*  The listener should do something appropriate (if the listener is a window,
 	*  the window should be closed, if the listener needs to ask the user something
 	*  before quitting, it should do so at this time).  To request that
-	*  the quit be cancled, return true, else return false to continue with
+	*  the quit be canceled, return true, else return false to continue with
 	*  the quit.
 	**/
 	public boolean quit();
