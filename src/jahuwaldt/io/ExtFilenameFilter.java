@@ -16,9 +16,7 @@ package jahuwaldt.io;
 import java.io.FilenameFilter;
 import java.io.FileFilter;
 import java.io.File;
-import java.util.Hashtable;
-import java.util.Enumeration;
-import java.util.StringTokenizer;
+import java.util.*;
 
 
 /**
@@ -32,13 +30,13 @@ import java.util.StringTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  June 18, 2004
-*  @version   July 19, 2010
+*  @version   September 16, 2012
 **/
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
-	private  Hashtable filters = null;
+	private  HashMap<String,ExtFilenameFilter> filters = null;
 
-	private  Hashtable nameFilters = null;
+	private  HashMap<String,ExtFilenameFilter> nameFilters = null;
 	
 	private  String description = null;
 
@@ -101,13 +99,13 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @see #addExtension
 	**/
 	public ExtFilenameFilter( String[] filters, String description ) {
-		this.filters = new Hashtable( filters.length );
-		for ( int i = 0; i < filters.length; i++ ) {
+		this.filters = new HashMap( filters.length );
+		for ( String filter : filters ) {
 			// add filters one by one
-			addExtension( filters[i] );
+			addExtension( filter );
 		}
 		setDescription( description );
-		nameFilters = new Hashtable(4);
+		nameFilters = new HashMap(4);
 	}
 
 	/**
@@ -117,6 +115,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @see #getExtension
 	* @see FileFilter#accept
 	**/
+    @Override
 	public boolean accept( File f ) {
 		if ( f != null ) {
 			if ( f.isDirectory() )
@@ -143,6 +142,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @see #getExtension
 	* @see FileFilter#accept
 	**/
+    @Override
 	public boolean accept( File dir, String name ) {
 		if (dir != null && name != null) {
 			
@@ -199,9 +199,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	*
 	* Note that the "." before the extension is not needed and will be ignored.
 	**/
-	public void addExtension( String extension ) {
+	public final void addExtension( String extension ) {
 		if ( filters == null )
-			filters = new Hashtable( 5 );
+			filters = new HashMap( 5 );
 		
 		if ( extension != null && ! extension.equals( "" ) ) {
 			//  Trim any leading "." characters from the supplied extension.
@@ -266,11 +266,11 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 				fullDescription += " (";
 				
 				// build the description from the extension list
-				Enumeration extensions = filters.keys();
+				Iterator<String> extensions = filters.keySet().iterator();
 				if ( extensions != null ) {
-					fullDescription += "." + (String) extensions.nextElement();
-					while ( extensions.hasMoreElements() )
-						fullDescription += ", " + (String) extensions.nextElement();
+					fullDescription += "." + extensions.next();
+					while ( extensions.hasNext() )
+						fullDescription += ", " + extensions.next();
 				}
 				fullDescription += ")";
 				
@@ -289,7 +289,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @see #setExtensionListInDescription
 	* @see #isExtensionListInDescription
 	**/
-	public void setDescription( String description ) {
+	public final void setDescription( String description ) {
 		this.description = description;
 		fullDescription = null;
 	}
@@ -298,7 +298,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Determines whether the extension list (.jpg,.gif, etc) should
 	* show up in the human readable description.
 	*
-	* Only relevent if a description was provided in the constructor
+	* Only relevant if a description was provided in the constructor
 	* or using setDescription();
 	*
 	* @see #getDescription
@@ -314,7 +314,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Returns whether the extension list (.jpg,.gif, etc) should
 	* show up in the human readable description.
 	*
-	* Only relevent if a description was provided in the constructor
+	* Only relevant if a description was provided in the constructor
 	* or using setDescription();
 	*
 	* @see #getDescription

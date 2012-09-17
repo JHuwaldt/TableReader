@@ -62,7 +62,7 @@ public class OTISTableReader implements FTableReader {
 	private static final String DELIMITERS = "\t ,";
 	
 	//	The code that signifies the end of the table data.
-	private static final Text END = Text.intern("END");
+	private static final Text END = Text.intern("END");	//	Do not write out an END code.
 	
 	private static final String kParseErrMsg = "Error parsing OTIS table file on line #";
 

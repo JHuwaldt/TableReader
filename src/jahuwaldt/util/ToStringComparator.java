@@ -1,7 +1,7 @@
 /*
 * ToStringComparator	-- A class that compares two objects using each object's toString() result.
 *
-* Copyright (C) 1999-2004 by Joseph A. Huwaldt
+* Copyright (C) 1999-2011 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -27,8 +27,10 @@ import java.util.Comparator;
 /**
 *  A comparator that lexicographically compares objects based on the value returned
 *  by each object's "toString()" method.
+*
+* @version October 2, 2011
 **/
-public class ToStringComparator implements Comparator {
+public class ToStringComparator<T> implements Comparator<T> {
 
 	/**
 	*  Compares the strings returned from each Object's "toString()" method lexicographically
@@ -37,7 +39,7 @@ public class ToStringComparator implements Comparator {
 	*  @param  o1 - the first object to be compared.
 	*  @param  o2 - the second object to be compared.
 	**/
-	public int compare(Object o1, Object o2) {
+	public int compare(T o1, T o2) {
 		String s1 = o1.toString();
 		String s2 = o2.toString();
 		return s1.compareTo(s2);

@@ -1,7 +1,7 @@
 /*
 *   TextTokenizer -- A javolution.text.Text compatible replacement for java.util.StringTokenizer
 *
-*   Copyright (C) 2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2009-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -86,7 +86,7 @@ import javolution.text.Text;
  *  <p>  Modified by:  Joseph A. Huwaldt   </p>
  *
  *  @author  Joseph A. Huwaldt   Date: March 12, 2009
- *  @version April 9, 2009
+ *  @version September 15, 2012
  */
 public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, Iterable<Text>, Realtime, Reusable {
 	private static final Text DEFAULT_DELIMS = Text.intern(" \t\n\r\f");
@@ -98,6 +98,8 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
     private Text _delimiters;
     private boolean _retDelims;
     private boolean _delimsChanged;
+	private boolean _honorQuotes = false;
+	private char _quoteChar = '"';
 
 	/**
 	 * Set to true if empty tokens should be returned.
@@ -131,6 +133,8 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		o._delimsChanged = false;
 		o._returnEmptyTokens = false;
 		o._retDelims = false;
+        o._honorQuotes = false;
+        o._quoteChar = '"';
         o.setMaxDelimChar();
 		return o;
 	}
@@ -138,6 +142,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	/**
 	*  Resets the internal state of this object to its default values.
 	**/
+    @Override
 	public void reset() {
 		_text = Text.EMPTY;
 		_delimiters = DEFAULT_DELIMS;
@@ -147,6 +152,8 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		_delimsChanged = false;
 		_returnEmptyTokens = false;
 		_retDelims = false;
+        _honorQuotes = false;
+        _quoteChar = '"';
 		setMaxDelimChar();
 	}
 	
@@ -248,6 +255,35 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		setMaxDelimChar();
 	}
 	
+	/**
+	*  Set the character to use as the "quote" character.  All text between quote
+	*  characters is considered a single token.  The default quote character is <code>'"'</code>.
+	*
+	*  @see #setHonorquotes
+	**/
+	public void setQuoteChar(char quote) {
+		_quoteChar = quote;
+	}
+	
+	/**
+	*  Sets whether or not this tokenizer recognizes quoted text using the specified
+	*  quote character.  If <code>true</code> is passed, this tokenizer will consider any
+	*  text between the specified quote characters as a single token.  Honoring of
+	*  quotes defaults to false.
+	*
+	*  @see #setQuoteChar
+	**/
+	public void setHonorQuotes(boolean honorQuotes) {
+		_honorQuotes = honorQuotes;
+	}
+	
+	/**
+	*  Returns <code>true</code> if this tokenizer honors quoted text (counts it as a single token).
+	**/
+	public boolean getHonorQuotes() {
+		return _honorQuotes;
+	}
+	
      /**
      * Set _maxDelimChar to the highest char in the delimiter set.
      */
@@ -294,9 +330,9 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		
         int position = startPos;
 		while (!_retDelims && position < _maxPosition) {
-				char c = _text.charAt(position);
-				if ( (c > _maxDelimChar) || (_delimiters.indexOf(c,0) < 0) )
-					break;
+			char c = _text.charAt(position);
+			if ( (c > _maxDelimChar) || (_delimiters.indexOf(c,0) < 0) )
+				break;
 			position++;
 			if (_returnEmptyTokens)
 				break;
@@ -309,15 +345,22 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * character encountered, or _maxPosition if no such delimiter is found.
      */
     private int scanToken(int startPos) {
+		boolean inQuote = false;
         int position = startPos;
         while (position < _maxPosition) {
             char c = _text.charAt(position);
-            if ((c <= _maxDelimChar) && (_delimiters.indexOf(c,0) >= 0))
+			if (_honorQuotes && c == _quoteChar) {
+				if (!inQuote)
+					inQuote = true;
+				else
+					inQuote = false;
+				
+			} else if (!inQuote && (c <= _maxDelimChar) && (_delimiters.indexOf(c,0) >= 0))
                 break;
             position++;
 		}
 		if (_retDelims && (startPos == position)) {
-				char c = _text.charAt(position);
+			char c = _text.charAt(position);
 			if ((c <= _maxDelimChar) && (_delimiters.indexOf(c,0) >= 0))
 					position++;
         }
@@ -401,6 +444,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * @see     java.util.Enumeration
      * @see     #hasMoreTokens()
      */
+    @Override
     public boolean hasMoreElements() {
 		return hasMoreTokens();
     }
@@ -416,6 +460,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
      * @see        java.util.Enumeration
      * @see        #nextToken()
      */
+    @Override
     public Text nextElement() {
 		return nextToken();
     }
@@ -424,6 +469,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	/**
 	*  Returns an iterator over the tokens returned by this tokenizer.
 	**/
+    @Override
 	public Iterator<Text> iterator() {
 		return this;
 	}
@@ -438,6 +484,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	 * @see java.util.Iterator
 	 * @see #hasMoreTokens()
 	 */
+    @Override
 	public boolean hasNext(){
 		return hasMoreTokens();
 	}
@@ -453,6 +500,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	 * @see java.util.Iterator
 	 * @see #nextToken()
 	 */
+    @Override
 	public Text next(){
 		return nextToken();
 	}
@@ -465,6 +513,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	 *
 	 * @see java.util.Iterator
 	 */
+    @Override
 	public void remove(){
 		throw new UnsupportedOperationException();
 	}
@@ -532,6 +581,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	 * @see javolution.lang.Realtime
 	 * @see #nextToken()
 	 */
+    @Override
 	public Text toText() {
 		return nextToken();
 	}
@@ -555,6 +605,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		protected TextTokenizer create() {
 			return new TextTokenizer();
 		}
+        @Override
 		protected void cleanup(TextTokenizer instance) {
 			instance.reset();
 		}

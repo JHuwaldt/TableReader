@@ -25,7 +25,7 @@ import javax.swing.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Unknown    Date:  August 31, 2000
-*  @version   September 14, 2014
+*  @version   September 14, 2012
 **/
 @SuppressWarnings("serial")
 public class EscapeJDialog extends JDialog implements ContainerListener, KeyListener {

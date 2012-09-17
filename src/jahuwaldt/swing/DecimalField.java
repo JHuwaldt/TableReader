@@ -14,7 +14,6 @@
 package jahuwaldt.swing;
 
 import javax.swing.*;
-import javax.swing.text.*;
 import java.awt.Toolkit;
 import java.text.*;
 
@@ -28,8 +27,9 @@ import java.text.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 24, 2000
-*  @version   March 13, 2003
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class DecimalField extends JTextField {
 
 	// The format object that parses and formats this text field's value.
@@ -105,7 +105,7 @@ public class DecimalField extends JTextField {
 	/**
 	*  Set the text in this text field to the specified value.
 	**/
-	public void setValue( double value ) {
+	public final void setValue( double value ) {
 		setText( format.format( value ) );
 	}
 

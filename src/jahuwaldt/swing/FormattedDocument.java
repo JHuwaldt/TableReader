@@ -22,7 +22,6 @@ import java.text.Format;
 import java.text.ParsePosition;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 
 
 /**
@@ -34,14 +33,14 @@ import java.util.Locale;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 24, 2000
-*  @version   July 30, 2005
+*  @version   September 16, 2012
 **/
+@SuppressWarnings("serial")
 public class FormattedDocument extends PlainDocument {
 
     private Format format;
 	private ParsePosition pos = new ParsePosition(0);
 	private String decimalSymbol = null;
-	private String percentSymbol = null;
 	private String minusSignSymbol = null;
 
 	/**
@@ -52,7 +51,6 @@ public class FormattedDocument extends PlainDocument {
 		if (format instanceof DecimalFormat) {
 			DecimalFormatSymbols symbols = ((DecimalFormat)format).getDecimalFormatSymbols();
 			decimalSymbol = String.valueOf(symbols.getDecimalSeparator());
-			percentSymbol = String.valueOf(symbols.getPercent());
 			minusSignSymbol = String.valueOf(symbols.getMinusSign());
 		}
     }
@@ -74,6 +72,7 @@ public class FormattedDocument extends PlainDocument {
 	*  @param  str   the string to insert; does nothing with null/empty strings
 	*  @param  a     the attributes for the inserted content
 	**/
+    @Override
     public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
 
 		if (str == null || str.length() == 0)
@@ -112,6 +111,7 @@ public class FormattedDocument extends PlainDocument {
 	*  @param  offs  the starting offset >= 0
 	*  @param  len   the number of characters to remove >= 0
 	**/
+    @Override
     public void remove(int offs, int len) throws BadLocationException {
         String currentText = getText(0, getLength());
         String beforeOffset = currentText.substring(0, offs);

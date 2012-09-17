@@ -1,7 +1,7 @@
 /*
 *   MathTools  -- A collection of useful math utility routines.
 *
-*   Copyright (C) 1999-2004 by Joseph A. Huwaldt
+*   Copyright (C) 1999-2012 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -28,12 +28,12 @@ import java.math.BigInteger;
 /**
 *  A collection of useful static routines of a general
 *  mathematical nature.  This file includes functions that
-*  accomplish all types of wonderous mathematical stuff.
+*  accomplish all types of wondrous mathematical stuff.
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1997
-*  @version August 7, 2010
+*  @version September 16, 2012
 **/
 public class MathTools {
 
@@ -63,7 +63,7 @@ public class MathTools {
 	public static final double EPS = epsilon(0.);
 	
 	/**
-	*  Prevent anyone from instantiating this utiltity class.
+	*  Prevent anyone from instantiating this utility class.
 	**/
 	private MathTools() {}
 	
@@ -74,7 +74,7 @@ public class MathTools {
 	*  @param   n  Integer number to be tested.
 	*  @return  True if the number is even, false if it is odd.
 	**/
-	public static final boolean even( long n ) {
+	public static boolean even( long n ) {
 		return (n & 1) == 0;
 	}
 
@@ -84,7 +84,7 @@ public class MathTools {
 	*  @param   n  Integer number to be tested.
 	*  @return  True if the number is odd, false if it is even.
 	**/
-	public static final boolean odd( long n ) {
+	public static boolean odd( long n ) {
 		return (n & 1) != 0;
 	}
 
@@ -94,7 +94,7 @@ public class MathTools {
 	*  @param   x  Argument to be squared.
 	*  @return  Returns the square (x^2) of the argument.
 	**/
-	public static final double sqr( double x ) {
+	public static double sqr( double x ) {
 		if ( x == 0. )
 			return 0.;
 		else
@@ -108,8 +108,8 @@ public class MathTools {
 	*  @param   x  Argument for which the cube root is to be found.
 	*  @return  The cube root of the argument is returned.
 	**/
-	public static final double cubeRoot( double x ) {
-		double value = 0;
+	public static double cubeRoot( double x ) {
+		double value;
 		
 		if ( x < 0. )
 			value = -Math.exp( Math.log(-x) / 3. );
@@ -129,7 +129,7 @@ public class MathTools {
 	*  @return  A long integer "a" raised to the integer power "b".
 	*  @throws  ArithmeticException if "b" is negative.
 	**/
-	public static final long pow( long a, long b ) throws ArithmeticException {
+	public static long pow( long a, long b ) throws ArithmeticException {
 		if ( b < 0 )
 			throw new ArithmeticException( "Exponent must be positive." );
 		
@@ -151,7 +151,7 @@ public class MathTools {
 	*  @param   x  Amount to raise 2 to the power of.
 	*  @return  Returns 2 raised to the power indicated.
 	**/
-	public static final long pow2( long x ) {
+	public static long pow2( long x ) {
 		long value = 1;
 		for ( long i = 0; i < x; ++i )
 			value *= 2;
@@ -165,7 +165,7 @@ public class MathTools {
 	*  @param   x  Amount to raise 10 to the power of.
 	*  @return  Returns 10 raised to the power indicated.
 	**/
-	public static final double pow10(int x) {
+	public static double pow10(int x) {
 		double pow10 = 10.;
 
 		if (x != 0) {
@@ -193,7 +193,7 @@ public class MathTools {
 	*  @param   x  Value to find the base 10 logarithm of.
 	*  @return  The base 10 logarithm of x.
 	**/
-	public static final double log10( double x ) {
+	public static double log10( double x ) {
 		return Math.log(x)/LOG10;
 	}
 
@@ -203,7 +203,7 @@ public class MathTools {
 	*  @param   x  Value to find the base 2 logarithm of.
 	*  @return  The base 2 logarithm of x.
 	**/
-	public static final double log2( double x ) {
+	public static double log2( double x ) {
 		return Math.log(x)/LOG2;
 	}
 
@@ -216,7 +216,7 @@ public class MathTools {
 	*                 A place of 1 rounds to 10's place, 2 to 100's
 	*                 place, -2 to 1/100th place, et cetera.
 	**/
-	public static final double roundToPlace(double value, int place)  {
+	public static double roundToPlace(double value, int place)  {
 
 		//	If the value is zero, just pass the number back out.
 		if (value != 0.) {
@@ -246,7 +246,7 @@ public class MathTools {
 	*                 A place of 1 rounds to 10's place, 2 to 100's
 	*                 place, -2 to 1/100th place, et cetera.
 	**/
-	public static final double roundUpToPlace(double value, int place)  {
+	public static double roundUpToPlace(double value, int place)  {
 
 		//	If the value is zero, just pass the number back out.
 		if (value != 0.) {
@@ -276,7 +276,7 @@ public class MathTools {
 	*                 A place of 1 rounds to 10's place, 2 to 100's
 	*                 place, -2 to 1/100th place, et cetera.
 	**/
-	public static final double roundDownToPlace(double value, int place)  {
+	public static double roundDownToPlace(double value, int place)  {
 
 		//	If the value is zero, just pass the number back out.
 		if (value != 0.) {
@@ -318,7 +318,7 @@ public class MathTools {
 	*  Returns the factorial of n (usually written as n!) for values of n up to 12.  
 	*  The factorial of n is the product of all integers up to and including n.
 	*  This method is more efficient than "factorial()" for values of n <= 12.
-	*  Values of n > 12 cause a numberical overflow with this method.  Use
+	*  Values of n > 12 cause a numerical overflow with this method.  Use
 	*  "factorial()" for larger values of n (or any value of n where performance is
 	*  not critical).
 	*
@@ -345,7 +345,7 @@ public class MathTools {
 	*  @return  The largest number that can be divided into both input
 	*           values.
 	**/
-	public static final long greatestCommonDivisor( long xval, long yval ) {
+	public static long greatestCommonDivisor( long xval, long yval ) {
 		long value = 0;
 		while ( value != xval ) {
 			if ( xval < yval )
@@ -368,7 +368,7 @@ public class MathTools {
 	*  @param   x  Argument for which the fractional part is to be returned.
 	*  @return  The fractional part of the argument is returned.
 	**/
-	public static final double frac( double x ) {
+	public static double frac( double x ) {
 		x = x - (long) x;
 		if ( x < 0. )
 			++x;
@@ -390,20 +390,20 @@ public class MathTools {
 	*  @return  The linearly interpolated Y value corresponding to the input X
 	*           value is returned.
 	**/
-	public static final double lineInterp( double x1, double y1, double x2,
+	public static double lineInterp( double x1, double y1, double x2,
 						  double y2, double x ) {
 		return ((y2 - y1) / (x2 - x1) * (x - x1) + y1);
 	}
 
 	/**
 	*  Converts a positive decimal number to it's binary
-	*  equivelant.
+	*  equivalent.
 	*
 	*  @param  decimal  The positive decimal number to be encoded in
 	*                   binary.
 	*  @param  bits     The bitset to encode the number in.
 	**/
-	public static final void dec2bin( int decimal, BitSet bits ) {
+	public static void dec2bin( int decimal, BitSet bits ) {
 		if ( decimal < 0 )
 			throw new IllegalArgumentException( "Cannot convert a negative number to binary." );
 		
@@ -420,17 +420,17 @@ public class MathTools {
 			++i;
 		}
 
-		for ( i = i; i < bits.size(); ++i )
+		for (; i < bits.size(); ++i )
 			bits.clear( i );
 	}
 
 	/**
-	*  Converts binary number to it's base 10 decimal equivelant.
+	*  Converts binary number to it's base 10 decimal equivalent.
 	*
 	*  @param   bits  The bitset that encodes the number to be converted.
-	*  @return  Returns the decimal equivelent of the given binary number.
+	*  @return  Returns the decimal equivalent of the given binary number.
 	**/
-	public static final long bin2dec( BitSet bits ) {
+	public static long bin2dec( BitSet bits ) {
 		long value = 0;
 		int length = bits.size();
 
@@ -448,7 +448,7 @@ public class MathTools {
 	*  @return The hyperbolic cosine of x.
 	*  @see Math
     **/
-    public static final double cosh(double x) {
+    public static double cosh(double x) {
         return Math.cosh(x);
     }
     
@@ -458,7 +458,7 @@ public class MathTools {
     *  @param  x  The number whose hyperbolic sine is to be returned.
 	*  @return The hyperbolic sine of x.
     **/
-    public static final double sinh(double x) {
+    public static double sinh(double x) {
 		return Math.sinh(x);
     }
     
@@ -468,7 +468,7 @@ public class MathTools {
     *  @param  x  The number whose hyperbolic tangent is to be returned.
 	*  @return The hyperbolic tangent of x.
     **/
-    public static final double tanh(double x) {
+    public static double tanh(double x) {
 		return Math.tanh(x);
 	}
     
@@ -481,13 +481,13 @@ public class MathTools {
 	*  @return The inverse hyperbolic cosine of x.
     *  @throws IllegalArgumentException if x is less than 1.0. 
     **/
-    public static final double acosh(double x) {
+    public static double acosh(double x) {
         if (Double.isNaN(x))		return Double.NaN;
         if (Double.isInfinite(x))	return x;
         if (x < 1.0)
             throw new IllegalArgumentException("x may not be less than 1.0");
         
-        double y = 0;
+        double y;
         if (x > 1.0E8) {
             y = Math.log(x) + LOG2;
             
@@ -507,7 +507,7 @@ public class MathTools {
     *  @param xx  Value to return inverse hyperbolic cosine of.
  	*  @return The inverse hyperbolic sine of x.
    **/
-    public static final double asinh(double xx) {
+    public static double asinh(double xx) {
         if (Double.isNaN(xx))	return Double.NaN;
         if (Double.isInfinite(xx))	return xx;
         if (xx == 0)	return 0;
@@ -519,7 +519,7 @@ public class MathTools {
             x = -xx;
         }
         
-        double y = 0;
+        double y;
         if (x > 1.0E8) {
             y = sign*(Math.log(x) + LOG2);
             
@@ -540,7 +540,7 @@ public class MathTools {
 	*  @return The inverse hyperbolic tangent of x.
     *  @throws IllegalArgumentException if x is outside the range -1, to +1.
     **/
-    public static final double atanh(double x) {
+    public static double atanh(double x) {
         if (Double.isNaN(x))	return Double.NaN;
         if (x == 0)	return 0;
         
@@ -565,7 +565,7 @@ public class MathTools {
 	/**
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
-	public static final double sign(double a, double b) {
+	public static double sign(double a, double b) {
 		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
@@ -573,7 +573,7 @@ public class MathTools {
 	/**
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
-	public static final float sign(float a, double b) {
+	public static float sign(float a, double b) {
 		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
@@ -581,7 +581,7 @@ public class MathTools {
 	/**
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
-	public static final long sign(long a, double b) {
+	public static long sign(long a, double b) {
 		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
@@ -589,7 +589,7 @@ public class MathTools {
 	/**
 	*  Returns the absolute value of "a" times the sign of "b".
 	**/
-	public static final int sign(int a, double b) {
+	public static int sign(int a, double b) {
 		return b >= 0 ? (a >= 0 ? a : -a) : (a >= 0 ? -a : a);
 	}
 	
@@ -604,7 +604,7 @@ public class MathTools {
 	*  will overflow many computer's floating point representations at quite modest
 	*  values of x.
 	**/
-	public double lnGamma(double xx) {
+	public static double lnGamma(double xx) {
 		double x = xx, y=xx;
 		double tmp = x + 5.5;
 		tmp -= (x + 0.5)*Math.log(tmp);
