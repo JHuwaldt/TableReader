@@ -38,7 +38,7 @@ import java.util.Calendar;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 16, 2000
-*  @version  September 14, 2012
+*  @version  November 3, 2012
 **/
 public class AppUtilities {
 
@@ -958,11 +958,16 @@ public class AppUtilities {
 
 		// Bring up a file chooser.
 		FileDialog fd = new FileDialog( frame, message, mode );
+        fd.addNotify();
 		
-		if ( directory != null )
+		if ( directory != null ) {
 			// Prompt the user with the existing directory path.
+            File dirFile = new File(directory);
+            if (!dirFile.isDirectory())
+                directory = dirFile.getParent();
 			fd.setDirectory( directory );
-		
+        }
+        
 		if ( name != null)
 			//	Prompt the user with the existing file name.
 			fd.setFile( name );
