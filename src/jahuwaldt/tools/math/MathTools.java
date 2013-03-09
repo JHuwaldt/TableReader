@@ -1,7 +1,7 @@
 /*
 *   MathTools  -- A collection of useful math utility routines.
 *
-*   Copyright (C) 1999-2012 by Joseph A. Huwaldt
+*   Copyright (C) 1999-2013 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -33,7 +33,7 @@ import java.math.BigInteger;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  September 29, 1997
-*  @version September 16, 2012
+*  @version March 7, 2013
 **/
 public class MathTools {
 
@@ -58,9 +58,29 @@ public class MathTools {
     public static final double MIN_LOG = Math.log(Double.MIN_VALUE);
     
 	/**
-	*	The smallest roundoff in quantities of size 0, EPS, such that 0 + EPS > 0.
+	*	The smallest roundoff in quantities of double size 0, EPS, such that 0 + EPS > 0.
 	**/
 	public static final double EPS = epsilon(0.);
+	
+	/**
+	*	Square-Root of EPS.
+	**/
+	public static final double SQRT_EPS = Math.sqrt(EPS);
+	
+	/**
+	*	The smallest roundoff in quantities of float size 0, EPSF, such that 0 + EPSF > 0.
+	**/
+	public static final double EPSF = epsilon(0F);
+	
+	/**
+	*	The smallest roundoff in quantities of double size 1, EPS1, such that 1 + EPS1 > 1.
+	**/
+	public static final double EPS1 = epsilon(1.);
+	
+	/**
+	*	The smallest roundoff in quantities of float size 1, EPSF1, such that 1 + EPSF1 > 1.
+	**/
+	public static final double EPSF1 = epsilon(1F);
 	
 	/**
 	*  Prevent anyone from instantiating this utility class.
@@ -618,10 +638,32 @@ public class MathTools {
 	*  Returns the smallest roundoff in quantities of size x, EPS, such that x + EPS > x.
 	**/
 	public static double epsilon(double x) {
-		double eps = Double.longBitsToDouble(Double.doubleToLongBits(x) + 0x1L) - x;
-		return eps;
+		return Math.ulp(x);
 	}
 	
+	/**
+	*  Returns the smallest roundoff in quantities of size x, EPS, such that x + EPS > x.
+	**/
+	public static float epsilon(float x) {
+		return Math.ulp(x);
+	}
+	
+    /**
+     * Returns true if the two supplied numbers are approximately equal to within
+     * machine precision.
+     */
+    public static boolean isApproxEqual(double a, double b) {
+        return Math.abs(a - b) < Math.ulp(a);
+    }
+    
+    /**
+     * Returns true if the two supplied numbers are approximately equal to within
+     * machine precision.
+     */
+    public static boolean isApproxEqual(float a, float b) {
+        return Math.abs(a - b) < Math.ulp(a);
+    }
+    
 	/**
 	*  Used to test out the methods in this class.
 	**/
