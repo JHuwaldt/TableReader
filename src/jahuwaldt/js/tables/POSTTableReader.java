@@ -48,7 +48,7 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 8, 2008
-*  @version   June 29, 2012
+*  @version   November 8, 2012
 **/
 public class POSTTableReader implements FTableReader {
 
@@ -235,7 +235,7 @@ public class POSTTableReader implements FTableReader {
 				//	Look for the "$tab table" sequence.
 				while (ttype != TT_EOF) {
 					String sval = tokenizer.sval;
-					if (ttype == TT_WORD && ("$tab".equals(sval) || "p$tab".equals(sval))) {
+					if (ttype == TT_WORD && ("$tab".equals(sval))) {
 						ttype = tokenizer.nextToken();
 						sval = tokenizer.sval;
 						if (ttype == TT_WORD && "table".equals(sval))
@@ -724,7 +724,7 @@ public class POSTTableReader implements FTableReader {
 	**/
 	private String preProcessesData(String data) {
 		if (data.length() == 0)		return data;
-		StringBuffer buf = new StringBuffer(data.toLowerCase());
+		StringBuilder buf = new StringBuilder(data.toLowerCase());
 		
 		//	First look for a "c" in the 1st column.
 		int start = 0;
@@ -733,7 +733,7 @@ public class POSTTableReader implements FTableReader {
 				start = buf.indexOf("\nc", start);
 				if (start < 0)	break;
 			}
-			int end = buf.indexOf("\n", start+1);
+			int end = buf.indexOf("\n", start+1) + 1;
 			if (end < 0)	end = buf.length();
 			buf = buf.delete(start,end);
 		}
