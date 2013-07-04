@@ -1,7 +1,7 @@
 /*
 *   ExponentialFormat - Class that formats and parses large and small numbers into/from exponential notation.
 *
-*   Copyright (C) 1998-2012 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2013 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,11 +21,13 @@
 **/
 package jahuwaldt.util;
 
+import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.FieldPosition;
 import java.text.ParsePosition;
+import java.util.Locale;
 
 
 /**
@@ -45,7 +47,7 @@ import java.text.ParsePosition;
 *  @see      java.util.Format
 *  @see      java.text.NumberFormat
 *  @author   Joseph A. Huwaldt    Date:  January 24, 2000
-*  @version  June 12, 2012
+*  @version  July 4, 2013
 **/
 public class ExponentialFormat extends NumberFormat {
 
@@ -73,8 +75,14 @@ public class ExponentialFormat extends NumberFormat {
 	}
 
 	/**
-	*  Create an ExponentialFormat from the given format and the symbols
-	*  for the default locale.
+	*  Construct an exponential format using the specified Locale.
+	**/
+	public ExponentialFormat(Locale locale) {
+		this( (DecimalFormat)NumberFormat.getInstance(locale) );
+	}
+
+	/**
+	*  Create an ExponentialFormat based on the given format.
 	*
 	*  @param  format  The decimal format that will parse parts of the exponential.
 	**/
@@ -107,6 +115,64 @@ public class ExponentialFormat extends NumberFormat {
 	}
 	
 	/**
+	* Sets the maximum number of digits allowed in the fraction portion of a number.
+    * maximumFractionDigits must be >= minimumFractionDigits. If the new value for
+    * maximumFractionDigits is less than the current value of minimumFractionDigits,
+    * then minimumFractionDigits will also be set to the new value.
+	**/
+    @Override
+	public void setMaximumFractionDigits(int newValue) {
+		parser.setMaximumFractionDigits(newValue);
+	}
+    
+    /**
+     * Returns the maximum number of digits allowed in the fraction portion of a number.
+     */
+    @Override
+    public int getMaximumFractionDigits() {
+        return parser.getMaximumFractionDigits();
+    }
+    
+    /**
+     * Returns the minimum number of digits allowed in the fraction portion of a number.
+     */
+    @Override
+    public int getMinimumFractionDigits() {
+        return parser.getMinimumFractionDigits();
+    }
+	
+    /**
+     * Sets the minimum number of digits allowed in the fraction portion of a number.
+     * minimumFractionDigits must be <= maximumFractionDigits. If the new value for
+     * minimumFractionDigits exceeds the current value of maximumFractionDigits,
+     * then maximumIntegerDigits will also be set to the new value
+     */
+    @Override
+    public void setMinimumFractionDigits(int newValue) {
+        parser.setMinimumFractionDigits(newValue);
+    }
+    
+    /**
+     * Sets the RoundingMode used in this NumberFormat. The default implementation
+     * of this method in NumberFormat always throws UnsupportedOperationException.
+     * Subclasses which handle different rounding modes should override this method.
+     */
+    @Override
+    public void setRoundingMode(RoundingMode roundingMode) {
+        parser.setRoundingMode(roundingMode);
+    }
+    
+    /**
+     * Gets the RoundingMode used in this NumberFormat. The default implementation of
+     * this method in NumberFormat always throws UnsupportedOperationException.
+     * Subclasses which handle different rounding modes should override this method.
+     */
+    @Override
+    public RoundingMode getRoundingMode() {
+        return parser.getRoundingMode();
+    }
+    
+	/**
 	*  Format a double to produce a string.
 	*
 	*  @param  number         The double to format.
@@ -131,14 +197,6 @@ public class ExponentialFormat extends NumberFormat {
 			toAppendTo.append( symbols.getInfinity() );
 		
 		else {
-			int maxFractionDigits = this.getMaximumFractionDigits();
-			if ( maxFractionDigits <= 0 )
-				maxFractionDigits = 1;
-			
-			int maxIntegerDigits = this.getMaximumIntegerDigits();
-			if ( maxIntegerDigits <= 0 )
-				maxIntegerDigits = 1;
-			
 			int minIntegerDigits = this.getMinimumIntegerDigits();
 			if ( minIntegerDigits <= 0 )
 				minIntegerDigits = 1;
@@ -214,10 +272,6 @@ public class ExponentialFormat extends NumberFormat {
 		int maxFractionDigits = this.getMaximumFractionDigits();
 		if ( maxFractionDigits <= 0 )
 			maxFractionDigits = 1;
-		
-		int maxIntegerDigits = this.getMaximumIntegerDigits();
-		if ( maxIntegerDigits <= 0 )
-			maxIntegerDigits = 1;
 		
 		int minIntegerDigits = this.getMinimumIntegerDigits();
 		if ( minIntegerDigits <= 0 )
@@ -307,7 +361,7 @@ public class ExponentialFormat extends NumberFormat {
 
 		int numPlusDeleted = 0;
 		if (posPlus > -1) {
-			StringBuffer buffer = new StringBuffer(text);
+			StringBuilder buffer = new StringBuilder(text);
 			int length = buffer.length();
 			for (int i=posPlus; i < length; ++i) {
 				if (buffer.charAt(i) == '+') {
@@ -373,6 +427,7 @@ public class ExponentialFormat extends NumberFormat {
 	/**
 	*  Create a deep copy of this number format object.
 	**/
+    @Override
 	public Object clone() {
 		ExponentialFormat theClone = (ExponentialFormat)super.clone();
 		theClone.parser = (DecimalFormat)parser.clone();
@@ -383,6 +438,7 @@ public class ExponentialFormat extends NumberFormat {
 	/**
 	*  Overrides equals
 	**/
+    @Override
 	public boolean equals( Object obj ) {
 		if (obj == this)	return true;
 		if (obj == null)	return false;
@@ -402,6 +458,7 @@ public class ExponentialFormat extends NumberFormat {
 	/**
 	*  Overrides hashCode
 	**/
+    @Override
 	public int hashCode() {
 		return super.hashCode() * 31 + parser.getNegativePrefix().hashCode();
 	}

@@ -1,7 +1,7 @@
 /*
 *   GeneralFormat - Class that formats and parses large and small numbers using the most appropriate (general) notation.
 *
-*   Copyright (C) 2011 by Joseph A. Huwaldt
+*   Copyright (C) 2011-2013 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,15 +23,15 @@ package jahuwaldt.util;
 
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.text.FieldPosition;
 import java.text.ParsePosition;
+import java.util.Locale;
 
 
 /**
-*  A NumberFormat that simply uses the "printf" general format and ignores
-*  all input for number of digits, etc.  The parser is identical to that used
-*  in ExponentialFormat.  This includes the ability
+*  A NumberFormat that simply uses the "printf" general format with no grouping
+*  separator that ignores all input for number of digits, etc.  The parser is
+*  identical to that used in ExponentialFormat.  This includes the ability
 *  to parse exponential numbers that include "+" signs in both the mantissa
 *  and exponent and the ability to parse "D" notation for the exponent in
 *  addition to the standard "E" notation. This class will also accept a lone
@@ -44,39 +44,53 @@ import java.text.ParsePosition;
 *  @see      java.text.NumberFormat
 *  @see      jahuwaldt.util.ExponentialFormat
 *  @author   Joseph A. Huwaldt    Date:  July 8, 2011
-*  @version  July 8, 2011
+*  @version  July 4, 2013
 **/
 public class GeneralFormat extends NumberFormat {
 	
 	//	We use the exponential format for parsing numbers only.
 	private ExponentialFormat parser;
 	
+    //  The specified locale.
+    private Locale locale;
+    
 	
 	/**
 	*  Construct an exponential format using default settings.
 	**/
 	public GeneralFormat() {
 		parser = new ExponentialFormat();
+        locale = Locale.getDefault();
 	}
 
 	/**
-	*  Create an GeneralFormat from the given format and the symbols
-	*  for the default locale.
+	*  Construct an exponential format using the specified Locale.
+	**/
+	public GeneralFormat(Locale locale) {
+		parser = new ExponentialFormat(locale);
+        this.locale = locale;
+	}
+
+	/**
+	*  Create an GeneralFormat based on the given format and
+	*  the default locale.
 	*
 	*  @param  format  The exponential format that will parse strings.
 	**/
 	public GeneralFormat( ExponentialFormat format ) {
 		parser = format;
+        this.locale = Locale.getDefault();
 	}
 	
 	/**
-	*  Create an GeneralFormat from the given format and the symbols
-	*  for the default locale.
+	*  Create an GeneralFormat based on the given format and
+	*  the default locale.
 	*
 	*  @param  format  The decimal format that will parse parts of the exponential.
 	**/
 	public GeneralFormat( DecimalFormat format ) {
 		this.parser = new ExponentialFormat(format);
+        this.locale = Locale.getDefault();
 	}
 
 	
@@ -93,9 +107,9 @@ public class GeneralFormat extends NumberFormat {
 	public StringBuffer format( double number, StringBuffer toAppendTo, FieldPosition pos ) {
 		double v = (long)number;
 		if (v == number)
-			toAppendTo.append(String.format("%d", (long)number));
+			toAppendTo.append(String.format(locale, "%d", (long)number));
 		else
-			toAppendTo.append(String.format("%g", number));
+			toAppendTo.append(String.format(locale, "%g", number));
 		return toAppendTo;
 	}
 
@@ -109,7 +123,7 @@ public class GeneralFormat extends NumberFormat {
 	*                         On output: the offsets of the alignment field
 	**/
 	public StringBuffer format( long number, StringBuffer toAppendTo, FieldPosition pos ) {
-		toAppendTo.append(String.format("%d", number));
+		toAppendTo.append(String.format(locale, "%d", number));
 		return toAppendTo;
 	}
 
@@ -133,6 +147,7 @@ public class GeneralFormat extends NumberFormat {
 	/**
 	*  Create a deep copy of this number format object.
 	**/
+    @Override
 	public Object clone() {
 		GeneralFormat theClone = (GeneralFormat)super.clone();
 		theClone.parser = (ExponentialFormat)parser.clone();
@@ -142,6 +157,7 @@ public class GeneralFormat extends NumberFormat {
 	/**
 	*  Overrides equals
 	**/
+    @Override
 	public boolean equals( Object obj ) {
 		if (obj == this)	return true;
 		if (obj == null)	return false;
@@ -151,6 +167,7 @@ public class GeneralFormat extends NumberFormat {
 		
 		GeneralFormat other = (GeneralFormat)obj;
 		if ( !this.parser.equals( other.parser ) )  return false;
+        if ( !this.locale.equals( other.locale ) )  return false;
 		
 		return true;
 	}
@@ -158,8 +175,11 @@ public class GeneralFormat extends NumberFormat {
 	/**
 	*  Overrides hashCode
 	**/
+    @Override
 	public int hashCode() {
-		return super.hashCode() * 31 + parser.hashCode();
+		int hash = super.hashCode() * 31 + parser.hashCode();
+        hash = hash*31 + locale.hashCode();
+        return hash;
 	}
 
 
