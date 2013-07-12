@@ -104,6 +104,7 @@ public class GeneralFormat extends NumberFormat {
 	*                         On output: the offsets of the alignment field
 	*  @return A reference to the "toAppendTo" StringBuffer is returned.
 	**/
+    @Override
 	public StringBuffer format( double number, StringBuffer toAppendTo, FieldPosition pos ) {
 		double v = (long)number;
 		if (v == number)
@@ -122,6 +123,7 @@ public class GeneralFormat extends NumberFormat {
 	*  @param  pos            On input:  an alignment field, if desired.
 	*                         On output: the offsets of the alignment field
 	**/
+    @Override
 	public StringBuffer format( long number, StringBuffer toAppendTo, FieldPosition pos ) {
 		toAppendTo.append(String.format(locale, "%d", number));
 		return toAppendTo;
@@ -140,6 +142,7 @@ public class GeneralFormat extends NumberFormat {
 	*          index will not move and the error index will be set.
 	*  @return The parsed value, or null if the parse fails.
 	**/
+    @Override
 	public Number parse( String text, ParsePosition parsePosition ) {
 		return parser.parse(text, parsePosition);	//	Use the exponential format to parse numbers.
 	}
