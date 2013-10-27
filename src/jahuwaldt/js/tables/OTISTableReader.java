@@ -45,7 +45,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   June 29, 2012
+*  @version   October 27, 2013
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -56,7 +56,7 @@ public class OTISTableReader implements FTableReader {
 	public static final String kDescription = "OTIS Table";
 
 	//	The character used to indicate that a line is commented out.
-	private static final String COMMENT = "*";
+	private static final String COMMENT = "!";
 	
 	//	The delimiters used when parsing the file.
 	private static final String DELIMITERS = "\t ,";
@@ -429,7 +429,7 @@ public class OTISTableReader implements FTableReader {
 	private static Text readLineNoComments(LineNumberReader reader) throws IOException {
 	
 		String aLine = reader.readLine();
-		while ( aLine != null && (aLine.startsWith(COMMENT) || aLine.startsWith("!") || aLine.trim().equals("")) )
+		while ( aLine != null && (aLine.startsWith(COMMENT) || aLine.startsWith("*") || aLine.trim().equals("")) )
 			aLine = reader.readLine();
 		
 		return (aLine != null ? Text.valueOf(aLine) : null);
@@ -444,10 +444,10 @@ public class OTISTableReader implements FTableReader {
 		int numNotes = table.numberOfNotes();
 		if (numNotes > 0) {
 			for (Text note : table.getAllNotes()) {
-				out.println("*******************************************");
-				out.print("*  ");
+				out.println("!******************************************");
+				out.print("!  ");
 				out.println(note);
-				out.println("*******************************************");
+				out.println("!******************************************");
 			}
 		}
 		
@@ -492,7 +492,8 @@ public class OTISTableReader implements FTableReader {
 			//	Output the number of breakpoints in this dimension.
 			int numBP = table.getNumBreakpoints(i);
 			elemPerDim.add(Integer64.valueOf(numBP));
-			out.println(numBP);
+			out.print(numBP);
+            out.println(".1");  //  Always assume a linear fit.
 			
 			//	Write out the breakpoints for this dimension.
 			Float64Vector dimBreakpoints = table.getBreakpoints(i);
@@ -516,7 +517,7 @@ public class OTISTableReader implements FTableReader {
 		rWriteData( numIndep - 1, out, indep, table.getAll(), breakpoints );
 		
 		//	Put a blank line in.
-		out.println("*");
+		out.println(COMMENT);
 	}
 	
 	/**
