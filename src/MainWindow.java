@@ -471,6 +471,7 @@ public class MainWindow extends JFrame {
 			ExtFilenameFilter filter = new ExtFilenameFilter(extension, reader.toString() + " File");
             
             //  Build up a file name.
+			String dir = app.getPreferences().getLastPath();
             String fileName = resBundle.getString("untitled");
             if (fileRef != null)
                 fileName = fileRef.getName();
@@ -484,7 +485,7 @@ public class MainWindow extends JFrame {
 			File chosenFile = AppUtilities.selectFile4Save(MainWindow.this,
 									resBundle.getString("fileSaveDialog1") + " " +
 									reader.toString() + " " + resBundle.getString("fileSaveDialog2"),
-									null, fileName, filter, extension,
+									dir, fileName, filter, extension,
 									resBundle.getString("fileExists1"), resBundle.getString("fileExists2") );
             
  			if (chosenFile != null) {
@@ -494,11 +495,14 @@ public class MainWindow extends JFrame {
 								resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
 					return;
 				}
-				fileRef = chosenFile;
                 
 				//	Export the data.
 				exportData(selection, reader, chosenFile);
-			}
+
+				//	Store off the path reference for later use.
+				fileRef = chosenFile;
+				app.getPreferences().setLastPath(chosenFile.getParent());
+            }
 
 		}
 
@@ -840,7 +844,7 @@ public class MainWindow extends JFrame {
 	*  existing tables with the ones from that file.
 	**/
 	public void handleOpen( ActionEvent event ) {
-        String dir = null;
+        String dir = app.getPreferences().getLastPath();
         if (fileRef != null)
             dir = fileRef.getParent();
         openFileDialog(dir);
@@ -860,6 +864,9 @@ public class MainWindow extends JFrame {
             FTableList newDB = readData(this, theFile, false, resBundle);
             fileRef = theFile;
             
+			//	Store off the path reference for later use.
+			app.getPreferences().setLastPath(theFile.getParent());
+                
 			if (newDB != null) {
 					//	Add the new ones to the existing list of tables.
 					addNewTables(newDB);

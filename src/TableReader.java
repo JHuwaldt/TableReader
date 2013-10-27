@@ -51,6 +51,11 @@ public class TableReader implements MainApp {
 	//	A reference to our GUI application instance.
 	private final MDIApplication guiApp;
     
+	/**
+	*  The user preferences for this program.
+	**/
+	private final AppPreferences prefs;
+		
 
 	//-----------------------------------------------------------------------------------
     /**
@@ -86,7 +91,10 @@ public class TableReader implements MainApp {
     **/
     public TableReader(String[] args) throws NoSuchMethodException, Exception {
   
-        guiApp = new AppGUI(RESBUNDLE, this);	
+        guiApp = new AppGUI(RESBUNDLE, this);
+        
+		//	Load in the user preferences.
+		prefs = new AppPreferences(this);
         
 		if (args.length > 0) {
 			//	Deal with the command line arguments.
@@ -229,7 +237,7 @@ public class TableReader implements MainApp {
 	*  Return a reference to the user preferences for this application.
 	**/
 	public final Preferences getPreferences() {
-		return null;
+		return prefs;
 	}
 	
 }
