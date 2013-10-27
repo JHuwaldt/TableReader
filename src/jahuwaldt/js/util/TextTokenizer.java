@@ -86,7 +86,7 @@ import javolution.text.Text;
  *  <p>  Modified by:  Joseph A. Huwaldt   </p>
  *
  *  @author  Joseph A. Huwaldt   Date: March 12, 2009
- *  @version September 15, 2012
+ *  @version October 7, 2012
  */
 public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, Iterable<Text>, Realtime, Reusable {
 	private static final Text DEFAULT_DELIMS = Text.intern(" \t\n\r\f");
@@ -259,7 +259,7 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	*  Set the character to use as the "quote" character.  All text between quote
 	*  characters is considered a single token.  The default quote character is <code>'"'</code>.
 	*
-	*  @see #setHonorquotes
+	*  @see #setHonorQuotes
 	**/
 	public void setQuoteChar(char quote) {
 		_quoteChar = quote;
