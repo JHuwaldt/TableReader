@@ -48,7 +48,7 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 8, 2008
-*  @version   November 8, 2012
+*  @version   October 27, 2013
 **/
 public class POSTTableReader implements FTableReader {
 
@@ -65,6 +65,7 @@ public class POSTTableReader implements FTableReader {
 	*  Returns a string representation of the object.  This will return a brief
 	*  description of the format read by this reader.
 	**/
+    @Override
 	public String toString() {
 		return kDescription;
 	}
@@ -235,7 +236,7 @@ public class POSTTableReader implements FTableReader {
 				//	Look for the "$tab table" sequence.
 				while (ttype != TT_EOF) {
 					String sval = tokenizer.sval;
-					if (ttype == TT_WORD && ("$tab".equals(sval))) {
+					if (ttype == TT_WORD && ("$tab".equals(sval) || "p$tab".equals(sval))) {
 						ttype = tokenizer.nextToken();
 						sval = tokenizer.sval;
 						if (ttype == TT_WORD && "table".equals(sval))
@@ -765,7 +766,7 @@ public class POSTTableReader implements FTableReader {
 			
 			//	Extract the repeat number.
 			String str = buf.substring(start, idx);
-			int repeat = 0;
+			int repeat;
 			try {
 				//	Try to convert the string to a number.
 				repeat = Integer.valueOf(str);
@@ -782,7 +783,7 @@ public class POSTTableReader implements FTableReader {
 			
 			//	Extract the number being repeated.
 			str = buf.substring(idx+1, end);
-			int value = 0;
+			int value;
 			try {
 				//	Try to convert the string to a number.
 				value = Integer.valueOf(str);
@@ -817,7 +818,7 @@ public class POSTTableReader implements FTableReader {
 			
 			//	Extract the size number.
 			String str = buf.substring(start, idx);
-			int size = 0;
+			int size;
 			try {
 				//	Try to convert the string to a number.
 				size = Integer.valueOf(str);
