@@ -1,7 +1,7 @@
 /*
 *  TableReader  -- A Java Application for reading, viewing, and writing out functional tables.
 *
-*  Copyright (C) 2000-2012, Joseph A. Huwaldt
+*  Copyright (C) 2000-2013, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -18,35 +18,16 @@
 *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 *  Or visit:  http://www.gnu.org/licenses/gpl.html
 */
-import java.awt.Frame;
-import java.awt.FileDialog;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
-import java.awt.datatransfer.Clipboard;
 import java.io.File;
-import java.io.FilenameFilter;
-import java.net.URL;
 import java.util.List;
 import java.util.ArrayList;
-import javax.swing.JMenu;
-import javax.swing.JMenuItem;
-import javax.swing.JMenuBar;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.UIManager;
-import javax.swing.event.HyperlinkListener;
-import javax.swing.event.HyperlinkEvent;
-
-import com.centerkey.utils.BareBonesBrowserLaunch;
-
-import net.roydesign.ui.StandardMacAboutFrame;
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.app.AboutJMenuItem;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.js.tables.*;
+import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.Preferences;
 
 
 /**
@@ -56,37 +37,20 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   June 30, 2012
+*  @version   October 27, 2013
 **/
-public class TableReader extends MDIApplication {
-
-	// Some strings of information about this program.
-	private static final String aName = "Table Reader";
-	private static final String aVersion = "1.11.2";
-	public static final String aAuthor = "Joseph A. Huwaldt";
-	public static final String aModDate = "June 30, 2012";
-	public static final String cwYear = "2000-2012";
-
-	// Definition of this application's menus.
-	private static final 
-		String[][] fileMStrings ={  { "New", null, null },
-									{ "Open...", "O", "handleOpen" },
-									{ null, null, null },
-									{ "Close", "W", null },
-									{ "Save As...", null, null} };
-
-	private static final 
-		String[][] editMStrings = { { "Undo", "Z", null },
-									{ null, null, null },
-									{ "Cut", "X", null },
-									{ "Copy", "C", null },
-									{ "Paste", "V", null } };
+public class TableReader implements MainApp {
 
 	/**
-	*  A file filter that recognizes MacOS file types.
+	*  The resource bundle containing the string resources for this application.
+	*  Resource bundles are useful for localizing applications.  New localities (languages)
+	*  can be added by adding properties files only -- no code modifications.
 	**/
-	private ExtFilenameFilter fnFilter = new ExtFilenameFilter();
-	
+	public static final ResourceBundle RESBUNDLE = ResourceBundle.getBundle("appStrings", Locale.getDefault());
+
+	//	A reference to our GUI application instance.
+	private final MDIApplication guiApp;
+    
 
 	//-----------------------------------------------------------------------------------
     /**
@@ -96,23 +60,20 @@ public class TableReader extends MDIApplication {
 	public static void main( String[] args ) {
 	
 		try {
-			// Set the system look and feel to hide that hideous Java LAF.
-			AppUtilities.setSystemLAF();
-
 			// Create an instance of our application to get things rolling.
 			new TableReader(args);
 			
 			
          } catch (NoSuchMethodException e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "No Such Method Error",
-							"Please copy the following error message and send it to the author.", e);
+			AppUtilities.showException(null, RESBUNDLE.getString("noSuchMethodTile"),
+							RESBUNDLE.getString("unexpectedMsg"), e);
 			System.exit(0);
 
 		} catch (Throwable e) {
 		    e.printStackTrace();
-			AppUtilities.showException(null, "Initialization Error",
-							"Please copy the following error message and send it to the author.", e);
+			AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+							RESBUNDLE.getString("unexpectedMsg"), e);
 			System.exit(0);
 		}
 		
@@ -123,21 +84,10 @@ public class TableReader extends MDIApplication {
     /**
     *  Construct a new TableReader application and open and empty window.
     **/
-    public TableReader(String[] args) throws NoSuchMethodException {
-        super(aName);
-
-		//	Define the file name filter for this application.
-		defineFNFilter();
-
-		//  Create the menu bar.
-		JMenuBar menuBar = createMenuBar();
-	    
-		// Add the menu bar to this application.
-		//  Cause the application to stay open when the last window is closed under MacOS.
-		//  When the last window is closed, a menu bar will remain for the application with no
-		//  window open.  This is standard MacOS behavior and will not happen on other platforms.
-		setFramelessJMenuBar( menuBar );
-		
+    public TableReader(String[] args) throws NoSuchMethodException, Exception {
+  
+        guiApp = new AppGUI(RESBUNDLE, this);	
+        
 		if (args.length > 0) {
 			//	Deal with the command line arguments.
 			
@@ -148,8 +98,8 @@ public class TableReader extends MDIApplication {
 				printHelpAndDie();
 				
 			if (argumentStartsWith(args, "-v") >= 0) {
-				System.out.print("TableReader version ");
-				System.out.println(aVersion);
+				System.out.print(RESBUNDLE.getString("appName")+" "+RESBUNDLE.getString("version")+" ");
+				System.out.println(RESBUNDLE.getString("appVersion"));
 				System.out.println();
 			}
 			
@@ -177,11 +127,11 @@ public class TableReader extends MDIApplication {
 					if (window == null) {
 						window = new MainWindow(this);
 						window.setVisible(true);
-						this.addWindow(window);
+						guiApp.addWindow(window);
 					}
 					
 					//	Bring up the file selection dialog.
-					window.openFileDialog(dir.getAbsoluteFile(), true);
+					window.openFileDialog(dir.getAbsolutePath());
 				}
 				
 			}
@@ -196,7 +146,7 @@ public class TableReader extends MDIApplication {
 			//  Create a main window frame for this application.
 			MainWindow window = new MainWindow(this);
 			window.setVisible(true);
-			this.addWindow(window);
+			guiApp.addWindow(window);
 		}
     }
 	
@@ -205,12 +155,7 @@ public class TableReader extends MDIApplication {
 	**/
 	private static void printHelpAndDie() {
 		System.out.println();
-		System.out.println("TableReader -- Functional Table Reading/Plotting/Converting Program");
-		System.out.println("Usage:");
-		System.out.println("    java -jar TableReader.jar [--dir path] filename1 [filename2] [filename3] ...");
-		System.out.println("    where:");
-		System.out.println("        path = Optional directory where the user will be asked to select from a list of files.");
-		System.out.println("        filename = The functional table file to be plotted.");
+		System.out.println(RESBUNDLE.getString("cmdLineHelp"));
 		System.out.println();
 		System.exit(0);
 	}
@@ -265,184 +210,27 @@ public class TableReader extends MDIApplication {
 	}
 	
 	/**
-	*  Method that sets up the file name filter for this application.
+	*  Returns the resource bundle stored with this application.  If no resource
+	*  bundle has been stored, then null is returned.
 	**/
-	private void defineFNFilter() {
-	
-		//  Get the list of data readers that are available.
-		FTableReader[] allReaders = FTReaderFactory.getAllReaders();
-		
-		// Set up the file name filter.
-		if (allReaders != null) {
-			for (FTableReader reader : allReaders)
-				fnFilter.addExtension( reader.getExtension() );
-				
-			//  Add any other extensions that might be encountered that we should be able to read.
-			fnFilter.addExtension( "FDHS" );
-			fnFilter.addExtension( "itd" );
-			fnFilter.addExtension( "inp" );
-		}
-
+	public final ResourceBundle getResourceBundle() {
+		return RESBUNDLE;
 	}
 	
 	/**
-	*  Method that returns the version string for this application.
+	*  Return a reference to this program's GUI application or null if we are
+	*  running in batch mode.
 	**/
-	public String getVersion() {
-		return aVersion;
+	public final MDIApplication getGUIApplication() {
+		return guiApp;
 	}
 	
 	/**
-	*  Method that returns a reference to this application's file name filter.
+	*  Return a reference to the user preferences for this application.
 	**/
-	public FilenameFilter getFilenameFilter() {
-		return fnFilter;
+	public final Preferences getPreferences() {
+		return null;
 	}
-	
-	/**
-	*  Handle the user requesting a new document window.
-	*  Creates a new instance of this application's main document window.
-	*
-	*  @param  event  The event that caused this method to be called.  May be "null"
-	*                 if this method is called by MDIApplication or one of it's subclasses.
-	**/
-	public Frame handleNew( ActionEvent event) {
-		MainWindow window = null;
-		try {
-		
-			window = new MainWindow(this);
-			window.setVisible(true);
-			this.addWindow(window);
-			
-        } catch (NoSuchMethodException e) {
-			e.printStackTrace();
-			AppUtilities.showException(null, "No Such Method Error",
-								"Copy the following message and e-mail it to the author:", e);
-		}
-		
-		return window;
-	}
-	
-
-	/**
-	*  Handles the user choosing "Open" from the File menu.
-	**/
-	public void handleOpen( ActionEvent event ) {
-		//  Create a new document window.
-		MainWindow window = (MainWindow)handleNew(null);
-		
-		//  Have the new window handle opening the files.
-		window.handleOpen(null);
-	}
-	
-
-	/**
-	*  Initializes the menus associated with this window.
-	**/
-	private JMenuBar createMenuBar() throws NoSuchMethodException {
-
-		JMenuBar menuBar = new JMenuBar();
-		
-		// Set up the file menu.
-		JMenu menu = menu = AppUtilities.buildMenu( this, "File", fileMStrings );
-		menuBar.add( menu );
-
-		//  Add a Quit menu item.
-		QuitJMenuItem quit = this.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				handleQuit(e);
-			}
-		});
-		if (!quit.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
-
-		// Set up the edit menu.
-		menu = AppUtilities.buildMenu( this, "Edit", editMStrings );
-		menuBar.add( menu );
-
-		//  Create a Window's menu.
-		menu = this.newWindowsMenu("Windows");
-		menuBar.add(menu);
-		
-		//	Create an about menu item.
-		AboutJMenuItem about = createAboutMenuItem();
-		
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-		
-		return menuBar;
-	}
-
-
-	/**
-	*  Create an about menu item for use in this application.
-	**/
-	public AboutJMenuItem createAboutMenuItem() {
-	
-		AboutJMenuItem about = this.getAboutJMenuItem();
-		about.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				//  Load in the application's icon image.
-				Icon appIcon = null;
-				try {
-					URL imgURL = TableReader.class.getResource( "Icon64x64.png" );
-					appIcon = new ImageIcon(imgURL);
-				} catch (Exception ex) {ex.printStackTrace();}
-				
-				//  Create a standard looking dialog box that displays the credits.
-				String credits = "<html><body><b>Author:</b><br>" + aAuthor + "<br>";
-				credits += "<a href=\"mailto:jhuwaldt@me.com\">jhuwaldt@me.com</a><br>";
-				credits += "<br>The following open source libraries are used by this program and can be made available by the author:<br>";
-				credits += "<br><b>Apache Batik</b><br>";
-				credits += "<a href=\"http://xmlgraphics.apache.org/batik/\">http://xmlgraphics.apache.org/batik/</a><br>";
-				credits += "by <a href=\"http://xmlgraphics.apache.org/\">The Apache XML Graphics Project</a><br>";
-				credits += "<br><b>Bare Bones Browser Launch</b><br>";
-				credits += "<a href=\"http://www.centerkey.com/java/browser/\">http://www.centerkey.com/java/browser/</a><br>";
-				credits += "by Dem Pilafian: &nbsp;<a href=\"mailto:dem@pilafian.com\">dem@pilafian.com</a><br>";
-				credits += "<br><b>JScience</b><br>";
-				credits += "<a href=\"http://jscience.org/\">http://jscience.org/</a><br>";
-				credits += "by Jean-Marie Dautelle:  <a href=\"jean-marie@dautelle.com\">jean-marie@dautelle.com</a><br>";
-				credits += "<br><b>The JFreeChart Project</b><br>";
-				credits += "<a href=\"http://www.jfree.org/jfreechart/\">http://www.jfree.org/jfreechart/</a><br>";
-				credits += "<br><b>MRJ Adapter</b><br>";
-				credits += "<a href=\"http://java.net/projects/mrjadapter\">http://java.net/projects/mrjadapter</a><br>";
-				credits += "by Steve Roy: &nbsp;<a href=\"mailto:sroy@mac.com\">sroy@mac.com</a><br>";
-				credits += "<P ALIGN=CENTER><BR>" + aName + " comes with ABSOLUTELY NO WARRANTY;";
-				credits += "<BR>This is free software, and you are welcome to redistribute ";
-				credits += "it and it's source code under certain conditions.";
-				credits += "<BR>Source code is available at:";
-				credits += "<BR><a href=\"http://thehuwaldtfamily.org/java/\">";
-				credits += "http://thehuwaldtfamily.org/java/</a></P>";
-				credits += "</body></html>";
-				StandardMacAboutFrame f = new StandardMacAboutFrame(aName, getVersion() + " - " + aModDate);
-				f.setApplicationIcon(appIcon);
-				f.setCopyright("Copyright " + cwYear + ", " + aAuthor);
-				f.setCredits(credits, "text/html");
-				f.setHyperlinkListener(new HyperlinkListener() {
-					public void hyperlinkUpdate(HyperlinkEvent e) {
-						if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
-							//  Display the selected URL in the default browser for this platform.
-							BareBonesBrowserLaunch.openURL(e.getURL().toString());
-						}
-					}
-				});
-				f.setVisible(true);
-			}
-		});
-		
-		return about;
-	}
-	
 	
 }
 

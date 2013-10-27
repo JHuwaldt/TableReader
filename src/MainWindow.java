@@ -1,7 +1,7 @@
 /*
 *  MainWindow  -- The main application window for the TableReader program.
 *
-*  Copyright (C) 2000-2012, Joseph A. Huwaldt
+*  Copyright (C) 2000-2013, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -18,25 +18,24 @@
 *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 *  Or visit:  http://www.gnu.org/licenses/gpl.html
 */
-import java.awt.Container;
-import java.awt.Dimension;
-import java.awt.Frame;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
-import java.awt.FileDialog;
-import java.awt.Cursor;
-import java.awt.Font;
+import jahuwaldt.io.ExtFilenameFilter;
+import java.awt.*;
 import java.awt.event.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.border.*;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.dnd.*;
 import java.io.*;
-import java.util.*;
+import javax.swing.*;
+import javax.swing.border.*;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.ResourceBundle;
 
 import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
 
 import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
 import jahuwaldt.js.tables.*;
 
 
@@ -47,41 +46,28 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   July 23, 2012
+*  @version   October 27, 2013
 **/
 public class MainWindow extends JFrame {
 
-	// Definition of this application's menus.
-	private static final 
-		String[][] fileMStrings ={  { "New", null, "handleNew" },
-									{ "Open...", "O", "handleOpen" },
-									{ null, null, null },
-									{ "Close", "W", "handleClose" } };
-
-	private static final 
-		String[][] editMStrings = { { "Undo", "Z", null },
-									{ null, null, null },
-									{ "Cut", "X", null },
-									{ "Copy", "C", null },
-									{ "Paste", "V", null } };
-
+	/**
+	*  Reference to the main application class for this program.
+	**/
+	private MainApp app;
+	
+	//  A count of the number of windows that have been created.
+	private static int windowCount = 0;
+	
 	private static final int kSaveAsMItem = 4;
 	
-	// The buttons used by this application.
-	private JButton addButton = new JButton( "Add" );
-	private JButton removeButton = new JButton( "Remove" );
-	private JButton plotButton = new JButton( "Plot" );
-	private JButton lookupButton = new JButton( "Lookup" );
-	private JButton viewButton = new JButton( "View" );
-
 	// The list of tables shown in the GUI.
 	private JList tableList = null;
 
 	// The data model for the tableList.
-	private DefaultListModel listModel;
+	private DefaultListModel listModel = new DefaultListModel();
 	
 	/**
-	*  A reference to the file that this data is stored in.
+	*  A reference to the file that was last read in or written out to.
 	**/
 	private File fileRef;
 
@@ -90,105 +76,23 @@ public class MainWindow extends JFrame {
 	**/
 	private FTableList allTables = null;
 	
-	/**
-	*  Reference to the main application class for this program.
-	**/
-	private TableReader app;
-	
-	//  A count of the number of windows that have been created.
-	private static int windowCount = 0;
-	
 
 	//-----------------------------------------------------------------------------------
     /**
     *  Constructs a new TableReader application window.
     **/
-	public MainWindow(TableReader application) throws NoSuchMethodException {
-		super( application.getName() + (windowCount>0?", " + String.valueOf(windowCount):"") );
+	public MainWindow(MainApp application) throws NoSuchMethodException {
+		super( application.getResourceBundle().getString("appName") + (windowCount>0?", " + String.valueOf(windowCount):"") );
 
 		app = application;
 
 		//  Have the window dispose of itself when it closes.
 		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-		
 		this.setResizable( true );
 
-		// Layout the main application window's user interface.
-		JLabel selectLabel = new JLabel();
-		selectLabel.setText( "  Select table:" );
-		selectLabel.setHorizontalTextPosition( JLabel.LEFT );
-
-		// Set up buttons.
-		ButtonL theBL = new ButtonL();
-		removeButton.addActionListener( theBL );
-		removeButton.setActionCommand( "Remove" );
-		removeButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		removeButton.setToolTipText( "Removes selected tables" );
-		addButton.addActionListener( theBL );
-		addButton.setActionCommand( "Add" );
-		addButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		addButton.setToolTipText( "Adds new tables from selected file" );
-		plotButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		plotButton.setEnabled( true );
-		plotButton.setToolTipText( "Create a plot of the selected table" );
-		plotButton.addActionListener( theBL );
-		plotButton.setActionCommand( "Plot" );
-		lookupButton.addActionListener( theBL );
-		lookupButton.setActionCommand( "Lookup" );
-		lookupButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		lookupButton.setToolTipText( "Lookup values in selected table" );
-		viewButton.addActionListener( theBL );
-		viewButton.setActionCommand( "View" );
-		viewButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		viewButton.setToolTipText( "View data in a tabular format." );
-
-		JPanel addRemoveBtnPanel = new JPanel( new GridLayout( 2, 1, 15, 15 ) );
-		addRemoveBtnPanel.setBorder( new EmptyBorder( 20, 10, 20, 10 ) );
-		addRemoveBtnPanel.add( addButton );
-		addRemoveBtnPanel.add( removeButton );
-
-		JPanel plotBtnPanel = new JPanel( new FlowLayout( FlowLayout.CENTER, 10, 5 ) );
-		plotBtnPanel.add( plotButton );
-		plotBtnPanel.add( lookupButton );
-		plotBtnPanel.add( viewButton );
-
-		// Set up the table list.
-		Box listBox = Box.createVerticalBox();
-		listBox.setBorder(BorderFactory.createEmptyBorder(5,20,0,0));
-		listBox.add(selectLabel);
-		listModel = new DefaultListModel();
+		// Layout the display of this window.
+		layoutDisplay();
 		
-		tableList = new JList( listModel );
-		tableList.setPrototypeCellValue( "A Table Entry Size" );
-		tableList.setSelectionMode( ListSelectionModel.MULTIPLE_INTERVAL_SELECTION );
-		JScrollPane scrollPane = new JScrollPane( tableList );
-		scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-		listBox.add(scrollPane);
-		
-		// Set up application information.
-		JPanel appInfoPanel = new JPanel( new GridLayout( 2, 2, 5, 5 ) );
-		appInfoPanel.setBorder( new EmptyBorder( 5, 20, 0, 10 ) );
-		Font aFont = new Font( "Serif", Font.PLAIN, 14 );
-		JLabel appName = new JLabel( app.getName() );
-		JLabel version = new JLabel( "Version " + app.getVersion() );
-		JLabel authName = new JLabel( app.aAuthor );
-		JLabel modDate = new JLabel( app.aModDate );
-		appName.setFont( aFont );
-		version.setFont( aFont );
-		authName.setFont( aFont );
-		modDate.setFont( aFont );
-		appInfoPanel.add( appName );
-		appInfoPanel.add( version );
-		appInfoPanel.add( authName );
-		appInfoPanel.add( modDate );
-
-		// Layout main content pane.
-		Container cp = getContentPane();
-		cp.add( "North", appInfoPanel );
-		cp.add( "East", addRemoveBtnPanel );
-		cp.add( "South", plotBtnPanel );
-		cp.add( "Center", listBox );
-
 		//  Create a menu bar for this window.
 		JMenuBar menuBar = createMenuBar();
 		this.setJMenuBar(menuBar);
@@ -203,93 +107,284 @@ public class MainWindow extends JFrame {
 		++windowCount;
 	}
 
-
+  	//-----------------------------------------------------------------------------------
 	/**
-	*  Method that reads in the specified file and creates a new window for displaying
-	*  it's contents.
+	*  Sets the title for this frame to the specified string.  Also notifies the main
+	*  application class so that the "Windows" menu gets updated too.
 	*
-	*  @param  app      A reference to the application that created this window.
-	*  @param  theFiles  The list of files to be loaded and displayed.  If null is passed, this
-	*                   method will simply create an empty window.
-	*  @return A reference to the new window that is created and displayed.
+	*  @param  title The title to be displayed in the frame's border.
+	*                A null value is treated as an empty string, "".
 	**/
-	public static MainWindow newWindowFromDataFiles(TableReader app, List<File> theFiles)
-										throws NoSuchMethodException {
-		if (theFiles == null)	theFiles = new ArrayList();
-		
-		// Create an instance of this window.
-		MainWindow window = new MainWindow(app);
-		
-		String windowName = "";
-		
-		//	Add the specified data files to the new window.
-		for (File file : theFiles) {
-			
-			//	Read the file and add it to the current window.
-			FTableList data = readData(window, file, false);
-		
-			if (data != null) {
-				//	Add the new tables to the new window.
-				window.addNewTables(data);
-				
-				//	Build up a window name from the files opened.
-				if (!windowName.equals(""))
-					windowName += ",";
-				windowName += file.getName();
-			}
-		}
-		
-		if (!windowName.equals(""))
-			window.setName(windowName);
-		window.setVisible(true);
-		app.addWindow(window);
-		
-		return window;
+    @Override
+	public void setTitle(String title) {
+		super.setTitle(title);
+		app.getGUIApplication().windowTitleChanged(this);
 	}
 	
+	/**
+	*  Layouts the contents of this main application window.
+	*
+	*  @param  theData  The time line data being plotted.
+	**/
+	private void layoutDisplay() throws NoSuchMethodException {
+		ResourceBundle resBundle = app.getResourceBundle();
+        
+		// Layout the main application window's user interface.
+		JLabel selectLabel = new JLabel(resBundle.getString("selectTableLabel"), JLabel.LEFT);
+        selectLabel.setAlignmentX(JLabel.LEFT_ALIGNMENT);
+
+		// Set up buttons.
+		JButton removeButton = new JButton( resBundle.getString("removeBtnText") );
+		removeButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handleRemove") );
+        removeButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+        removeButton.setToolTipText( resBundle.getString("removeBtnToolTip") );
+        
+		JButton addButton = new JButton( resBundle.getString("addBtnText") );
+		addButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handleAdd") );
+        addButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+        addButton.setToolTipText( resBundle.getString("addBtnToolTip") );
+        
+		JPanel addRemoveBtnPanel = new JPanel( new GridLayout( 2, 1, 15, 15 ) );
+		addRemoveBtnPanel.setBorder( new EmptyBorder( 20, 10, 20, 10 ) );
+		addRemoveBtnPanel.add( addButton );
+		addRemoveBtnPanel.add( removeButton );
+
+		JButton plotButton = new JButton( resBundle.getString("plotBtnText") );
+		plotButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handlePlot") );
+		plotButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+		plotButton.setToolTipText( resBundle.getString("plotBtnToolTip") );
+		
+		JButton lookupButton = new JButton( resBundle.getString("lookupBtnText") );
+		lookupButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handleLookup") );
+		lookupButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+		lookupButton.setToolTipText( resBundle.getString("lookupBtnToolTip") );
+		
+		JButton viewButton = new JButton( resBundle.getString("viewBtnText") );
+		viewButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handleView") );
+		viewButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+		viewButton.setToolTipText( resBundle.getString("viewBtnToolTip") );
+		
+		JPanel plotBtnPanel = new JPanel( new FlowLayout( FlowLayout.CENTER, 10, 5 ) );
+		plotBtnPanel.add( plotButton );
+		plotBtnPanel.add( lookupButton );
+		plotBtnPanel.add( viewButton );
+
+		// Set up the table list.
+		Box listBox = Box.createVerticalBox();
+		listBox.setBorder(BorderFactory.createEmptyBorder(5,20,0,0));
+		listBox.add(selectLabel);
+		
+		tableList = new JList( listModel );
+		tableList.setPrototypeCellValue( "A Typical Run Name Entry Size" );
+		tableList.setSelectionMode( ListSelectionModel.MULTIPLE_INTERVAL_SELECTION );
+		JScrollPane scrollPane = new JScrollPane( tableList );
+		scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        scrollPane.setAlignmentX(JScrollPane.LEFT_ALIGNMENT);
+		listBox.add(scrollPane);
+		
+		// Set up application information.
+		Box appInfoPanel = Box.createHorizontalBox();
+		appInfoPanel.setBorder( new EmptyBorder( 5, 20, 0, 10 ) );
+		JLabel appName = new JLabel( resBundle.getString("appName") );
+		Font font = appName.getFont().deriveFont(Font.BOLD);
+		font = font.deriveFont(font.getSize2D()*1.2F);
+		appName.setFont(font);
+		JLabel version = new JLabel( resBundle.getString("version") + " " + resBundle.getString("appVersion") );
+		Box vbox = Box.createVerticalBox();
+		vbox.add( appName );
+		vbox.add( version );
+		appInfoPanel.add(vbox);		
+
+		// Layout main content pane.
+		Container cp = this.getContentPane();
+		cp.add( appInfoPanel, BorderLayout.NORTH );
+		cp.add( addRemoveBtnPanel, BorderLayout.EAST );
+		cp.add( plotBtnPanel, BorderLayout.SOUTH );
+		cp.add( listBox, BorderLayout.CENTER );
+
+		//  Add support for drag and drop to the run list.
+		new DropTarget(tableList, DnDConstants.ACTION_COPY, new FileDTListener(), true);
+    }
+    
+	/**
+	*  A class that listens for Drag & Drop events that contain files.  When a drop event is received,
+	*  this class reads in any files that were dropped.
+	**/
+	private class FileDTListener extends DropTargetAdapter {
+		
+		/**
+		*  Called when a drag operation is ongoing, while the mouse pointer is still
+		*  over the operable part of the drop site for the <code>DropTarget</code>
+		*  registered with this listener.
+		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
+		**/
+        @Override
+		public void dragOver(DropTargetDragEvent ev)  {
+			dropTargetDrag(ev);
+		}
+		
+		/**
+		*  Called if the user has modified the current drop gesture.
+		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
+		**/
+        @Override
+		public void dropActionChanged(DropTargetDragEvent ev) {
+			dropTargetDrag(ev);
+		}
+		
+		private void dropTargetDrag(DropTargetDragEvent ev) {
+			//	Accept only file list compatible data.
+			if (ev.isDataFlavorSupported(DataFlavor.javaFileListFlavor))
+				ev.acceptDrag(DnDConstants.ACTION_COPY);	//	Accept only a COPY type of transfer.
+			else
+				ev.rejectDrag();
+		}
+		
+		/**
+		* Called when the drag operation has terminated with a drop on the
+		* operable part of the drop site for the <code>DropTarget</code> registered
+		* with this listener.
+		* This implementation will process the drop event, extract the file list
+		* and load each file in the list.
+		**/
+        @Override
+		public void drop(DropTargetDropEvent ev) {
+			
+			//	Accept only COPY drops.
+			ev.acceptDrop(DnDConstants.ACTION_COPY);
+
+			try {
+				ev.getSource();
+				List<File> files = (List<File>)ev.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
+				
+				//	Process the files, one at a time.
+				int oldSize = 0;
+                if (allTables != null)
+                    oldSize = allTables.size();
+				int addedCount = 0;
+				for (File theFile : files) {
+					
+					//	Is the file a real file (and not a directory)?
+					if (theFile.isFile()) {
+                        //	Attempt to read in the data file.
+                        FTableList newDB = readData(MainWindow.this, theFile, false,app.getResourceBundle());
+			
+                        //	Add the newly read in tables to this window's display.
+                        addNewTables(newDB);
+                        addedCount = newDB.size();
+					}
+				}
+				
+				//	Select the runs that were added.
+				if (addedCount > 0)
+					tableList.setSelectionInterval(oldSize, oldSize+addedCount-1);
+				
+			} catch (Exception ex) {
+				ex.printStackTrace();
+			}
+			
+			ev.dropComplete(true);
+		}
+	}
+
 	/**
 	*  Initializes the menus associated with this window.
 	**/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
-
+		ResourceBundle resBundle = app.getResourceBundle();
+		
 		JMenuBar menuBar = new JMenuBar();
 		
 		// Set up the file menu.
-		JMenu menu = AppUtilities.buildMenu( this, "File", fileMStrings );
-
-		//	Add the Save As sub-menu.
-		JMenu saveMenu = buildSaveAsMenu("Save As");
-		if (saveMenu != null)
-			menu.add(saveMenu, kSaveAsMItem);
+		int row=0;
+		String[][] menuStrings = new String[10][3];
+		menuStrings[row][0] = resBundle.getString("newItemText");
+		menuStrings[row][1] = resBundle.getString("newItemKey");
+		menuStrings[row][2] = "handleNew";
+		++row;
+		menuStrings[row][0] = resBundle.getString("openItemText");
+		menuStrings[row][1] = resBundle.getString("openItemKey");
+		menuStrings[row][2] = "handleOpen";
+		++row;
+		++row;	//	Blank line
+		menuStrings[row][0] = resBundle.getString("closeItemText");
+		menuStrings[row][1] = resBundle.getString("closeItemKey");
+		menuStrings[row][2] = "handleClose";
+		++row;
+		menuStrings[row][0] = resBundle.getString("saveAsItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		int saveAsItem = row;			//	Store the item index of the Save As menu for later use.
+		++row;
+		++row;	//	Blank line
+		menuStrings[row][0] = resBundle.getString("pageSetupItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("printItemText");
+		menuStrings[row][1] = resBundle.getString("printItemKey");
+		menuStrings[row][2] = null;
+		JMenu menu = AppUtilities.buildMenu( this, resBundle.getString("fileMenuText"), menuStrings );
 		menuBar.add( menu );
 
+		//	Add the Export As sub-menu.
+		JMenu exportMenu = buildSaveAsMenu(menu.getItem(saveAsItem).getText());
+		if (exportMenu != null) {
+			menu.remove(saveAsItem);
+			menu.add(exportMenu, saveAsItem);
+		}
+
 		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
+		MDIApplication guiApp = app.getGUIApplication();
+		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
+				app.getGUIApplication().handleQuit(e);
 			}
 		});
-		if (!quit.isAutomaticallyPresent()) {
+		if (!QuitJMenuItem.isAutomaticallyPresent()) {
 			menu.addSeparator();
 			menu.add(quit);
 		}
 
 		// Set up the edit menu.
-		menu = AppUtilities.buildMenu( this, "Edit", editMStrings );
-		menuBar.add( menu );
+		row=0;
+		menuStrings = new String[6][3];
+		menuStrings[row][0] = resBundle.getString("undoItemText");
+		menuStrings[row][1] = resBundle.getString("undoItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("redoItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		++row;
+		++row;	//	Blank line.
+		menuStrings[row][0] = resBundle.getString("cutItemText");
+		menuStrings[row][1] = resBundle.getString("cutItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("copyItemText");
+		menuStrings[row][1] = resBundle.getString("copyItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("pasteItemText");
+		menuStrings[row][1] = resBundle.getString("pasteItemKey");
+		menuStrings[row][2] = null;
+		menu = AppUtilities.buildMenu( this, resBundle.getString("editMenuText"), menuStrings );
 		
+		menuBar.add( menu );
+
 		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
+		menu = guiApp.newWindowsMenu(resBundle.getString("windowsMenuText"));
 		menuBar.add(menu);
 		
 		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
+		AboutJMenuItem about = guiApp.createAboutMenuItem();
 		
 		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
+		if (!AboutJMenuItem.isAutomaticallyPresent()) {
 			//	Create Help menu.
-			menu = new JMenu("Help");
+			menu = new JMenu(resBundle.getString("helpMenuText"));
 			menuBar.add(menu);
 			
 			//	Add the "About" item to the Help menu.
@@ -353,6 +448,7 @@ public class MainWindow extends JFrame {
 			this.reader = reader;
 		}
 		
+        @Override
 		public void actionPerformed( ActionEvent evt ) {
 			if (allTables != null && allTables.size() > 0)
 				handleSaveAs();
@@ -367,14 +463,41 @@ public class MainWindow extends JFrame {
 			Object[] selection = tableList.getSelectedValues();
 			if ( selection == null || selection.length < 1 )
 				return ;
-		
-			// Bring up a file chooser.
-			File file = saveChooser(reader.toString(), "." + reader.getExtension());
-			if (file != null) {
-				fileRef = file;
-				
+            
+           ResourceBundle resBundle = app.getResourceBundle();
+
+			//	Set up the file name filter.
+			String extension = reader.getExtension();
+			ExtFilenameFilter filter = new ExtFilenameFilter(extension, reader.toString() + " File");
+            
+            //  Build up a file name.
+            String fileName = resBundle.getString("untitled");
+            if (fileRef != null)
+                fileName = fileRef.getName();
+			int idx = fileName.lastIndexOf(".");
+			if (idx > 0)
+				fileName = fileName.substring(0, idx);
+			fileName += "." + extension;
+            
+            
+			//	Ask the user to select a file for saving.
+			File chosenFile = AppUtilities.selectFile4Save(MainWindow.this,
+									resBundle.getString("fileSaveDialog1") + " " +
+									reader.toString() + " " + resBundle.getString("fileSaveDialog2"),
+									null, fileName, filter, extension,
+									resBundle.getString("fileExists1"), resBundle.getString("fileExists2") );
+            
+ 			if (chosenFile != null) {
+				if (chosenFile.exists() && !chosenFile.canWrite()) {
+					JOptionPane.showMessageDialog( MainWindow.this,
+								resBundle.getString("canNotWrite2File"),
+								resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
+					return;
+				}
+				fileRef = chosenFile;
+                
 				//	Export the data.
-				exportData(selection, reader, file);
+				exportData(selection, reader, chosenFile);
 			}
 
 		}
@@ -406,11 +529,13 @@ public class MainWindow extends JFrame {
 				
 			} catch( IOException e ) {
 				theFile.delete();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), "I/O Error",
+                ResourceBundle resBundle = app.getResourceBundle();
+				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
 							JOptionPane.ERROR_MESSAGE );
 			} catch( ArrayIndexOutOfBoundsException e ) {
 				theFile.delete();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), "I/O Error",
+                ResourceBundle resBundle = app.getResourceBundle();
+				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
 							JOptionPane.ERROR_MESSAGE );
 			} finally {
 				//  Make sure an close the file when we are done.
@@ -424,56 +549,46 @@ public class MainWindow extends JFrame {
 
 
 	/**
-	*  Handles the user choosing "New..." from the File menu.
-	*  Creates a new application window instance.
+	*  Method that reads in the specified file and creates a new window for displaying
+	*  it's contents.
+	*
+	*  @param  app      A reference to the application that created this window.
+	*  @param  theFiles  The list of files to be loaded and displayed.  If null is passed, this
+	*                   method will simply create an empty window.
+	*  @return A reference to the new window that is created and displayed.
 	**/
-	public void handleNew( ActionEvent event) {
-		app.handleNew(event);
-	}
-
-	/**
-	*  Handle the user choosing "Close" from the File menu.  This implementation
-	*  dispatches a "Window Closing" event to this window.
-	**/
-	public void handleClose( ActionEvent event ) {
-		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
-	}
-	
-	/**
-	*  Handle the user clicking on the "Add" button.
-	*  Reads in a table file selected by the user and adds
-	*  those tables to mthe ones already in memory (if any).
-	**/
-	public void handleAdd( ActionEvent event ) {
-
-		// Does this data already have a file name/path associated with it?
-		File theFile = fileRef;
+	public static MainWindow newWindowFromDataFiles(TableReader app, List<File> theFiles)
+										throws NoSuchMethodException {
+		if (theFiles == null)	theFiles = new ArrayList();
 		
-		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( this, "Choose a table file to add:", FileDialog.LOAD );
-		// Prompt the user with the existing name/path.
-		if ( theFile != null )
-			fd.setDirectory( theFile.getParent() );
-
-		fd.setFilenameFilter( app.getFilenameFilter() );
-		fd.setVisible(true);
-
-		// Get user input from the file dialog.
-		String fileName = fd.getFile();
-		if (fileName != null) {
-			// The user has supplied a file name/path.
-            theFile = new File(fd.getDirectory(), fileName);
+		// Create an instance of this window.
+		MainWindow window = new MainWindow(app);
+		
+		String windowName = "";
+		
+		//	Add the specified data files to the new window.
+		for (File file : theFiles) {
 			
-			//	Attempt to read in the data file.
-			FTableList newDB = readData(this, theFile, false);
-			
-			//	Add the newly read in tables to this window's display.
-			addNewTables(newDB);
-			if (newDB != null)
-				//	Save off a reference to the last opened file.
-				fileRef = theFile;
+			//	Read the file and add it to the current window.
+			FTableList data = readData(window, file, false, app.getResourceBundle());
+		
+			if (data != null) {
+				//	Add the new tables to the new window.
+				window.addNewTables(data);
+				
+				//	Build up a window name from the files opened.
+				if (!windowName.equals(""))
+					windowName += ",";
+				windowName += file.getName();
+			}
 		}
 		
+		if (!windowName.equals(""))
+			window.setName(windowName);
+		window.setVisible(true);
+		app.getGUIApplication().addWindow(window);
+		
+		return window;
 	}
 	
 	/**
@@ -514,41 +629,71 @@ public class MainWindow extends JFrame {
 	*                   method will do nothing.
 	*  @param skipUnknown If <code>true</code>, then files with unknown types will be silently ignored.
 	*                     If <code>false</code>, then files with unknown types are reported to the user.
+    *  @param resBundle The resource bundle for this application.
 	**/
-	private static FTableList readData(Frame parent, File theFile, boolean skipUnkown) {
+	private static FTableList readData(Frame parent, File theFile, boolean skipUnkown, ResourceBundle resBundle) {
 		if (theFile == null)	return null;
-		
+        
 		FTableList tables = null;
-		InputStream input = null;
+		InputStream is = null;
 		try  {
+            if (!theFile.exists())
+                throw new IOException(resBundle.getString("fileDoesntExistErr")
+                            .replace("<FILE/>", theFile.getName()));
+				
 			//  Get a reader for the selected file.
 			FTableReader reader = FTReaderFactory.getReader(theFile);
 			if (reader == null) {
 				if (skipUnkown)	return null;
-				throw new IOException("A reader for the file, \"" + theFile.getName() + "\", can not be found.");
+				throw new IOException(resBundle.getString("readerNotFound").replace("<FILE/>",theFile.getName()));
 			}
 			
 			// The user has selected one of the formats we support.
-			input = new FileInputStream(theFile);
-			tables = reader.read(input);
+			is = new FileInputStream(theFile);
+			tables = reader.read(is);
 
 		} catch( FileNotFoundException e ) {
-			JOptionPane.showMessageDialog( parent, "The file \"" + theFile.getName() +
-					"\" was not found!", "File Not Found", JOptionPane.ERROR_MESSAGE );
+			JOptionPane.showMessageDialog( parent, resBundle.getString("fileNotFoundMsg").replace("<FILE/>",theFile.getName()),
+                    resBundle.getString("fileNotFoundTitle"), JOptionPane.ERROR_MESSAGE );
 		} catch( IOException e ) {
 			e.printStackTrace();
-			JOptionPane.showMessageDialog( parent, e.getMessage(), "I/O Error",
+			JOptionPane.showMessageDialog( parent, e.getMessage(), resBundle.getString("ioErrorTitle"),
 					JOptionPane.ERROR_MESSAGE );
 		} finally {
 			//  Make sure we close the stream no matter what happens.
-			if (input != null) {
-				try { input.close(); } catch(IOException ignore) {}
+			if (is != null) {
+				try { is.close(); } catch(IOException ignore) {}
 			}
 		}
 		
 		return tables;
 	}
 	
+	
+	/**
+	*  Handles the user choosing "New..." from the File menu.
+	*  Creates a new application window instance.
+	**/
+	public void handleNew( ActionEvent event) {
+		app.getGUIApplication().handleNew(event);
+	}
+
+	/**
+	*  Handle the user choosing "Close" from the File menu.  This implementation
+	*  dispatches a "Window Closing" event to this window.
+	**/
+	public void handleClose( ActionEvent event ) {
+		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
+	}
+	
+	/**
+	*  Handle the user clicking on the "Add" button.
+	*  Reads in a table file selected by the user and adds
+	*  those tables to the ones already in memory (if any).
+	**/
+	public void handleAdd( ActionEvent event ) {
+		handleOpen( event );
+	}
 	
 	/**
 	*  Handle the user clicking on the "Remove" button.  Removes
@@ -563,15 +708,19 @@ public class MainWindow extends JFrame {
 			int length = selection.length;
 
 			// Create a message to display to the user.
-			StringBuffer buffer = new StringBuffer( "Are you sure you want to remove these tables?\n    " );
+            ResourceBundle resBundle = app.getResourceBundle();
+			StringBuilder buffer = new StringBuilder( "<html>" );
+			buffer.append(resBundle.getString("removeConfirmText"));
+			buffer.append("<br>");
 			for ( int i = 0; i < length; ++i ) {
 				buffer.append( (String)selection[i] );
 				if ( i < length - 1 )
 					buffer.append( ", " );
 			}
+			buffer.append("</html>");
 
 			// Ask the user for confirmation.
-			int result = JOptionPane.showConfirmDialog( this, buffer.toString(), "Warning",
+			int result = JOptionPane.showConfirmDialog( this, buffer.toString(), resBundle.getString("warningTitle"),
 			JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE );
 			if ( result == JOptionPane.YES_OPTION ) {
 				//	Get the indicies for the selected rows of the table.
@@ -615,13 +764,14 @@ public class MainWindow extends JFrame {
 					Float64Table theTable = allTables.get( item );
 					LookupWindow lookup = new LookupWindow( app, theTable );
 					lookup.setVisible(true);
-					app.addWindow(lookup);
+					app.getGUIApplication().addWindow(lookup);
 				}
 			}
         } catch (NoSuchMethodException e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "No Such Method Error",
-								"Copy the following message and e-mail it to the author:", e);
+            ResourceBundle resBundle = app.getResourceBundle();
+			AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
+								resBundle.getString("unexpectedMsg"), e);
 		}
 	}
 
@@ -629,8 +779,13 @@ public class MainWindow extends JFrame {
 	*  Handle the user clicking on the "Plot" button.  Opens a
 	*  plot window and displays the currently selected table's data.
 	**/
-	public void handlePlot() {
+	public void handlePlot( ActionEvent event ) {
+        ResourceBundle resBundle = app.getResourceBundle();
 		try {
+			//	If only 1 case is loaded, select it automatically.
+			if (listModel.size() == 1)
+				tableList.setSelectedIndex(0);
+            
 			if ( !tableList.isSelectionEmpty() ) {
 
 				// Get a list of the items the user has selected.
@@ -639,15 +794,16 @@ public class MainWindow extends JFrame {
 				for ( int item : selection ) {
 					// Create an instance of a plot window for each selected table.
 					Float64Table theTable = allTables.get( item );
-					TablePlotWindow plot = new TablePlotWindow( app, theTable );
+                    String title = resBundle.getString("plotText").replace("<NAME/>",theTable.getName());
+					TablePlotWindow plot = new TablePlotWindow( title, app, theTable );
 					plot.setVisible(true);
-					app.addWindow(plot);
+					app.getGUIApplication().addWindow(plot);
 				}
 			}
         } catch (NoSuchMethodException e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "No Such Method Error",
-								"Copy the following message and e-mail it to the author:", e);
+			AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
+								resBundle.getString("unexpectedMsg"), e);
 		}
 	}
 
@@ -655,7 +811,7 @@ public class MainWindow extends JFrame {
 	*  Handle the user clicking on the "View" button.  Opens a
 	*  view window and displays the currently selected table's data.
 	**/
-	public void handleView() {
+	public void handleView( ActionEvent event ) {
 		try {
 			if ( !tableList.isSelectionEmpty() ) {
 
@@ -667,13 +823,14 @@ public class MainWindow extends JFrame {
 					Float64Table theTable = allTables.get( item );
 					TableViewWindow window = new TableViewWindow( app, theTable );
 					window.setVisible(true);
-					app.addWindow(window);
+					app.getGUIApplication().addWindow(window);
 				}
 			}
         } catch (NoSuchMethodException e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "No Such Method Error",
-								"Copy the following message and e-mail it to the author:", e);
+            ResourceBundle resBundle = app.getResourceBundle();
+			AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
+								resBundle.getString("unexpectedMsg"), e);
 		}
 	}
 	
@@ -683,144 +840,38 @@ public class MainWindow extends JFrame {
 	*  existing tables with the ones from that file.
 	**/
 	public void handleOpen( ActionEvent event ) {
-		//	Open a file using the stored path.
-		openFileDialog(fileRef, false);
+        String dir = null;
+        if (fileRef != null)
+            dir = fileRef.getParent();
+        openFileDialog(dir);
 	}
 	
 	/**
-	*  Method that brings up an "Open" dialog allowing the user to select a file from the specified directory.
-	*
-	*  @param dir  The directory where the dialog should be opened (or <code>null</code> to use the default).
-	*  @param addFlag If true, then the new tables are added to the existing list of tables, if false, then
-	*				the existing tables are replaced with the new ones.
+	*  Present the user with an open file dialog in the specified directory.
 	**/
-	public void openFileDialog(File dir, boolean addFlag) {
-	
-		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( this, "Choose a name for this analysis file",
-											FileDialog.LOAD );
-		// Prompt the user with the existing path.
-		if ( dir != null )
-			fd.setDirectory( dir.getPath() );
-
-		fd.setFilenameFilter( app.getFilenameFilter() );
-		fd.setVisible(true);
-
-		// Get user input from the file dialog.
-		String fileName = fd.getFile();
-		if (fileName != null) {
-			
-			// The user has supplied a file name/path.
-            File theFile = new File(fd.getDirectory(), fileName);
-
-			//	Attempt to read in the data file.
-			FTableList newDB = readData(this, theFile, false);
-			
+	public void openFileDialog( String dir ) {
+        ResourceBundle resBundle = app.getResourceBundle();
+		try {
+			File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"), dir,
+										"", app.getGUIApplication().getFilenameFilter());
+			if (theFile == null)	return;
+            
+			//	Read the file and add it to the current window.
+            FTableList newDB = readData(this, theFile, false, resBundle);
+            fileRef = theFile;
+            
 			if (newDB != null) {
-				if (addFlag) {
 					//	Add the new ones to the existing list of tables.
 					addNewTables(newDB);
-					
-				} else {
-					//	Replace any existing tables with the new ones.
-					allTables = newDB;
-					
-					//	Add all the new tables to our displayed list.
-					listModel.clear();
-					for (Float64Table newTable : newDB)
-						listModel.addElement(newTable.getName().toString());
-					
-					//	Save off a reference to the last opened file.
-					fileRef = theFile;
-
-					// Update the display.
-					this.repaint();
-				}
-				
 			}
+                        
+ 		} catch (Exception e) {
+			AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
+								resBundle.getString("unexpectedMsg"), e);
+			e.printStackTrace();
 		}
-		
 	}
-
-    /**
-    *  Displays a file chooser that prompts the user to select
-    *  or enter the name of the file to save a table into.
-    *
-    *  @param  type       The type of file in English.
-    *  @param  extension  The extension to use for the file including the ".".
-    *  @return Returns a File object for the selected file or "null" if the
-    *          user cancels.
-    **/
-    private File saveChooser(String type, String extension) {
-        File chosenFile = null;
-        
-		// Does this data already have a file name/path associated with it?
-		File theFile = fileRef;
-		
-		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( this, "Choose a name for this " + type + " file.",
-											FileDialog.SAVE );
-		// Prompt the user with the existing path.
-		if ( theFile != null ) {
-			fd.setDirectory( theFile.getParent() );
-			fd.setFile(theFile.getName());
-		}
-		
-		fd.setFilenameFilter( app.getFilenameFilter() );
-		fd.setVisible(true);
-
-        String fileName = fd.getFile();
-		if (fileName != null) {
-		    if ( fileName.toLowerCase().endsWith( extension ) )
-		        chosenFile = new File(fd.getDirectory(), fileName);
-		    else {
-		        chosenFile = new File(fd.getDirectory(), fileName + extension);
-				if (chosenFile.exists()) {
-					// Build up a message to show the user.
-					StringBuffer buffer = new StringBuffer( "The file " );
-					buffer.append( chosenFile.getName() );
-					buffer.append( " already exists.\nDo you want to overwrite it?" );
-					
-					//	Ask the user if they want to replace the existing file.
-					int result = JOptionPane.showConfirmDialog( this, buffer.toString(), "Warning",
-											JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE );
-					if ( result != JOptionPane.YES_OPTION )
-						// The user does not want to overwrite the existing file.
-						chosenFile = null;
-					
-				}
-			}
-		}
-		
-		return chosenFile;
-    }
-    
-	/**
-	*  Defines a button listener for our buttons.
-	**/
-	class ButtonL implements ActionListener {
-
-		public void actionPerformed( ActionEvent evt ) {
-			String cmd = evt.getActionCommand();
-			
-			if ( cmd.equals( "Add" ) )
-				handleAdd( evt );
-				
-			else if ( cmd.equals( "Remove" ) )
-				handleRemove( evt );
-				
-			else if ( cmd.equals( "Lookup" ) )
-				handleLookup( evt );
-			
-			else if ( cmd.equals( "Plot" ) )
-				handlePlot();
-				
-			else if ( cmd.equals( "View" ) )
-				handleView();
-		}
-
-	}
-
+	
 }
 
 

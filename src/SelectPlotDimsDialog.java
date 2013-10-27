@@ -1,7 +1,7 @@
 /*
 *  SelectPlotDimsDialog  -- Dialog allowing user to select a subset of a list of plot dimension variables.
 *
-*  Copyright (C) 2008-2009, Joseph A. Huwaldt
+*  Copyright (C) 2008-2013, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -43,7 +43,6 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.AbstractTableModel;
 
-import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.EscapeJDialog;
 import jahuwaldt.js.tables.Float64Table;
 
@@ -55,7 +54,7 @@ import jahuwaldt.js.tables.Float64Table;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 4, 2008
-*  @version   March 24, 2009
+*  @version   October 26, 2013
 **/
 public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListener {
 
@@ -134,25 +133,35 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		cp.add("Center", centerPanel);
 
  		 //  Create a list that displays the cases in all the input data sets.
-		availTable = new JTable(new AbstractTableModel() {
-				public String getColumnName(int col) {
-					return SelectPlotDimsDialog.this.getAvailColumnName(col);
-				}
-				public int getRowCount() { return availRowData.size(); }
-				public int getColumnCount() { return 1; }
-				public Object getValueAt(int row, int col) {
-					return availRowData.get(row);
-				}
-				public boolean isCellEditable(int row, int col)
-					{ return false; }
-				public void setValueAt(Object value, int row, int col) { }
-			} );
+        availTable = new JTable(new AbstractTableModel() {
+            @Override
+            public String getColumnName(int col) {
+                return SelectPlotDimsDialog.this.getAvailColumnName(col);
+            }
+            public int getRowCount() {
+                return availRowData.size();
+            }
+            public int getColumnCount() {
+                return 1;
+            }
+            public Object getValueAt(int row, int col) {
+                return availRowData.get(row);
+            }
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+            @Override
+            public void setValueAt(Object value, int row, int col) {
+            }
+        });
 		availTable.setCellSelectionEnabled(false);
 		availTable.setColumnSelectionAllowed(false);
 		availTable.setRowSelectionAllowed(true);
 		availTable.clearSelection();
 		availTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);	//	Show hoirz. scroll bars.
 		availTable.addMouseListener(new MouseAdapter() {
+            @Override
 			public void mouseClicked(MouseEvent e) {
 				if (e.getClickCount() == 2) {
 					doAdd();
@@ -182,25 +191,35 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		centerPanel.add(createButtonPanel());
 
 		//	Create an output table that displays selected tables.
-		selectedTable = new JTable(new AbstractTableModel() {
-				public String getColumnName(int col) {
-					return SelectPlotDimsDialog.this.getSelColumnName(col);
-				}
-				public int getRowCount() { return selRowData.size(); }
-				public int getColumnCount() { return 1; }
-				public Object getValueAt(int row, int col) {
-					return selRowData.get(row);
-				}
-				public boolean isCellEditable(int row, int col)
-					{ return false; }
-				public void setValueAt(Object value, int row, int col) { }
-			} );
+        selectedTable = new JTable(new AbstractTableModel() {
+            @Override
+            public String getColumnName(int col) {
+                return SelectPlotDimsDialog.this.getSelColumnName(col);
+            }
+            public int getRowCount() {
+                return selRowData.size();
+            }
+            public int getColumnCount() {
+                return 1;
+            }
+            public Object getValueAt(int row, int col) {
+                return selRowData.get(row);
+            }
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+            @Override
+            public void setValueAt(Object value, int row, int col) {
+            }
+        });
 		selectedTable.setCellSelectionEnabled(false);
 		selectedTable.setColumnSelectionAllowed(false);
 		selectedTable.setRowSelectionAllowed(true);
 		selectedTable.clearSelection();
 		selectedTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);	//	Show hoirz. scroll bars.
 		selectedTable.addMouseListener(new MouseAdapter() {
+            @Override
 			public void mouseClicked(MouseEvent e) {
 				if (e.getClickCount() == 2) {
 					doRemove();
@@ -254,6 +273,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
 		// Define a window listener that handles closing the window.
 		this.addWindowListener( new WindowAdapter() {
+            @Override
 			public  void windowClosing( WindowEvent e ) {
 				handleWindowClosing( e );
 			}
@@ -265,7 +285,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	
 	/**
 	*  This method returns a list object that contains Integer objects representing
-	*  the table dimensiosn that were selected in this dialog.  If the user
+	*  the table dimension that were selected in this dialog.  If the user
 	*  has not clicked on the "OK" button, null is returned.
 	**/
 	public List getSelected() {
@@ -423,7 +443,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	**/
 	protected Integer[] getSelectedElements() {
 	
-		Integer[] selList = null;
+		Integer[] selList;
 
 		//	Return a list of all the elements in the output table.
 		int totRows = selectedTable.getRowCount() + availTable.getRowCount();
@@ -433,7 +453,6 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		for (int i=0; i < selRows; ++i, ++pos)
 			selList[i] = (Integer)selElements.get(i);
 			
-		int availRows = availTable.getRowCount();
 		for (int i=pos; i < totRows; ++i)
 			selList[i] = (Integer)availElements.get(i - selRows);
 
@@ -472,6 +491,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	*  This has the same result as clicking on the
 	*  OK or Select button.
 	**/
+    @Override
 	protected void performEnterAction(KeyEvent e) {
 	    actionPerformed(null);
 	}

@@ -1,7 +1,7 @@
 /*
 *  TableViewWindow -- Window that displays an n-dimensional table in tabular form.
 *
-*  Copyright (C) 2000-2009, Joseph A. Huwaldt
+*  Copyright (C) 2000-2013, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -43,6 +43,9 @@ import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.TableClipboardAdapter;
 import jahuwaldt.swing.DecimalField;
 import jahuwaldt.js.tables.*;
+import jahuwaldt.swing.*;
+import java.awt.BorderLayout;
+import java.util.ResourceBundle;
 
 
 /**
@@ -52,27 +55,9 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  June 27, 2002
-*  @version March 24, 2009
+*  @version October 27, 2013
 **/
 public class TableViewWindow extends JFrame {
-
-	/**
-	*  Definitions for our map window's menus.
-	**/
-	private static final 
-		String[][] fileMStrings ={  { "New", null, "handleNew" },
-									{ "Open...", "O", null },
-									{ null, null, null },
-									{ "Close", "W", "handleClose" },
-									{ "Save", "S", null },
-									{ "Save as...", null, null } };
-
-	private static final 
-			String[][] editMStrings = { { "Undo", "Z", null },
-										{ null, null, null },
-										{ "Cut", "X", null },
-										{ "Copy", "C", "handleCopy" },
-										{ "Paste", "V", "handlePaste" } };
 
 	//  An adapter that will place our table data on the clipboard in an
 	//  Excel compatible format.
@@ -92,7 +77,7 @@ public class TableViewWindow extends JFrame {
 	private List<Integer64> _pos;
 
 	//  Reference to the main application class.
-	private TableReader app;
+	private MainApp app;
 		
 
 	/**
@@ -102,7 +87,7 @@ public class TableViewWindow extends JFrame {
 	*  @param  application Reference to the main application class.
 	*  @param  theTable    The table we want to do a table lookup on.
 	**/
-	public TableViewWindow( TableReader application, Float64Table tbl) throws NoSuchMethodException {
+	public TableViewWindow( MainApp application, Float64Table tbl) throws NoSuchMethodException {
 		super( tbl.toString() );
 		
 		app = application;
@@ -136,6 +121,7 @@ public class TableViewWindow extends JFrame {
         DefaultCellEditor decEditor = new DefaultCellEditor(decField) {
             //Override DefaultCellEditor's getCellEditorValue method
             //to return an Float, not a String:
+            @Override
             public Object getCellEditorValue() {
                 return nfd.format(decField.getValue());
             }
@@ -156,7 +142,7 @@ public class TableViewWindow extends JFrame {
 
 		//	Layout the main window.
 		Container cp = getContentPane();
-		cp.add("Center", scrollpane);
+		cp.add(scrollpane, BorderLayout.CENTER);
 		
 		
 		//  Create a menu bar for this window.
@@ -172,43 +158,89 @@ public class TableViewWindow extends JFrame {
 	
 
 	/**
-	*  Initializes the menus associated with this window.
+	*  Initializes and displays the menus associated with this application.
 	**/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
-
-		JMenuBar menuBar = new JMenuBar();
+		ResourceBundle resBundle = app.getResourceBundle();
 		
+		//  Create a menu bar.
+		JMenuBar menuBar = new JMenuBar();
+	
 		// Set up the file menu.
-		JMenu menu = AppUtilities.buildMenu( this, "File", fileMStrings );
-
+		int row=0;
+		String[][] menuStrings = new String[6][3];
+		menuStrings[row][0] = resBundle.getString("newItemText");
+		menuStrings[row][1] = resBundle.getString("newItemKey");
+		menuStrings[row][2] = "handleNew";
+		++row;
+		menuStrings[row][0] = resBundle.getString("openItemText");
+		menuStrings[row][1] = resBundle.getString("openItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		++row;	//	Blank line
+		menuStrings[row][0] = resBundle.getString("closeItemText");
+		menuStrings[row][1] = resBundle.getString("closeItemKey");
+		menuStrings[row][2] = "handleClose";
+		++row;
+		menuStrings[row][0] = resBundle.getString("saveItemText");
+		menuStrings[row][1] = resBundle.getString("saveItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("saveAsItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		
+		JMenu menu = AppUtilities.buildMenu( this, resBundle.getString("fileMenuText"), menuStrings );
+		menuBar.add( menu );
+		
 		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
+        final MDIApplication guiApp = app.getGUIApplication();
+		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
+				guiApp.handleQuit(e);
 			}
 		});
-		if (!quit.isAutomaticallyPresent()) {
+		if (!QuitJMenuItem.isAutomaticallyPresent()) {
 			menu.addSeparator();
 			menu.add(quit);
 		}
-		menuBar.add( menu );
+			
 
 		// Set up the edit menu.
-		menu = AppUtilities.buildMenu( this, "Edit", editMStrings );
+		row=0;
+		menuStrings = new String[6][3];
+		menuStrings[row][0] = resBundle.getString("undoItemText");
+		menuStrings[row][1] = resBundle.getString("undoItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("redoItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		++row;
+		++row;	//	Blank line.
+		menuStrings[row][0] = resBundle.getString("cutItemText");
+		menuStrings[row][1] = resBundle.getString("cutItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("copyItemText");
+		menuStrings[row][1] = resBundle.getString("copyItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("pasteItemText");
+		menuStrings[row][1] = resBundle.getString("pasteItemKey");
+		menuStrings[row][2] = null;
+		
+		menu = AppUtilities.buildMenu( this, resBundle.getString("editMenuText"), menuStrings );
 		menuBar.add( menu );
 		
-		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
-		menuBar.add(menu);
-		
 		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
-		
+		AboutJMenuItem about = guiApp.createAboutMenuItem();
+
 		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
+		if (!AboutJMenuItem.isAutomaticallyPresent()) {
 			//	Create Help menu.
-			menu = new JMenu("Help");
+			menu = new JMenu(resBundle.getString("helpMenuText"));
 			menuBar.add(menu);
 			
 			//	Add the "About" item to the Help menu.
@@ -224,7 +256,7 @@ public class TableViewWindow extends JFrame {
 	*  Creates a new application window instance.
 	**/
 	public void handleNew( ActionEvent event) {
-		app.handleNew(event);
+		app.getGUIApplication().handleNew(event);
 	}
 
 	/**
@@ -264,7 +296,7 @@ public class TableViewWindow extends JFrame {
         public int getRowCount() { return table.size(); }
         
         public Object getValueAt(int row, int col) {
-        	String value = null;
+        	String value;
 
         	int numDims = table.getDimensions();
         	if (col == numDims) {
@@ -291,14 +323,18 @@ public class TableViewWindow extends JFrame {
 
         // The default implementations of these methods in
         // AbstractTableModel would work, but we can refine them.
+        @Override
         public String getColumnName(int column) {return names[column];}
+        @Override
         public Class getColumnClass(int col) {return getValueAt(0,col).getClass();}
+        @Override
         public boolean isCellEditable(int row, int col) {
             boolean value = true;
             if (col < table.getDimensions())
                 value = false;
             return value;
         }
+        @Override
         public void setValueAt(Object aValue, int row, int col) {
         	try {
         		
@@ -327,8 +363,9 @@ public class TableViewWindow extends JFrame {
         		}
         		
         	} catch (ParseException e) {
-        		JOptionPane.showMessageDialog( TableViewWindow.this, "Illegal input, please try again.",
-							"Parsing Error", JOptionPane.ERROR_MESSAGE );
+                ResourceBundle resBundle = app.getResourceBundle();
+        		JOptionPane.showMessageDialog( TableViewWindow.this, resBundle.getString("illegalInputMsg"),
+							resBundle.getString("parseErrorTitle"), JOptionPane.ERROR_MESSAGE );
 				TableViewWindow.this.repaint();
         	}
         	
@@ -359,7 +396,7 @@ public class TableViewWindow extends JFrame {
         }
 
 		/**
-		*  Determine the index into the specified independent variable dimmension
+		*  Determine the index into the specified independent variable dimension
 		*  that corresponds to the specified row in the table.
 		**/
         private int indepPosition(int row, int dimension) {

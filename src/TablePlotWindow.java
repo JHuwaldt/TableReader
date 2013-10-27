@@ -1,7 +1,7 @@
 /*
 *  TablePlotWindow -- Window that plots selected n-dimensional tables.
 *
-*  Copyright (C) 2000-2010, Joseph A. Huwaldt
+*  Copyright (C) 2000-2013, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -18,36 +18,18 @@
 *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 *  Or visit:  http://www.gnu.org/licenses/gpl.html
 */
-import java.awt.Graphics;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Insets;
 import java.awt.GridLayout;
 import java.awt.BorderLayout;
 import java.awt.SystemColor;
-import java.awt.print.PrinterJob;
-import java.awt.print.PageFormat;
-import java.awt.print.PrinterException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.WindowEvent;
 import javax.swing.*;
-import javax.swing.border.Border;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
 import java.util.List;
-import java.io.File;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.Writer;
-import java.io.OutputStreamWriter;
-import java.io.FileOutputStream;
-
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.app.AboutJMenuItem;
+import java.util.ResourceBundle;
 
 import org.jfree.chart.JFreeChart;
-import org.jfree.chart.ChartUtilities;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.title.LegendTitle;
@@ -58,17 +40,13 @@ import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
 import org.jfree.chart.labels.StandardXYToolTipGenerator;
 import org.jfree.chart.plot.PlotOrientation;
 
-import org.w3c.dom.DOMImplementation;
-import org.apache.batik.dom.svg.SVGDOMImplementation;
-import org.apache.batik.dom.GenericDOMImplementation;
-import org.apache.batik.svggen.SVGGraphics2D;
 
 import javolution.util.FastTable;
 import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.swing.MainApp;
 import jahuwaldt.js.tables.*;
 
 
@@ -79,62 +57,34 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 21, 2000
-*  @version   November 4, 2010
+*  @version   October 27, 2013
 **/
-public class TablePlotWindow extends JFrame {
-
-	// Definition of this window's menus.
-	private static final 
-		String[][] fileMStrings ={  { "New", null, "handleNew" },
-									{ "Open...", null, null },
-									{ null, null, null },
-									{ "Close", "W", "handleClose" },
-									{ "Save", null, null },
-									{ "Save As PNG...", null, "handleSaveAsPNG" },
-									{ "Save As SVG...", null, "handleSaveAsSVG" },
-									{ null, null, null },
-									{ "Page Setup...", null, "handlePageSetup" },
-									{ "Print...", "P", "handlePrint" } };
-	private static final 
-		String[][] editMStrings = { { "Undo", "Z", null },
-									{ null, null, null },
-									{ "Cut", "X", null },
-									{ "Copy", "C", null },
-									{ "Paste", "V", null } };
+public class TablePlotWindow extends AbstractPlotWindow {
 
 	//	The content pane for our window.
-	JPanel cp = new JPanel(new BorderLayout());
+	JPanel _centerPanel = new JPanel(new BorderLayout());
 	
 	//	References to the left/right buttons.
-	private JButton leftButton = new JButton("<");
-	private JButton rightButton = new JButton(">");
+	private final JButton _leftButton;
+	private final JButton _rightButton;
 
 	// A copy of the table we are doing the plot of.
-	private Float64Table table;
+	private Float64Table _table;
 
-	// A reference to the panel containing the plot.
-	private ChartPanel plotPanel;
-	
 	// A reference to the panel containing the current high dimension breakpoints.
-	private JPanel bpPanel;
+	private JPanel _bpPanel;
 	
 	// The number format used to format numbers.
-	private DecimalFormat nf = (DecimalFormat)NumberFormat.getInstance();
+	private DecimalFormat _nf = (DecimalFormat)NumberFormat.getInstance();
 	
-	//  Reference to the main application class.
-	private TableReader app;
-	
-	//	The page format used for printing.
-	private PageFormat pf = null;
-
 	//	Storage for indexes into multi-dimensioned tables.
 	private List<Integer64> _index;
 	
 	//	Indicies that give the order of the plotting of dimensions in the table.
-	private int[] dimOrder;
+	private int[] _dimOrder;
 	
 	//	Flag indicating if a cubic spline through the table data is shown or not.
-	private JCheckBox showCubicSplineCB = new JCheckBox("Show Cubic Spline", false);
+	private final JCheckBox _showCubicSplineCB;
 	
 
 	/**
@@ -144,38 +94,39 @@ public class TablePlotWindow extends JFrame {
 	*  @param  application Reference to the main application class.
 	*  @param  theTable    The table we want to do a plot of.
 	**/
-	public TablePlotWindow( TableReader application, Float64Table theTable ) throws NoSuchMethodException {
-		super( "Plot of " + theTable.getName() );
+	public TablePlotWindow( String title, MainApp application, Float64Table theTable ) throws NoSuchMethodException {
+		super( title, theTable.getName().toString(), application );
 
-		app = application;
-		
+		ResourceBundle resBundle = _app.getResourceBundle();
+        
 		setResizable( true );
-		setSize(600, 450);
+		setSize(1020, 640);
 		
 		//  Position the window so that each new window can be seen.
-		AppUtilities.positionWindow( this, 600, 450 );
+		AppUtilities.positionWindow( this, 1020, 640 );
 
 		//  Have the window dispose of itself when it closes.
 		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
 		// Set up some class variables.
-		this.table = theTable;
-		nf.setMinimumFractionDigits(3);
+		_table = theTable;
+		_nf.setMinimumFractionDigits(3);
 		
 		int numDim = theTable.getDimensions();
 		_index = FastTable.newInstance();
 		for (int i=0; i < numDim; ++i)
 			_index.add(Integer64.ZERO);
 		
-		dimOrder = new int[numDim];
+		_dimOrder = new int[numDim];
 		for (int i=0; i < numDim; ++i)
-			dimOrder[i] = i;
+			_dimOrder[i] = i;
 
 		// Set up this window's user interface.
-		getContentPane().add(cp);
+		getContentPane().add(_centerPanel);
 		
 		//	Create navigation buttons.
-		JButton fullLeftBtn = new JButton("<<");
+		JButton fullLeftBtn = new JButton(resBundle.getString("fullLeftBtnText"));
+        fullLeftBtn.setToolTipText(resBundle.getString("fullLeftBtnToolTip"));
 		fullLeftBtn.setHorizontalAlignment(SwingConstants.CENTER);
 		fullLeftBtn.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent evt) {
@@ -183,23 +134,28 @@ public class TablePlotWindow extends JFrame {
 			}
 		} );
 		
-		leftButton.setEnabled(false);
-		leftButton.setHorizontalAlignment(SwingConstants.CENTER);
-		leftButton.addActionListener(new ActionListener() {
+        _leftButton = new JButton(resBundle.getString("leftBtnText"));
+        _leftButton.setToolTipText(resBundle.getString("leftBtnToolTip"));
+		_leftButton.setEnabled(false);
+		_leftButton.setHorizontalAlignment(SwingConstants.CENTER);
+		_leftButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent evt) {
 				doLeftButton();
 			}
 		} );
 		
-		rightButton.setEnabled(table.getDimensions() > 2);
-		rightButton.setHorizontalAlignment(SwingConstants.CENTER);
-		rightButton.addActionListener(new ActionListener() {
+        _rightButton = new JButton(resBundle.getString("rightBtnText"));
+        _rightButton.setToolTipText(resBundle.getString("rightBtnToolTip"));
+		_rightButton.setEnabled(_table.getDimensions() > 2);
+		_rightButton.setHorizontalAlignment(SwingConstants.CENTER);
+		_rightButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent evt) {
 				doRightButton();
 			}
 		} );
 			
-		JButton fullRightBtn = new JButton(">>");
+		JButton fullRightBtn = new JButton(resBundle.getString("fullRightBtnText"));
+        fullRightBtn.setToolTipText(resBundle.getString("fullRightBtnToolTip"));
 		fullRightBtn.setHorizontalAlignment(SwingConstants.CENTER);
 		fullRightBtn.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent evt) {
@@ -207,7 +163,8 @@ public class TablePlotWindow extends JFrame {
 			}
 		} );
 		
-		JButton xPlotBtn = new JButton("X-Plot");
+		JButton xPlotBtn = new JButton(resBundle.getString("xPlotBtnText"));
+        xPlotBtn.setToolTipText(resBundle.getString("xPlotBtnToolTip"));
 		xPlotBtn.setHorizontalAlignment(SwingConstants.CENTER);
 		xPlotBtn.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent evt) {
@@ -215,7 +172,7 @@ public class TablePlotWindow extends JFrame {
 			}
 		} );
 		
-		JButton closeButton = new JButton("Close");
+		JButton closeButton = new JButton(resBundle.getString("closeBtnText"));
 		this.getRootPane().setDefaultButton(closeButton);
 		closeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent evt) {
@@ -229,228 +186,95 @@ public class TablePlotWindow extends JFrame {
 		btnBox.add(Box.createGlue());
 
 		//	Create a cubic spline input
-		if (table.getDimensions() == 1) {
-			showCubicSplineCB.addActionListener(new ActionListener() {
+        _showCubicSplineCB = new JCheckBox(resBundle.getString("cubicSplineCBText"), false);
+		if (_table.getDimensions() == 1) {
+			_showCubicSplineCB.addActionListener(new ActionListener() {
 				public void actionPerformed(ActionEvent evt) {
 					//	Draw the plot with the new cubic spline option.
-					redrawPlot();
+					regeneratePlot();
 				}
 			} );
 		
-			btnBox.add(showCubicSplineCB);
+			btnBox.add(_showCubicSplineCB);
 			btnBox.add(Box.createHorizontalStrut(10));
 		}
 
 		btnBox.add(fullLeftBtn);
-		btnBox.add(leftButton);
-		btnBox.add(rightButton);
+		btnBox.add(_leftButton);
+		btnBox.add(_rightButton);
 		btnBox.add(fullRightBtn);
 		btnBox.add(Box.createHorizontalStrut(20));
 		btnBox.add(xPlotBtn);
 		btnBox.add(Box.createGlue());
 		btnBox.add(Box.createHorizontalStrut(20));
 		btnBox.add(closeButton);
-		if (table.getDimensions() < 3) {
+		if (_table.getDimensions() < 3) {
             fullLeftBtn.setEnabled(false);
-            leftButton.setEnabled(false);
-            rightButton.setEnabled(false);
+            _leftButton.setEnabled(false);
+            _rightButton.setEnabled(false);
             fullRightBtn.setEnabled(false);
 		}
-		if (table.getDimensions() < 2) {
+		if (_table.getDimensions() < 2) {
             xPlotBtn.setEnabled(false);
 		}
 		
 		JPanel buttonPanel = new JPanel(new BorderLayout());
-		buttonPanel.add("South", btnBox);
+		buttonPanel.add(btnBox, BorderLayout.SOUTH);
 		buttonPanel.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
 		
-		cp.add("South", buttonPanel);
+		_centerPanel.add(buttonPanel, BorderLayout.SOUTH);
 		
 		//	Create the plot panel containing the plot itself.
-		plotPanel = createPlotPanel(theTable, nf, _index);
-		cp.add("Center", plotPanel);
+		ChartPanel plotPanel = createPlotPanel(theTable, _nf, _index, this);
+		_centerPanel.add(plotPanel, BorderLayout.CENTER);
 		
 		//	Create a higher order breakpoint panel if necessary.
-		bpPanel = createBPPanel(table, nf, _index, dimOrder);
-		if (bpPanel != null)
-			cp.add("North", bpPanel);
+		_bpPanel = createBPPanel(_table, _nf, _index, _dimOrder);
+		if (_bpPanel != null)
+			_centerPanel.add(_bpPanel, BorderLayout.NORTH);
 		
-		//  Create a menu bar for this window.
-		JMenuBar menuBar = createMenuBar();
-		this.setJMenuBar(menuBar);
 	}
 
 
 	/**
-	*  Initializes the menus associated with this window.
+	*  Method that will build an "Export" menu containing a list of all the TableReader objects that
+	*  are capable of writing to files.
+	*
+	*  @param  title	The title for the menu that is created.
+	*  @returns A JMenu instance containing a list of all TableReader objects that can write to
+	*           files in various formats.  If there are no appropriate readers available,
+	*           null is returned.
 	**/
-	private JMenuBar createMenuBar() throws NoSuchMethodException {
+	protected JMenu buildExportMenu(String title) {
+		return null;
+    }
 
-		JMenuBar menuBar = new JMenuBar();
-		
-		// Set up the file menu.
-		JMenu menu = AppUtilities.buildMenu( this, "File", fileMStrings );
-
-		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
-			}
-		});
-		if (!quit.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
-		menuBar.add( menu );
-
-		// Set up the edit menu.
-		menu = AppUtilities.buildMenu( this, "Edit", editMStrings );
-		menuBar.add( menu );
-		
-		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
-		menuBar.add(menu);
-		
-		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
-		
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-		
-		return menuBar;
-	}
-
-
+    
 	/**
-	*  Handles the user choosing "New..." from the File menu.
-	*  Creates a new application window instance.
+	*  Method that regenerates and redraws the plot in the window.  The old
+	*  plot is disposed of and a new plot and plot panel is created.
 	**/
-	public void handleNew( ActionEvent event) {
-		app.handleNew(event);
-	}
-
-	/**
-	*  Handle the user choosing "Close" from the File menu.  This implementation
-	*  dispatches a "Window Closing" event to this window.
-	**/
-	public void handleClose( ActionEvent event ) {
-		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
-	}
-	
-	/**
-	*  Handle the user choosing "Save As PNG..." from the File menu.  Saves the currently displayed
-	*  plot as a PNG format image file.
-	**/
-	public void handleSaveAsPNG( ActionEvent event ) {
-		try {
-			//	Go off and actually do the Save As PNG....  Catch exceptions here.
-			doSaveAsPNG();
-			
-		} catch( IOException e ) {
-			String msg = e.getMessage();
-			if (msg == null) {
-				Throwable cause = e.getCause();
-				if (cause != null)
-					msg = cause.getMessage();
-			}
-			JOptionPane.showMessageDialog( this, msg, "I/O Error", JOptionPane.ERROR_MESSAGE );
-		
-		} catch (Exception e) {
-			AppUtilities.showException(this, "Unexpected Error", "Copy the following message and e-mail it to the author:", e);
-			e.printStackTrace();
-		}
-		
-	}
-	
-	/**
-	*  Handle the user choosing "Save As SVG..." from the File menu.  Saves the currently displayed
-	*  plot as an SVG format file.
-	**/
-	public void handleSaveAsSVG( ActionEvent event ) {
-		try {
-			//	Go off and actually do the Save As SVG....  Catch exceptions here.
-			doSaveAsSVG();
-			
-		} catch( IOException e ) {
-			String msg = e.getMessage();
-			if (msg == null) {
-				Throwable cause = e.getCause();
-				if (cause != null)
-					msg = cause.getMessage();
-			}
-			JOptionPane.showMessageDialog( this, msg, "I/O Error", JOptionPane.ERROR_MESSAGE );
-		
-		} catch (Exception e) {
-			AppUtilities.showException(this, "Unexpected Error", "Copy the following message and e-mail it to the author:", e);
-			e.printStackTrace();
-		}
-		
-	}
-	
-	/**
-	*  Handle the user choosing "Page Setup..." from the File menu.  Displays a
-	*  Page Setup dialog allowing the user to change the page settings.
-	**/
-	public void handlePageSetup( ActionEvent event ) {
-		PrinterJob job = PrinterJob.getPrinterJob();
-		if (pf == null)	pf = job.defaultPage();
-		pf = job.pageDialog(pf);
-	}
-
-	/**
-	*  Handle the user choosing "Print" from the File menu.
-	*  Prints the currently displayed plot.
-	**/
-	public void handlePrint( ActionEvent event ) {
-		PrinterJob job = PrinterJob.getPrinterJob();
-
-		if (pf == null)	pf = job.defaultPage();
-		job.setPrintable(plotPanel, pf);
-
-		if (job.printDialog()) {
-			try {
-
-				job.print();
-
-			} catch (PrinterException e) {
-				JOptionPane.showMessageDialog(this, e);
-			}
-		}
-
-	}
-
-	
-	/**
-	*  Method that regenerates and redraws the plot in the window.
-	**/
-	private void redrawPlot() {
+	private void regeneratePlot() {
 		
 		try {
 			//	Remove the old plot.
-			if (plotPanel != null)
-				cp.remove(plotPanel);
+			if (getChartPanel() != null)
+				_centerPanel.remove(getChartPanel());
 			
 			//	Create the new plot and add it to the window.
-			plotPanel = createPlotPanel(table, nf, _index);
-			cp.add("Center", plotPanel);
+			ChartPanel plotPanel = createPlotPanel(_table, _nf, _index, this);
+			_centerPanel.add(plotPanel, BorderLayout.CENTER);
 			
 			//	Remove the high dimension breakpoint panel.
-			if (bpPanel != null)
-				cp.remove(bpPanel);
+			if (_bpPanel != null)
+				_centerPanel.remove(_bpPanel);
 
 			//	Create a new breakpoint label at the top (if necissary).
-			bpPanel = createBPPanel(table, nf, _index, dimOrder);
-			if (bpPanel != null)
-				cp.add("North", bpPanel);
+			_bpPanel = createBPPanel(_table, _nf, _index, _dimOrder);
+			if (_bpPanel != null)
+				_centerPanel.add(_bpPanel, BorderLayout.NORTH);
 			
+            //	Have the window re-configure itself.
 			validate();
 		
 		} catch( NoSuchMethodException e ) {
@@ -465,63 +289,21 @@ public class TablePlotWindow extends JFrame {
 	*
 	*  @param  theTable  The table being plotted.
 	*  @param  nf        Number format used to format plot labels.
-	*  @param  index     Pre-allocated storage space for indicies into the plot table.
+	*  @param  index     Pre-allocated storage space for indices into the plot table.
+	*  @param  target      The object that receives the action events.  Must have the
+	*                      following methods defined:  "handlePrint(ActionEvent e)", and
+	*                      "handlePageSetup(ActionEvent e)".
 	**/
-	private ChartPanel createPlotPanel(Float64Table theTable, NumberFormat nf, List<Integer64> index) throws NoSuchMethodException {
+	private ChartPanel createPlotPanel(Float64Table theTable, NumberFormat nf, List<Integer64> index, Object target) throws NoSuchMethodException {
 	
-        JFreeChart chart = createChart(theTable, nf, index, dimOrder, showCubicSplineCB.isSelected());
+		//	Create the chart.
+        JFreeChart chart = createChart(theTable, nf, index, _dimOrder, _showCubicSplineCB.isSelected());
 
-		ChartPanel chartPanel = new ChartPanel(chart);
-        chartPanel.setMouseZoomable(true);
-		chartPanel.setFillZoomRectangle(false);	//	Use an outline (performance issues on Windows with filled rectangle).
-        chartPanel.setHorizontalAxisTrace(false);
-        chartPanel.setVerticalAxisTrace(false);
-        chartPanel.setPreferredSize(new java.awt.Dimension(640, 480));
+		//	Create a panel to put the chart in.
+		createChartPanel(chart, target);
 		
-		
-		//	Modify the chart panel's pop-up menu.
-		JPopupMenu chartMenu = chartPanel.getPopupMenu();
-		
-		//	Replace the default Print... menu item with our own.
-		chartMenu.remove(4);
-		
-		//	Add our own Print... item to chart menu.
-		JMenuItem item = new JMenuItem("Print...");
-		ActionListener listener = AppUtilities.getActionListenerForMethod(this, "handlePrint");
-		item.addActionListener( listener );
-		item.setActionCommand( "Print..." );
-		item.setEnabled( true );
-		chartMenu.add(item, 4);
-
-		//	Add Page Setup to the chart menu.
-		item = new JMenuItem("Page Setup...");
-		listener = AppUtilities.getActionListenerForMethod(this, "handlePageSetup");
-		item.addActionListener( listener );
-		item.setActionCommand( "Page Setup..." );
-		item.setEnabled( true );
-		chartMenu.add(item, 4);
-		
-		
-		//	Replace the default Save As... item with our own implementation.
-		chartMenu.remove(2);
-		
-		//	Add our own Save As PNG... item to chart menu.
-		item = new JMenuItem("Save As PNG...");
-		listener = AppUtilities.getActionListenerForMethod(this, "handleSaveAsPNG");
-		item.addActionListener( listener );
-		item.setActionCommand( "Save As PNG..." );
-		item.setEnabled( true );
-		chartMenu.add(item, 2);
-		
-		//	Add our own Save As SVG... item to chart menu.
-		item = new JMenuItem("Save As SVG...");
-		listener = AppUtilities.getActionListenerForMethod(this, "handleSaveAsSVG");
-		item.addActionListener( listener );
-		item.setActionCommand( "Save As SVG..." );
-		item.setEnabled( true );
-		chartMenu.add(item, 3);
-		
-		return chartPanel;
+		//	Return a reference to the newly created chart panel.
+		return getChartPanel();
 	}
 	
 	/**
@@ -530,7 +312,7 @@ public class TablePlotWindow extends JFrame {
 	*
 	*  @param table  The table being plotted.
 	*  @param  nf        Number format used to format plot labels.
-	*  @param  index     Pre-allocated storage space for indicies into the plot table.
+	*  @param  index     Pre-allocated storage space for indices into the plot table.
 	*  @param  dimOrder  List of integers that give the order that the dimensions are to be plotted.
 	*  @param  showCubicSpline A flag indicating if a cubic spline should be drawn through the points of a 1D table.
 	**/
@@ -800,7 +582,6 @@ public class TablePlotWindow extends JFrame {
 			//	not-a-knot at right endpoint and at left endpoint and n = 2.
 			coefs[1][nm1] = coefs[3][nm1];
 			cubspl600(coefs);
-			return;
 			
 		} else if (ibcend == 1) {
 			cubspl600(coefs);
@@ -874,86 +655,86 @@ public class TablePlotWindow extends JFrame {
 	*  Handles the user clicking on the full-left button.
 	**/
 	private void doFullLeftButton() {
-		leftButton.setEnabled(false);
-		rightButton.setEnabled(true);
+		_leftButton.setEnabled(false);
+		_rightButton.setEnabled(true);
 		
-		int dim = table.getDimensions() - 3;
+		int dim = _table.getDimensions() - 3;
 		for (int i=0; i <= dim; ++i) {
-			_index.set(dimOrder[i], Integer64.ZERO);			//	_index[dimOrder[i]] = 0;
+			_index.set(_dimOrder[i], Integer64.ZERO);			//	_index[dimOrder[i]] = 0;
 		}
 
-		redrawPlot();
+		regeneratePlot();
 	}
 
 	/**
 	*  Handles the user clicking on the left button.
 	**/
 	private void doLeftButton() {
-		rightButton.setEnabled(true);
-		int dim = table.getDimensions() - 3;
+		_rightButton.setEnabled(true);
+		int dim = _table.getDimensions() - 3;
 		int old_dim = dim;
 		
-		_index.set(dimOrder[dim], _index.get(dimOrder[dim]).minus(Integer64.ONE));		//	--_index[dimOrder[dim]];
-		while (dim != 0 && _index.get(dimOrder[dim]).intValue() < 0) {
-			int bpIdx = table.getNumBreakpoints(dimOrder[dim]) - 1;
-			_index.set(dimOrder[dim], Integer64.valueOf(bpIdx));						//	_index[dimOrder[dim]] = bpIdx;
+		_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE));		//	--_index[dimOrder[dim]];
+		while (dim != 0 && _index.get(_dimOrder[dim]).intValue() < 0) {
+			int bpIdx = _table.getNumBreakpoints(_dimOrder[dim]) - 1;
+			_index.set(_dimOrder[dim], Integer64.valueOf(bpIdx));						//	_index[dimOrder[dim]] = bpIdx;
 			--dim;
-			_index.set(dimOrder[dim], _index.get(dimOrder[dim]).minus(Integer64.ONE));	//	--_index[dimOrder[dim]];
+			_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE));	//	--_index[dimOrder[dim]];
 		}
 		
 		//	Have we reached the end of all the breakpoints of
 		//	all the dimensions of the table?
 		dim = old_dim;
-		while (dim != 0 && _index.get(dimOrder[dim]).intValue() == 0) {
+		while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == 0) {
 			--dim;
 		}
-		if (dim == 0 && _index.get(dimOrder[dim]).intValue() == 0)
-			leftButton.setEnabled(false);
+		if (dim == 0 && _index.get(_dimOrder[dim]).intValue() == 0)
+			_leftButton.setEnabled(false);
 		
-		redrawPlot();
+		regeneratePlot();
 	}
 	
 	/**
 	*  Handles the user clicking on the right button.
 	**/
 	private void doRightButton() {
-		leftButton.setEnabled(true);
-		int dim = table.getDimensions() - 3;
+		_leftButton.setEnabled(true);
+		int dim = _table.getDimensions() - 3;
 		int old_dim = dim;
 		
-		_index.set(dimOrder[dim], _index.get(dimOrder[dim]).plus(Integer64.ONE));		//	++_index[dimOrder[dim]];
-		while ( dim != 0 && _index.get(dimOrder[dim]).intValue() == table.getNumBreakpoints(dimOrder[dim]) ) {
-			_index.set(dimOrder[dim], Integer64.ZERO);			//	_index[dimOrder[dim]] = 0;
+		_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE));		//	++_index[dimOrder[dim]];
+		while ( dim != 0 && _index.get(_dimOrder[dim]).intValue() == _table.getNumBreakpoints(_dimOrder[dim]) ) {
+			_index.set(_dimOrder[dim], Integer64.ZERO);			//	_index[dimOrder[dim]] = 0;
 			--dim;
-			_index.set(dimOrder[dim], _index.get(dimOrder[dim]).plus(Integer64.ONE));	//	++_index[dimOrder[dim]];
+			_index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE));	//	++_index[dimOrder[dim]];
 		}
 		
 		//	Have we reached the end of all the breakpoints of
 		//	all the dimensions of the table?
 		dim = old_dim;
-		while (dim != 0 && _index.get(dimOrder[dim]).intValue() == table.getNumBreakpoints(dimOrder[dim]) - 1) {
+		while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == _table.getNumBreakpoints(_dimOrder[dim]) - 1) {
 			--dim;
 		}
-		if (dim == 0 && _index.get(dimOrder[dim]).intValue() == table.getNumBreakpoints(dimOrder[dim]) - 1)
-			rightButton.setEnabled(false);
+		if (dim == 0 && _index.get(_dimOrder[dim]).intValue() == _table.getNumBreakpoints(_dimOrder[dim]) - 1)
+			_rightButton.setEnabled(false);
 		
-		redrawPlot();
+		regeneratePlot();
 	}
 	
 	/**
 	*  Handles the user clicking on the full-right button.
 	**/
 	private void doFullRightButton() {
-		leftButton.setEnabled(true);
-		rightButton.setEnabled(false);
+		_leftButton.setEnabled(true);
+		_rightButton.setEnabled(false);
 		
-		int dim = table.getDimensions() - 3;
+		int dim = _table.getDimensions() - 3;
 		for (int i=0; i <= dim; ++i) {
-			int bpIdx = table.getNumBreakpoints(dimOrder[i]) - 1;
-			_index.set(dimOrder[i], Integer64.valueOf(bpIdx));			//	_index[dimOrder[i]] = bpIdx;
+			int bpIdx = _table.getNumBreakpoints(_dimOrder[i]) - 1;
+			_index.set(_dimOrder[i], Integer64.valueOf(bpIdx));			//	_index[dimOrder[i]] = bpIdx;
 		}
 
-		redrawPlot();
+		regeneratePlot();
 	}
 
 	/**
@@ -961,17 +742,18 @@ public class TablePlotWindow extends JFrame {
 	**/
 	private void doXPlotButton() {
 		
-		if (table.getDimensions() == 2) {
-			int tmp = dimOrder[0];
-			dimOrder[0] = dimOrder[1];
-			dimOrder[1] = tmp;
+		if (_table.getDimensions() == 2) {
+			int tmp = _dimOrder[0];
+			_dimOrder[0] = _dimOrder[1];
+			_dimOrder[1] = tmp;
 			
 		} else {
 		
 			//  If there is more than two dimensions, 
 			//	ask the user to select the order of the dimensions to plot.
-			SelectPlotDimsDialog dimDialog = new SelectPlotDimsDialog(this, "Select Dimension Plot Order",
-													"Select order of the dimensions to plot:", table, dimOrder);
+            ResourceBundle resBundle = _app.getResourceBundle();
+			SelectPlotDimsDialog dimDialog = new SelectPlotDimsDialog(this, resBundle.getString("selectPlotDimsTitle"),
+													resBundle.getString("selectPlotDimsText"), _table, _dimOrder);
 			dimDialog.setLocation(AppUtilities.dialogPosition(dimDialog));
 			dimDialog.setVisible(true);
 
@@ -981,10 +763,10 @@ public class TablePlotWindow extends JFrame {
 			if (dimensions == null)	return;		//	User canceled.
 			
 			//	Copy the output from the dialog to the dimensions order array.
-			int dims = dimOrder.length;
+			int dims = _dimOrder.length;
 			for (int i=0; i < dims; ++i) {
 				Integer element = (Integer)dimensions.get(i);
-				dimOrder[i] = element.intValue();
+				_dimOrder[i] = element.intValue();
 			}
 			
 			//	Reset the plot to the left end of the 3rd independent variable.
@@ -993,116 +775,7 @@ public class TablePlotWindow extends JFrame {
 		}
 
 		//	Draw the plot with the new order of dimensions.
-		redrawPlot();
-	}
-
-	/**
-	*  Handle the user choosing "Save As PNG..." from the File menu.  This asks
-	*  the user for input and then saves the file.  This
-	*  method throws all exceptions.
-	*
-	*  @return true if the user cancels, false if the file was saved.
-	**/
-	private boolean doSaveAsPNG() throws IOException {
-		
-		//	Build the filename to prompt the user with.
-		String extension = "png";
-		String fileName = this.table.getName() + "." + extension;
-		
-		ExtFilenameFilter fnFilter = new ExtFilenameFilter();
-		fnFilter.addExtension( extension );
-		
-		//	Ask the user to select a file for saving.
-		File theFile = AppUtilities.selectFile4Save(this,
-						"Choose a name for this " + extension.toUpperCase() + " file:",
-						null, fileName, fnFilter, extension,
-						"<html>A file with the name \"", "\" already exists.<br>Do you want to replace it?</html>" );
-		
-		if (theFile != null) {
-			if (theFile.exists() && !theFile.canWrite())
-				throw new IOException("<html>Can not write to the selected file.<br>" + 
-								"Make sure it is not locked or in use by another program.</html>");
-			
-			//	Write out the PNG file.
-			ChartUtilities.saveChartAsPNG(theFile, plotPanel.getChart(),
-                    plotPanel.getWidth(), plotPanel.getHeight());
-						
-			return false;
-		}
-		
-		return true;
-	}
-
-	/**
-	*  Handle the user choosing "Save As SVG..." from the File menu.  This asks
-	*  the user for input and then saves the file.  This
-	*  method throws all exceptions.
-	*
-	*  @return true if the user cancels, false if the file was saved.
-	**/
-	private boolean doSaveAsSVG() throws IOException {
-	
-		//	Build the filename to prompt the user with.
-		String extension = "svg";
-		String fileName = this.table.getName() + "." + extension;
-		
-		ExtFilenameFilter fnFilter = new ExtFilenameFilter();
-		fnFilter.addExtension( extension );
-		
-		//	Ask the user to select a file for saving.
-		File theFile = AppUtilities.selectFile4Save(this,
-						"Choose a name for this " + extension.toUpperCase() + " file:",
-						null, fileName, fnFilter, extension,
-						"<html>A file with the name \"", "\" already exists.<br>Do you want to replace it?</html>" );
-		
-		if (theFile != null) {
-			if (theFile.exists() && !theFile.canWrite())
-				throw new IOException("<html>Can not write to the selected file.<br>" + 
-								"Make sure it is not locked or in use by another program.</html>");
-			
-			//	Write out the PNG file.
-			FileOutputStream outputStream = null;
-			try {
-			
-				outputStream = new FileOutputStream(theFile);
-				saveChartAsSVG(plotPanel.getChart(), outputStream, plotPanel.getWidth(), plotPanel.getHeight());
-				
-			} finally {
-				if (outputStream != null)
-					outputStream.close();
-			}
-									
-			return false;
-		}
-	
-		return true;
-	}
-
-	/**
-	* Write .svg file based on provided JFreeChart.
-	*
-	* @param aChart Chart to be written out as SVG.
-	* @param an OutputStream to a file that will hold SVG XML.
-	* @param aWidth Width of image.
-	* @param aHeight Height of image.
-	**/
-	public void saveChartAsSVG( JFreeChart aChart, OutputStream outputStream, int aWidth, int aHeight ) throws IOException {
-		
-		//	Get an SVG XML document object model.
-		final String svgNS = SVGDOMImplementation.SVG_NAMESPACE_URI;
-		final DOMImplementation dom = GenericDOMImplementation.getDOMImplementation();
-		org.w3c.dom.Document document = dom.createDocument(svgNS, "svg", null);
-		
-		//	Render the chart into an SVG graphics context.
-		SVGGraphics2D svgGraphic = new SVGGraphics2D(document);
-		aChart.draw( svgGraphic, new java.awt.Rectangle(aWidth, aHeight) );
-		
-		boolean useCSS = true; // we want to use CSS style attributes
-		Writer output = new OutputStreamWriter(outputStream, "UTF-8");
-		svgGraphic.stream(output, useCSS);
-		outputStream.flush();
-		outputStream.close();
-		
+		regeneratePlot();
 	}
 
 }

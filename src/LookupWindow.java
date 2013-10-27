@@ -1,7 +1,7 @@
 /*
 *  LookupWindow -- Window that allows the user to do table lookups.
 *
-*  Copyright (C) 2000-2009, Joseph A. Huwaldt
+*  Copyright (C) 2000-2013, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -32,6 +32,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.border.TitledBorder;
 import java.util.List;
 import java.util.Hashtable;
+import java.util.ResourceBundle;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
 
@@ -42,11 +43,12 @@ import javolution.text.Text;
 import javolution.util.FastTable;
 
 import org.jscience.mathematics.number.Float64;
-import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.DecimalField;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
 import jahuwaldt.js.tables.*;
 
 
@@ -58,7 +60,7 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 24, 2000
-*  @version   March 24, 2009
+*  @version   October 27, 2013
 **/
 public class LookupWindow extends JFrame {
 
@@ -104,7 +106,7 @@ public class LookupWindow extends JFrame {
 	private DecimalField result;
 
 	//  Reference to the main application class.
-	private TableReader app;
+	private MainApp app;
 	
 
 	/**
@@ -114,7 +116,7 @@ public class LookupWindow extends JFrame {
 	*  @param  application Reference to the main application class.
 	*  @param  theTable    The table we want to do a table lookup on.
 	**/
-	public LookupWindow( TableReader application, Float64Table theTable ) throws NoSuchMethodException {
+	public LookupWindow( MainApp application, Float64Table theTable ) throws NoSuchMethodException {
 		super( "Lookup for " + theTable.getName() );
 
 		app = application;
@@ -231,49 +233,96 @@ public class LookupWindow extends JFrame {
 	}
 
 	/**
-	*  Initializes the menus associated with this window.
+	*  Initializes and displays the menus associated with this application.
 	**/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
-
-		JMenuBar menuBar = new JMenuBar();
+		ResourceBundle resBundle = app.getResourceBundle();
 		
+		//  Create a menu bar.
+		JMenuBar menuBar = new JMenuBar();
+	
 		// Set up the file menu.
-		JMenu menu = AppUtilities.buildMenu( this, "File", fileMStrings );
-
+		int row=0;
+		String[][] menuStrings = new String[6][3];
+		menuStrings[row][0] = resBundle.getString("newItemText");
+		menuStrings[row][1] = resBundle.getString("newItemKey");
+		menuStrings[row][2] = "handleNew";
+		++row;
+		menuStrings[row][0] = resBundle.getString("openItemText");
+		menuStrings[row][1] = resBundle.getString("openItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		++row;	//	Blank line
+		menuStrings[row][0] = resBundle.getString("closeItemText");
+		menuStrings[row][1] = resBundle.getString("closeItemKey");
+		menuStrings[row][2] = "handleClose";
+		++row;
+		menuStrings[row][0] = resBundle.getString("saveItemText");
+		menuStrings[row][1] = resBundle.getString("saveItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("saveAsItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		
+		JMenu menu = AppUtilities.buildMenu( this, resBundle.getString("fileMenuText"), menuStrings );
+		menuBar.add( menu );
+		
 		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
+        final MDIApplication guiApp = app.getGUIApplication();
+		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
+				guiApp.handleQuit(e);
 			}
 		});
-		if (!quit.isAutomaticallyPresent()) {
+		if (!QuitJMenuItem.isAutomaticallyPresent()) {
 			menu.addSeparator();
 			menu.add(quit);
 		}
-		menuBar.add( menu );
+			
 
 		// Set up the edit menu.
-		menu = AppUtilities.buildMenu( this, "Edit", editMStrings );
+		row=0;
+		menuStrings = new String[6][3];
+		menuStrings[row][0] = resBundle.getString("undoItemText");
+		menuStrings[row][1] = resBundle.getString("undoItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("redoItemText");
+		menuStrings[row][1] = null;
+		menuStrings[row][2] = null;
+		++row;
+		++row;	//	Blank line.
+		menuStrings[row][0] = resBundle.getString("cutItemText");
+		menuStrings[row][1] = resBundle.getString("cutItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("copyItemText");
+		menuStrings[row][1] = resBundle.getString("copyItemKey");
+		menuStrings[row][2] = null;
+		++row;
+		menuStrings[row][0] = resBundle.getString("pasteItemText");
+		menuStrings[row][1] = resBundle.getString("pasteItemKey");
+		menuStrings[row][2] = null;
+		
+		menu = AppUtilities.buildMenu( this, resBundle.getString("editMenuText"), menuStrings );
 		menuBar.add( menu );
 		
-		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
-		menuBar.add(menu);
-		
 		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
-		
+		AboutJMenuItem about = guiApp.createAboutMenuItem();
+
 		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
+		if (!AboutJMenuItem.isAutomaticallyPresent()) {
 			//	Create Help menu.
-			menu = new JMenu("Help");
+			menu = new JMenu(resBundle.getString("helpMenuText"));
 			menuBar.add(menu);
 			
 			//	Add the "About" item to the Help menu.
 			menu.add(about);
 		}
 		
+
 		return menuBar;
 	}
 
@@ -283,7 +332,7 @@ public class LookupWindow extends JFrame {
 	*  Creates a new application window instance.
 	**/
 	public void handleNew( ActionEvent event) {
-		app.handleNew(event);
+		app.getGUIApplication().handleNew(event);
 	}
 
 	/**
