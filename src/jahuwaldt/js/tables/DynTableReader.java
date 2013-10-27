@@ -1,7 +1,7 @@
 /*
 *   DynTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
 *
-*   Copyright (C) 2011-2012 by Joseph A. Huwaldt
+*   Copyright (C) 2011-2013 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -46,7 +46,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  August 22, 2011
-*  @version   June 29, 2012
+*  @version   October 27, 2013
 **/
 public class DynTableReader implements FTableReader {
 
@@ -67,6 +67,7 @@ public class DynTableReader implements FTableReader {
 	*  Returns a string representation of the object.  This will return a brief
 	*  description of the format read by this reader.
 	**/
+    @Override
 	public String toString() {
 		return kDescription;
 	}
@@ -131,7 +132,7 @@ public class DynTableReader implements FTableReader {
 					Float64.valueOf( token );
 				}
 				//	This is good.  We got all numbers.
-				response = YES;
+				response = MAYBE;
 			} catch (NumberFormatException e) {
 				//	This is bad, we did not get a number.
 				response = NO;
@@ -225,7 +226,7 @@ public class DynTableReader implements FTableReader {
 
 		//	Read in the 1st 10 lines to get to the 1st table keeping any comments.
 		FastTable<Text> comments = FastTable.newInstance();
-		String aLine = null;
+		String aLine;
 		for (int i=0; i < 10; ++i) {
 			aLine = in.readLine();
 			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
@@ -298,7 +299,7 @@ public class DynTableReader implements FTableReader {
 				
 				//	Create an n-dimensional array to hold the dependent data.
 				Float64NDimArray depData = Float64NDimArray.newInstance( elemPerDim );
-				FastTable.recycle(elemPerDim);	elemPerDim = null;
+				FastTable.recycle(elemPerDim);
 				
 				//	Recursively read in the dependent data.
 				FastTable<Integer64> indep = FastTable.newInstance();
