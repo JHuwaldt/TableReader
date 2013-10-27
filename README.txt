@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.11.2
-Date:  June 30, 2012
+Version:  1.12.0
+Date:  October 27, 2013
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,12 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.12.0 27-OCT-2013
+* Modified the POST3D table reader to try and be more robust.
+* Corrected CSV reader to never use commas as decimal separators no matter the user's locale.
+* Changed the OTIS table file comment character to "!" and output tables are now always set to be linearly interpolated.
+* Added support for using drag-and-drop to open files (just drag the file onto the main window's table list area).
+
 Version: 1.11.2 30-JUN-2012
 * Fixed a bug that prevented the reading of POST3D tables that start with "p$tab" rather than just "$tab".
 * Dynetics tables are now written out with two spaces for delimiters rather than a tab character.
