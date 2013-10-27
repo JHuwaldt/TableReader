@@ -1,7 +1,7 @@
 /*
 *   CSVReader -- A class that can read and write specially organized CSV table file.
 *
-*   Copyright (C) 2000-2012 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2013 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@ package jahuwaldt.js.tables;
 import java.io.*;
 import java.util.NoSuchElementException;
 import java.util.Date;
+import java.util.Locale;
 import java.text.DateFormat;
 
 import javolution.text.Text;
@@ -45,7 +46,7 @@ import jahuwaldt.util.GeneralFormat;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   March 6, 2012
+*  @version   July 4, 2013
 **/
 public class CSVReader implements FTableReader {
 
@@ -412,7 +413,7 @@ public class CSVReader implements FTableReader {
 	*  @param  tables  A list of tables to be written to the file.
 	**/
 	private static void writeCSVFile( BufferedWriter output, FTableList tables ) throws IOException {
-		GeneralFormat fmt = new GeneralFormat();
+		GeneralFormat fmt = new GeneralFormat(Locale.US);
 		
 		Float64Table table0 = tables.get(0);
 		int numDims = table0.getDimensions();
