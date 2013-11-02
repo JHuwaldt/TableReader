@@ -23,6 +23,8 @@ import java.awt.BorderLayout;
 import java.awt.SystemColor;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import javax.swing.*;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
@@ -47,6 +49,8 @@ import org.jscience.mathematics.vector.Float64Vector;
 
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.DecimalField;
+import jahuwaldt.util.GeneralFormat;
 import jahuwaldt.js.tables.*;
 
 
@@ -57,10 +61,12 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 21, 2000
-*  @version   October 27, 2013
+*  @version   November 2, 2013
 **/
 public class TablePlotWindow extends AbstractPlotWindow {
-
+    //  Numberical tolerance.
+    private static final double EPS = 1e-15;
+    
 	//	The content pane for our window.
 	JPanel _centerPanel = new JPanel(new BorderLayout());
 	
@@ -86,6 +92,9 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	//	Flag indicating if a cubic spline through the table data is shown or not.
 	private final JCheckBox _showCubicSplineCB;
 	
+    //  A text field for inputting the number that is to be represented as undefined.
+    private final DecimalField _undefinedTF;
+    
 
 	/**
 	*  Creates a new instance of a table plot window using the
@@ -124,6 +133,27 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		// Set up this window's user interface.
 		getContentPane().add(_centerPanel);
 		
+        //  Create an "undefined" value entry field.
+        JLabel undefinedLabel = new JLabel(resBundle.getString("undefinedLabel") + " ");
+        _undefinedTF = new DecimalField(Double.NaN, 8, new GeneralFormat());
+        _undefinedTF.addActionListener(new ActionListener() {
+            public void actionPerformed( ActionEvent e ) {
+                regeneratePlot();
+            }
+        });
+        _undefinedTF.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost( FocusEvent e ) {
+                regeneratePlot();
+
+            }
+        });
+        _undefinedTF.setMaximumSize( _undefinedTF.getPreferredSize() );
+        _undefinedTF.setToolTipText(resBundle.getString("undefinedToolTip"));
+        Box undefBox = Box.createHorizontalBox();
+        undefBox.add(undefinedLabel);
+        undefBox.add(_undefinedTF);
+        
 		//	Create navigation buttons.
 		JButton fullLeftBtn = new JButton(resBundle.getString("fullLeftBtnText"));
         fullLeftBtn.setToolTipText(resBundle.getString("fullLeftBtnToolTip"));
@@ -183,6 +213,8 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		//	Create a button box and add all the buttons to it.
 		Box btnBox = new Box(BoxLayout.X_AXIS);
 		btnBox.setBackground( SystemColor.window );
+        btnBox.add(undefBox);
+		btnBox.add(Box.createHorizontalStrut(20));
 		btnBox.add(Box.createGlue());
 
 		//	Create a cubic spline input
@@ -297,7 +329,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	private ChartPanel createPlotPanel(Float64Table theTable, NumberFormat nf, List<Integer64> index, Object target) throws NoSuchMethodException {
 	
 		//	Create the chart.
-        JFreeChart chart = createChart(theTable, nf, index, _dimOrder, _showCubicSplineCB.isSelected());
+        JFreeChart chart = createChart(theTable, nf, index, _dimOrder, _showCubicSplineCB.isSelected(), _undefinedTF.getValue());
 
 		//	Create a panel to put the chart in.
 		createChartPanel(chart, target);
@@ -307,17 +339,18 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	}
 	
 	/**
-	*  Creates the plot of the table showing the 1st & 2nd independents at
-	*  the current breakpoint for higher independents.
+	* Creates the plot of the table showing the 1st & 2nd independents at
+	* the current breakpoint for higher independents.
 	*
-	*  @param table  The table being plotted.
-	*  @param  nf        Number format used to format plot labels.
-	*  @param  index     Pre-allocated storage space for indices into the plot table.
-	*  @param  dimOrder  List of integers that give the order that the dimensions are to be plotted.
-	*  @param  showCubicSpline A flag indicating if a cubic spline should be drawn through the points of a 1D table.
+	* @param table      The table being plotted.
+	* @param  nf        Number format used to format plot labels.
+	* @param  index     Pre-allocated storage space for indices into the plot table.
+	* @param  dimOrder  List of integers that give the order that the dimensions are to be plotted.
+	* @param  showCubicSpline A flag indicating if a cubic spline should be drawn through the points of a 1D table.
+    * @param undefined The value to use to represent an undefined number that shouldn't be plotted.
 	**/
 	private static JFreeChart createChart(Float64Table table, NumberFormat nf, List<Integer64> index, int[] dimOrder,
-					boolean showCubicSpline) {
+					boolean showCubicSpline, double undefined) {
 	
 		// List of indexes into the n-dimensional table.
 		int dim = table.getDimensions();
@@ -330,11 +363,14 @@ public class TablePlotWindow extends AbstractPlotWindow {
 
 		if (dim < 2) {
 			//	Just a single run for 1D plots.
-			runList.addSeries(createRun(table, indepName, xArr, index, dimOrder));
+			runList.addSeries(createRun(table, indepName, xArr, index, dimOrder, undefined));
 			
 			//	If the cubic spline option is enabled, then add a cubic spline through the points.
-			if (showCubicSpline)
-				runList.addSeries(createCubicSplineRun(table, xArr, index));
+			if (showCubicSpline) {
+                XYSeries series = createCubicSplineRun(table, xArr, undefined);
+                if (series != null)
+                    runList.addSeries(series);
+            }
 			
 		} else {
 			//	All higher dimension plots are represented by a plot with multiple runs and panes.
@@ -344,7 +380,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 			for (int i=0; i < length; ++i) {
 				index.set(dimOrder[dim - 2], Integer64.valueOf(i));			//	index[dimOrder[dim - 2]] = i;
 				String runName = indepName2 + " = " + nf.format(d2BrkPoints.getValue(i));
-				runList.addSeries(createRun(table, runName, xArr, index, dimOrder));
+				runList.addSeries(createRun(table, runName, xArr, index, dimOrder, undefined));
 			}
 		}
 
@@ -381,7 +417,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	/**
 	*  Creates a single run from a table at the specified dimension.
 	**/
-	private static XYSeries createRun(Float64Table table, String runName, Float64Vector xArr, List<Integer64> index, int[] dimOrder) {
+	private static XYSeries createRun(Float64Table table, String runName, Float64Vector xArr, List<Integer64> index, int[] dimOrder, double undefined) {
 	
 		XYSeries run = new XYSeries(runName);
 		int dim = table.getDimensions();
@@ -389,6 +425,8 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		for (int i=0; i < length; ++i) {
 			index.set(dimOrder[dim - 1], Integer64.valueOf(i));			//	index[dimOrder[dim - 1]] = i;
 			double depValue = table.getValue(index);
+            if (Math.abs(depValue - undefined) < EPS)
+                depValue = Double.NaN;
 			run.add(xArr.getValue(i), depValue);
 		}
 		
@@ -398,7 +436,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 	/**
 	*  Create a single cubic spline run from a 1D table.
 	**/
-	private static XYSeries createCubicSplineRun(Float64Table table, Float64Vector xArr, List<Integer64> index) {
+	private static XYSeries createCubicSplineRun(Float64Table table, Float64Vector xArr, double undefined) {
 		
 		//	Get the dependent data.
 		Float64Vector yArr = table.getAll().vectorization();
@@ -410,7 +448,10 @@ public class TablePlotWindow extends AbstractPlotWindow {
 		double[][] coefs = new double[4][nx];
 		for (int i=0; i < nx; ++i) {
 			tau[i] = xArr.getValue(i);
-			coefs[0][i] = yArr.getValue(i);
+            double yValue = yArr.getValue(i);
+            if (Math.abs(yValue - undefined) < EPS)
+                return null;
+			coefs[0][i] = yValue;
 		}
 		
 		//	Set the slopes for the ends of the spline.
