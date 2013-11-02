@@ -1,7 +1,7 @@
 /*
 *   OTISTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
 *
-*   Copyright (C) 2008-2012 by Joseph A. Huwaldt
+*   Copyright (C) 2008-2013 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,10 +22,14 @@
 package jahuwaldt.js.tables;
 
 import java.io.*;
+import java.text.DateFormat;
 import java.util.NoSuchElementException;
+import java.util.Date;
+
 import javolution.text.Text;
 import javolution.text.TypeFormat;
 import javolution.util.FastTable;
+import javolution.util.FastMap;
 
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.number.Integer64;
@@ -36,16 +40,26 @@ import jahuwaldt.js.util.TextTokenizer;
 
 
 /**
-*  A class that provides methods for reading
+* <p>A class that provides methods for reading
 *  or writing an OTIS table (*.itd or *.dat) formatted multi-table file.
 *  These files are used by the OTIS trajectory simulation system to
 *  store aerodynamic and propulsion data among other things.  See
-*  OTIS documentation for more information.
+*  the OTIS documentation for more information.
+* </p>
+* <p>When writing a table, the curve fit degree (0, 1, 3, or 5) can be set by placing
+* an integer in the table meta-data with the key "CurveFitDegree_<INDEPNAME>"; where "<INDEPNAME>"
+* is replaced with the name of one of the independent variables.  A chamfer can be
+* specified by setting the "CurveFitDegree" to 6 and setting "OTISChamferWidth_<INDEPNAME>" to
+* a double value (it defaults to 0.05).  Finally, the table descriptor can
+* be set by placing a character sequence (such as a String) into the meta-data
+* with the key "OTISDescriptor".  When reading an OTIS table file, those
+* meta-data parameters will be set by the values read from the file.
+* </p>
 *
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   October 27, 2013
+*  @version   November 2, 2013
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -69,11 +83,17 @@ public class OTISTableReader implements FTableReader {
 	//	Wrap output after this many columns of numbers.
 	private static final int MAX_COLUMNS = 10;
 	
+    //  Table note tags for OTIS specific features.
+    private static final String OTISDESCRIPTOR = "OTISDescriptor";
+    private static final String CURVEFITDEGREE = "CurveFitDegree";
+    private static final String CHAMFERWIDTH = "OTISChamferWidth";
+    
 	
 	/**
 	*  Returns a string representation of the object.  This will return a brief
 	*  description of the format read by this reader.
 	**/
+    @Override
 	public String toString() {
 		return kDescription;
 	}
@@ -159,6 +179,9 @@ public class OTISTableReader implements FTableReader {
 		//	Wrap the output stream in a PrintWriter.
 		PrintWriter out = new PrintWriter(output);
 		
+        //  Write out any file level notes first.
+        writeFileComments(out, tables);
+        
 		//	Loop over all the tables in the table list, writing out each one in turn.
 		for (Float64Table table : tables) {
 			writeTable(out, table);
@@ -195,7 +218,8 @@ public class OTISTableReader implements FTableReader {
 			Float64Table theTable = readSingleTable(in);
 			
 			//	Add this table to the table database.
-			db.add(theTable);
+            if (theTable != null)
+                db.add(theTable);
 			
 			//	Is there more data?
 			in.mark(10240);
@@ -236,6 +260,10 @@ public class OTISTableReader implements FTableReader {
 			aLine = readLineNoComments(in);
 			if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
 			int numTerms = TypeFormat.parseInt( aLine.trim() );
+            if (numTerms == 0) {
+                System.out.println("Reading of zero term tables (constants) is not supported for table \"" + tblName + "\".");
+                return null;
+            }
 			if (numTerms != 1) throw new IOException("Reading of multiple term tables not supported for table \"" + tblName + "\".");
 			
 			//	Skip direct variable multiplier.
@@ -264,6 +292,7 @@ public class OTISTableReader implements FTableReader {
 			FastTable<Text> indepNames = FastTable.newInstance();
 			FastTable<Integer64> elemPerDim = FastTable.newInstance();
 			FastTable<Float64Vector> breakpoints = FastTable.newInstance();
+            FastMap<String,Object> tblMetaData = FastMap.newInstance();
 			TextTokenizer tokenizer = TextTokenizer.newInstance();
 			tokenizer.setDelimiters(DELIMITERS);
 			for (int i=0; i < numIndep; ++i) {
@@ -271,18 +300,35 @@ public class OTISTableReader implements FTableReader {
 				//	Read in the name of the independent variable.
 				aLine = readLineNoComments(in);
 				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
-				indepNames.add(aLine.trim());
+                Text indepName = aLine.trim();
+				indepNames.add(indepName);
 				
-				//	Read in the number of breakpoints in this independent variable.
+				//	Read in the number of breakpoints and curve fit type for this independent variable.
 				aLine = readLineNoComments(in);
 				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
-				int idx = aLine.indexOf(".");
-				if (idx >= 0) {
-					//	Trim off the degree of curve fit.
-					aLine = aLine.subtext(0,idx);
-				}
-				int numBP = TypeFormat.parseInt( aLine.trim() );
-				elemPerDim.add(Integer64.valueOf(numBP));
+                tokenizer.setText(aLine);
+                Text token = tokenizer.next();
+				double nvl = TypeFormat.parseDouble(token);
+                int numBP = (int)nvl;                       //  Number of breakpoints for this independent variable.
+                int cfDeg = (int)Math.round((nvl - numBP)*10);        //  The curve fit degree.
+                if (cfDeg == 0)
+                    cfDeg = 5;
+                if (numBP < 0) {
+                    numBP *= -1;
+                    cfDeg = 0;
+                }
+                double Wc = 0.05;
+                if (cfDeg == 6 && tokenizer.hasNext()) {
+                    //  Read in the chamfer width.
+                    token = tokenizer.next();
+                    Wc = TypeFormat.parseDouble(token);
+                }
+                
+                //  Store off the data.
+ 				elemPerDim.add(Integer64.valueOf(numBP));
+                tblMetaData.put(CURVEFITDEGREE + "_" + indepName, cfDeg);
+                if (Wc != 0.05)
+                    tblMetaData.put(CHAMFERWIDTH + "_" + indepName, Wc);
 				FastTable<Float64> dimBreakpoints = FastTable.newInstance();
 				
 				//	Loop over and read in all the breakpoints.
@@ -292,9 +338,9 @@ public class OTISTableReader implements FTableReader {
 					if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
 					
 					tokenizer.setText(aLine);
-					for (Text token : tokenizer) {
-						token = token.trim();
-						Float64 value = Float64.valueOf( token );
+					for (Text atoken : tokenizer) {
+						atoken = atoken.trim();
+						Float64 value = Float64.valueOf( atoken );
 						dimBreakpoints.add(value);
 						++count;
 					}
@@ -304,12 +350,12 @@ public class OTISTableReader implements FTableReader {
 				breakpoints.add(Float64Vector.valueOf(dimBreakpoints));
 				FastTable.recycle(dimBreakpoints);
 			}	//	Next i
-			TextTokenizer.recycle(tokenizer);	tokenizer = null;
+			TextTokenizer.recycle(tokenizer);
 			
 			
 			//	Create an n-dimensional array to hold the dependent data.
 			Float64NDimArray depData = Float64NDimArray.newInstance( elemPerDim );
-			FastTable.recycle(elemPerDim);	elemPerDim = null;
+			FastTable.recycle(elemPerDim);
 			
 			//	Recursively read in the dependent data.
 			FastTable<Integer64> indep = FastTable.newInstance();
@@ -320,14 +366,15 @@ public class OTISTableReader implements FTableReader {
 			theTable = Float64Table.valueOf( tblName, indepNames, breakpoints, depData );
 			
 			//	Add some notes to the table.
-			theTable.addNote(descriptor);
-			
+			tblMetaData.put(OTISDESCRIPTOR, descriptor);
+            theTable.putAllMetaData(tblMetaData);
 			
 			//	Recycle the tables.
 			FastTable.recycle(indepNames);
 			FastTable.recycle(breakpoints);
 			FastTable.recycle(indep);
 			Float64NDimArray.recycle(depData);
+            FastMap.recycle(tblMetaData);
 			
 		} catch( NoSuchElementException e) {
 			e.printStackTrace();
@@ -436,20 +483,75 @@ public class OTISTableReader implements FTableReader {
 	}
 	
 	/**
+	*  Write out any database notes as file level comments to the OTIS table file.
+	*
+	*  @param  output  A writer used to output the data.
+	*  @param  tables  The table database we are writing out.
+	**/
+	private static void writeFileComments( PrintWriter output, FTableList tables )
+								throws IOException {
+		int numNotes = tables.numberOfNotes();
+		if ( numNotes == 0 ) {
+
+			// Write out some generic table comments into the header lines.
+			output.print(COMMENT);
+            output.println("******************************************");
+			output.print(COMMENT);
+            output.print(" ");
+			tables.toText().println(output);
+            output.println(COMMENT);
+            output.print(COMMENT);
+			output.print( " Date: " );
+			Date theDate = new Date();
+			output.print( DateFormat.getDateInstance( DateFormat.SHORT ).format( theDate ) );
+			output.print( ", " );
+			output.println( DateFormat.getTimeInstance().format( theDate ) );
+			output.print(COMMENT);
+            output.println("******************************************");
+			
+        } else {
+            // Write out the table notes as the header of the file.
+            output.print(COMMENT);
+            output.println("******************************************");
+
+            for (int i = 0; i < numNotes; ++i) {
+                Text note = tables.getNote(i);
+                if (!note.startsWith(COMMENT)) {
+                    output.print(COMMENT);
+                    output.print(" ");
+                }
+                output.println(note.toString());
+            }
+
+            output.print(COMMENT);
+            output.println("******************************************");
+        }
+	}
+    
+	/**
 	*  Write out a single table to the output print stream.
 	**/
 	private void writeTable(PrintWriter out, Float64Table table) throws IOException {
-		
+		if (table == null) {
+            System.out.println("null table!");
+            return;
+        }
+        
 		//	Write out any table notes first.
-		int numNotes = table.numberOfNotes();
-		if (numNotes > 0) {
-			for (Text note : table.getAllNotes()) {
-				out.println("!******************************************");
-				out.print("!  ");
-				out.println(note);
-				out.println("!******************************************");
-			}
-		}
+        int numNotes = table.numberOfNotes();
+        if (numNotes > 0) {
+            out.print(COMMENT);
+            out.println("******************************************");
+            for (Text note : table.getAllNotes()) {
+                if (!note.startsWith(COMMENT)) {
+                    out.print(COMMENT);
+                    out.print(" ");
+                }
+                out.println(note.toString());
+            }
+            out.print(COMMENT);
+            out.println("******************************************");
+        }
 		
 		//	Write out the table name.
 		Text tblName = Text.valueOf(table.getName());
@@ -457,11 +559,10 @@ public class OTISTableReader implements FTableReader {
 		out.println(tblName);
 		
 		//	Write out the table descriptor (if there is one), otherwise just the table name again.
-		if (numNotes > 0) {
-			Text descriptor = table.getNote(0);
+        Text descriptor = Text.valueOf(table.getMetaData(OTISDESCRIPTOR));
+		if (descriptor != null) {
 			if (descriptor.length() > 8)	descriptor = descriptor.subtext(0,8);
 			out.println(descriptor);
-			
 		} else
 			out.println(tblName);
 		
@@ -489,12 +590,40 @@ public class OTISTableReader implements FTableReader {
 			if (indepName.length() > 16)	indepName = indepName.subtext(0,16);
 			out.println(indepName);
 			
-			//	Output the number of breakpoints in this dimension.
+			//	Get the number of breakpoints in this dimension.
 			int numBP = table.getNumBreakpoints(i);
 			elemPerDim.add(Integer64.valueOf(numBP));
-			out.print(numBP);
-            out.println(".1");  //  Always assume a linear fit.
-			
+            
+            //  Determine the curve fit degree.
+            String key = CURVEFITDEGREE + "_" + indepName;
+            Integer cfDeg = (Integer)table.getMetaData(key);
+            if (cfDeg == null)
+                cfDeg = 5;
+            
+            //  Output the number of breakpoints (negative indicates the degree is zero or floor).
+            if (cfDeg == 0)
+                out.print("-");
+            out.print(numBP);
+            
+            //  Output the curve fit degree if it is anything other than 5 (which is the default).
+            if (cfDeg !=6 && cfDeg != 0) {
+                out.print(".");
+                out.print(cfDeg);
+            }
+            if (cfDeg == 6) {
+                //  Look for a chamfer width.
+                key = CHAMFERWIDTH + "_" + indepName;
+                Double Wc = (Double)table.getMetaData(key);
+                if (Wc == null)
+                    Wc = 0.05;
+                //  Output the chamfer width.
+                if (Wc != 0.05) {
+                    out.print(" ");
+                    out.print(Wc);
+                }
+            }
+            out.println();
+            
 			//	Write out the breakpoints for this dimension.
 			Float64Vector dimBreakpoints = table.getBreakpoints(i);
 			breakpoints.add(dimBreakpoints);
