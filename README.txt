@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.12.0
-Date:  October 27, 2013
+Version:  1.13.0
+Date:  November 2, 2013
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,12 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.0 02-NOV-2013
+* Improved OTIS table reader so that it maintains information about the degree of the curve fits in the tables between reading in and writing out an OTIS table file.
+* Added information on the number of breakpoints in each dimension to the main window's table list display.
+* Added the ability to enter an "undefined value" that, if it occurs in the table, will not be plotted.
+* Minor corrections to messages displayed.
+
 Version: 1.12.0 27-OCT-2013
 * Modified the POST3D table reader to try and be more robust.
 * Corrected CSV reader to never use commas as decimal separators no matter the user's locale.
