@@ -47,7 +47,7 @@ import java.util.Locale;
 *  @see      java.util.Format
 *  @see      java.text.NumberFormat
 *  @author   Joseph A. Huwaldt    Date:  January 24, 2000
-*  @version  July 4, 2013
+*  @version  November 2, 2013
 **/
 public class ExponentialFormat extends NumberFormat {
 
@@ -406,6 +406,14 @@ public class ExponentialFormat extends NumberFormat {
 			parsePosition.setIndex(parsePosition.getIndex()+3);
 			return result;
 		}
+        int nanOffset = 0;
+        if (text.equals("NA")) {
+            text = "";
+            nanOffset = 2;
+        } else if (text.equals("N")) {
+            text = "";
+            nanOffset = 1;
+        }
 
         //  Now use the standard decimal parser.
 		Number result = parser.parse( text, parsePosition );
@@ -419,7 +427,7 @@ public class ExponentialFormat extends NumberFormat {
 			parsePosition.setIndex(parsePosition.getIndex()+2);
 		
 		//  Increment parse position for each plus sign deleted.
-		parsePosition.setIndex(parsePosition.getIndex() + numPlusDeleted);
+		parsePosition.setIndex(parsePosition.getIndex() + numPlusDeleted + nanOffset);
 		
 		return result;
 	}
