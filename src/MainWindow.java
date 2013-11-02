@@ -46,7 +46,7 @@ import jahuwaldt.js.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 19, 2000
-*  @version   October 27, 2013
+*  @version   November 2, 2013
 **/
 public class MainWindow extends JFrame {
 
@@ -189,11 +189,13 @@ public class MainWindow extends JFrame {
 		Font font = appName.getFont().deriveFont(Font.BOLD);
 		font = font.deriveFont(font.getSize2D()*1.2F);
 		appName.setFont(font);
-		JLabel version = new JLabel( resBundle.getString("version") + " " + resBundle.getString("appVersion") );
+		JLabel version = new JLabel( resBundle.getString("versionLabel").replace("<VERNUM/>",resBundle.getString("appVersion")) );
+        JLabel byLabel = new JLabel( resBundle.getString("authoredByLabel").replace("<NAME/>", resBundle.getString("appAuthor")));
 		Box vbox = Box.createVerticalBox();
 		vbox.add( appName );
 		vbox.add( version );
-		appInfoPanel.add(vbox);		
+        vbox.add( byLabel );
+		appInfoPanel.add(vbox);
 
 		// Layout main content pane.
 		Container cp = this.getContentPane();
@@ -460,8 +462,8 @@ public class MainWindow extends JFrame {
 		private void handleSaveAs() {
 
 			// Get a list of the items the user has selected.
-			Object[] selection = tableList.getSelectedValues();
-			if ( selection == null || selection.length < 1 )
+			int[] selectionIndices = tableList.getSelectedIndices();
+			if ( selectionIndices == null || selectionIndices.length < 1 )
 				return ;
             
            ResourceBundle resBundle = app.getResourceBundle();
@@ -497,7 +499,7 @@ public class MainWindow extends JFrame {
 				}
                 
 				//	Export the data.
-				exportData(selection, reader, chosenFile);
+				exportData(selectionIndices, reader, chosenFile);
 
 				//	Store off the path reference for later use.
 				fileRef = chosenFile;
@@ -511,16 +513,16 @@ public class MainWindow extends JFrame {
 		*  Method that exports the specified data to the specified file using
 		*  the specified writer.
 		*
-		*  @param selection  A list of the names of the selected tables to be saved.
+		*  @param selection  A list of the indices of the selected tables to be saved.
 		*  @param writer     The FTableReader to use to write out the data.
 		*  @param theFile    Reference to the file path where the file should be written.
 		**/
-		private void exportData(Object[] selection, FTableReader writer, File theFile) {
+		private void exportData(int[] selection, FTableReader writer, File theFile) {
 
 			// Create a new table database containing only the selected tables.
 			FTableList theTables = FTableList.newInstance();
-			for ( Object item : selection )
-				theTables.add( (Float64Table)allTables.get( (String) item ) );
+			for ( int item : selection )
+				theTables.add( (Float64Table)allTables.get( item ) );
 
 			// Copy over the notes.
 			theTables.addAllNotes( allTables.getAllNotes() );
@@ -609,14 +611,16 @@ public class MainWindow extends JFrame {
 				//	Add all the new tables to our displayed list.
 				listModel.clear();
 				for (Float64Table newTable : allTables) {
-					listModel.addElement(newTable.getName().toString());
+                    String label = createListEntrtyLabel(newTable);
+					listModel.addElement(label);
 				}
 				
 			} else {
 				//	Add to existing window's data.
 				for (Float64Table newTable : newDB) {
 					allTables.add( newTable );
-					listModel.addElement(newTable.getName().toString());
+                    String label = createListEntrtyLabel(newTable);
+					listModel.addElement(label);
 				}
 			}
 			
@@ -625,6 +629,25 @@ public class MainWindow extends JFrame {
 		}
 	}
 	
+    /**
+     * Create a label for the list entry for a specific table.  The label
+     * contains the name of the table and the number of breakpoints in each dimension.
+     */
+    private static String createListEntrtyLabel(Float64Table table) {
+
+        StringBuilder label = new StringBuilder(table.getName().toString());
+        label.append("  - (");
+        int dims = table.getDimensions();
+        for (int dim = 0; dim < dims; ++dim) {
+            if (dim > 0)
+                label.append("x");
+            label.append(table.getNumBreakpoints(dim));
+        }
+        label.append(")");
+        
+        return label.toString();
+    }
+    
 	/**
 	*  Method that reads in a data file and return the resulting model data structure.
 	*
@@ -705,11 +728,15 @@ public class MainWindow extends JFrame {
 	**/
 	public void handleRemove( ActionEvent event ) {
 
+        //	If only 1 table is loaded, select it automatically.
+        if (listModel.size() == 1)
+            tableList.setSelectedIndex(0);
+
 		if ( ! tableList.isSelectionEmpty() ) {
 
 			// Get a list of the items the user has selected.
-			Object[] selection = tableList.getSelectedValues();
-			int length = selection.length;
+			int[] selectionIndices = tableList.getSelectedIndices();
+			int length = selectionIndices.length;
 
 			// Create a message to display to the user.
             ResourceBundle resBundle = app.getResourceBundle();
@@ -717,9 +744,14 @@ public class MainWindow extends JFrame {
 			buffer.append(resBundle.getString("removeConfirmText"));
 			buffer.append("<br>");
 			for ( int i = 0; i < length; ++i ) {
-				buffer.append( (String)selection[i] );
-				if ( i < length - 1 )
-					buffer.append( ", " );
+                Float64Table tbl = allTables.get(selectionIndices[i]);
+                String item = tbl.getName().toString();
+ 				buffer.append( item );
+                if (i < length - 1) {
+                    buffer.append(", ");
+                    if (i > 1 && i%5 == 0)
+                        buffer.append("<br/>");
+                }
 			}
 			buffer.append("</html>");
 
@@ -758,6 +790,10 @@ public class MainWindow extends JFrame {
 	**/
 	public void handleLookup( ActionEvent event ) {
 		try {
+			//	If only 1 table is loaded, select it automatically.
+			if (listModel.size() == 1)
+				tableList.setSelectedIndex(0);
+            
 			if ( !tableList.isSelectionEmpty() ) {
 
 				// Get a list of the items the user has selected.
@@ -786,7 +822,7 @@ public class MainWindow extends JFrame {
 	public void handlePlot( ActionEvent event ) {
         ResourceBundle resBundle = app.getResourceBundle();
 		try {
-			//	If only 1 case is loaded, select it automatically.
+			//	If only 1 table is loaded, select it automatically.
 			if (listModel.size() == 1)
 				tableList.setSelectedIndex(0);
             
@@ -817,6 +853,10 @@ public class MainWindow extends JFrame {
 	**/
 	public void handleView( ActionEvent event ) {
 		try {
+			//	If only 1 table is loaded, select it automatically.
+			if (listModel.size() == 1)
+				tableList.setSelectedIndex(0);
+            
 			if ( !tableList.isSelectionEmpty() ) {
 
 				// Get a list of the items the user has selected.
