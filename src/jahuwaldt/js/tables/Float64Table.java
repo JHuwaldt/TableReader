@@ -1,7 +1,7 @@
 /*
 * Float64Table -- A table of functional values of arbitrary dimension.
 *
-* Copyright (C) 1999-2012 by Joseph A. Huwaldt
+* Copyright (C) 1999-2013 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -22,12 +22,15 @@
 package jahuwaldt.js.tables;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import javolution.context.ObjectFactory;
 import javolution.context.ArrayFactory;
 import javolution.lang.Realtime;
 import javolution.text.Text;
 import javolution.text.TextBuilder;
+import javolution.util.FastMap;
 import javolution.xml.XMLFormat;
 import javolution.xml.stream.XMLStreamException;
 import javolution.xml.XMLSerializable;
@@ -49,7 +52,7 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  July 17, 1999
-*  @version   June 4, 2012
+*  @version   November 1, 2013
 **/
 public final class Float64Table implements Realtime, XMLSerializable {
 
@@ -80,6 +83,9 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	**/
 	private FastTable<Text> _notes;
 
+	//	Reference data for this element.
+	private FastMap<Object,Object> _metaData = null;
+    
 	// The following are used by the recursive iteration routine in the "lookup()" method.
 	private transient List<Float64> _indep;
 	private transient double[][] _indValues;
@@ -1000,7 +1006,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	*  @param  indep Independent value we want to interpolate for.
 	*  @return Returns the value resulting from linear interpolation.
 	**/
-	public static final double interp( double ind1, double dep1, double ind2, double dep2, double indep ) {
+	public static double interp( double ind1, double dep1, double ind2, double dep2, double indep ) {
 		return ((dep2 - dep1) / (ind2 - ind1) * (indep - ind1) + dep1);
 	}
 
@@ -1105,6 +1111,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	* @return Returns a String containing the name of the table and it's
 	*         independent variables.
 	**/
+    @Override
 	public final String toString() {
 		return toText().toString();
 	}
@@ -1117,6 +1124,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
  	* @return <code>true</code> if this table is identical to that
  	* 		table; <code>false</code> otherwise.
 	**/
+    @Override
 	public boolean equals(Object obj) {
 		if (this == obj)
 			return true;
@@ -1143,6 +1151,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
  	* 
  	* @return the hash code value.
  	*/
+    @Override
 	public int hashCode() {
 		int hash = 7;
 		
@@ -1167,6 +1176,78 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	}
 	
 	/**
+	*  Return any user defined object or meta-data associated with this table
+	*  and the specified key. If there is no meta-data with the specified
+	*  key, then <code>null</code> is returned.
+	*
+	*  @param key the key whose associated value is to be returned or
+	*             <code>null</code> if the specified key could not be found.
+	*  @throws NullPointerException if <code>key</code> is <code>null</code>.
+	**/
+ 	public Object getMetaData(Object key) {
+		if (_metaData == null) {
+			if (key == null)	throw new NullPointerException();
+			return null;
+		}
+		return _metaData.get(key);
+	}
+	
+	/**
+	*  Returns a new Map containing all the user objects or meta-data associated with this
+	*  table.
+	**/
+	public Map<Object,Object> getAllMetaData() {
+		if (_metaData == null)	return FastMap.newInstance();
+		FastMap<Object,Object> map = FastMap.newInstance();
+		map.putAll(_metaData);
+ 		return map;
+	}
+	
+	/**
+	* Set the user defined object or meta-data associated with this table and
+	* the specified key.  This can be used to store any type of information
+	* with a table that could be useful.  The meta-data does not impact the
+    * function of the <code>equals</code> or <code>hashCode</code> methods and
+    * the meta-data does not get deep copied when the table is cloned.
+	*
+	*  @param key the key with which the specified value is to be associated.
+	*  @param value the value to be associated with the specified key.
+	*  @throws NullPointerException if the <code>key</code> is <code>null</code>.
+	**/
+	public void putMetaData(Object key, Object value) {
+		if (_metaData == null)	_metaData = FastMap.newInstance();
+		_metaData.put(key, value);
+	}
+	
+	/**
+	*  Add all the user defined or meta-data in the supplied Map to this tables
+	*  map of meta-data.
+	*
+	*  @param data The Map of meta-data to be added to this object's map of meta-data.
+	**/
+ 	public void putAllMetaData(Map data) {
+        if (data == null || data.isEmpty())   return;
+		Set keys = data.keySet();
+		for (Object key : keys)
+			putMetaData(key, data.get(key));
+	}
+	
+	/**
+	* Removes the entry for the specified meta-data object key if present in the
+    * meta-data associated with this table.
+	*
+	*  @param key the key whose mapping is to be removed from the meta-data in this table.
+	*  @throws NullPointerException if the <code>key</code> is <code>null</code>.
+	**/
+  	public void removeMetaData(Object key) {
+		if (_metaData == null) {
+			if (key == null)	throw new NullPointerException();
+			return;
+		}
+		_metaData.remove(key);
+	}
+	
+	/**
 	* Recycles a <code>Float64Table</code> instance immediately
 	* (on the stack when executing in a <code>StackContext</code>).
 	**/
@@ -1186,7 +1267,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 	*  @return Returns index of the next breakpoint greater than the
 	*          value passed in.
 	**/
-	private static final int findHi( double value, Float64Vector vector ) {
+	private static int findHi( double value, Float64Vector vector ) {
 	
 		int length = vector.getDimension() - 1;
 		int i;
@@ -1328,19 +1409,26 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		}
 
 		@Override
-		public void read(InputElement xml, Float64Table T) throws XMLStreamException {
-			//	Nothing to do.
+		public void read(InputElement xml, Float64Table obj) throws XMLStreamException {
+            FastMap userData = xml.get("MetaData", FastMap.class);
+            if (userData != null) {
+                obj.putAllMetaData(userData);
+                FastMap.recycle(userData);
+            }
 		}
 
 		@Override
-		public void write(Float64Table T, OutputElement xml) throws XMLStreamException {
+		public void write(Float64Table obj, OutputElement xml) throws XMLStreamException {
 			
-			xml.setAttribute("name", T._tblName);
-			xml.add(T._independentNames, "IndependentNames", FastTable.class);
-			xml.add(T._breakpoints, "Breakpoints", FastTable.class);
-			xml.add(T._depData, "DependentData", Float64NDimArray.class);
-			xml.add(T._notes, "Notes", FastTable.class);
+			xml.setAttribute("name", obj._tblName);
+			xml.add(obj._independentNames, "IndependentNames", FastTable.class);
+			xml.add(obj._breakpoints, "Breakpoints", FastTable.class);
+			xml.add(obj._depData, "DependentData", Float64NDimArray.class);
+			xml.add(obj._notes, "Notes", FastTable.class);
 			
+            FastMap userData = (FastMap)obj.getAllMetaData();
+            if (!userData.isEmpty())
+                xml.add(userData, "MetaData", FastMap.class);
 		}
 	};
 	
@@ -1379,6 +1467,8 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		o._depData = original._depData.copy();
 		o._notes = FastTable.newInstance();
 		o._notes.addAll(original._notes);
+		if (original._metaData != null)
+			o.putAllMetaData(original._metaData);
 		return o;
 	}
 
@@ -1387,6 +1477,7 @@ public final class Float64Table implements Realtime, XMLSerializable {
 		protected Float64Table create() {
 			return new Float64Table();
 		}
+        @Override
         protected void cleanup(Float64Table instance) {
 		
 			//	First recycle the elements of this table.
@@ -1398,6 +1489,12 @@ public final class Float64Table implements Realtime, XMLSerializable {
 			instance._depData = null;
 			FastTable.recycle(instance._notes);
 			instance._notes = null;
+            
+            if (instance._metaData != null) {
+                instance._metaData.clear();
+                FastMap.recycle(instance._metaData);
+                instance._metaData = null;
+            }
 			
 			//	Recycle arrays used for table lookups (if they exist);
 			if (instance._indValues != null) {
