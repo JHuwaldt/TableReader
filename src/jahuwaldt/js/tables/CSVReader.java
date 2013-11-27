@@ -46,7 +46,7 @@ import jahuwaldt.util.GeneralFormat;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   July 4, 2013
+*  @version   November 20, 2013
 **/
 public class CSVReader implements FTableReader {
 
@@ -73,6 +73,7 @@ public class CSVReader implements FTableReader {
 	*  Returns a string representation of the object.  This will return a brief
 	*  description of the format read by this reader.
 	**/
+    @Override
 	public String toString() {
 		return kDescription;
 	}
@@ -220,7 +221,6 @@ public class CSVReader implements FTableReader {
 			numElements *= num;
 		}
 		FastTable.recycle(indepNum);
-		indepNum = null;
 		
 
 		// Create an array of empty tables, with empty breakpoints, one for each dependent variable.
@@ -230,12 +230,10 @@ public class CSVReader implements FTableReader {
 			tables.add(table);
 		}
 		FastTable.recycle(tblNames);
-		tblNames = null;
 		
 		//	Add any file level notes to the list of tables.
 		tables.addAllNotes(comments);
 		FastTable.recycle(comments);
-		comments = null;
 		
 
 		// Read in all the independent and dependent values (one line at a time).
