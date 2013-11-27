@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.13.0
-Date:  November 2, 2013
+Version:  1.13.1
+Date:  November 27, 2013
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,9 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.1 27-NOV-2013
+* Corrected an error with writing OTIS table files that would result in illegal table or independent variable names in some circumstances.  Also corrected an error with reading multiple tables from a single OTIS table file.
+
 Version: 1.13.0 02-NOV-2013
 * Improved OTIS table reader so that it maintains information about the degree of the curve fits in the tables between reading in and writing out an OTIS table file.
 * Added information on the number of breakpoints in each dimension to the main window's table list display.
