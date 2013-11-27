@@ -28,6 +28,7 @@ import java.util.Date;
 
 import javolution.text.Text;
 import javolution.text.TypeFormat;
+import javolution.text.CharSet;
 import javolution.util.FastTable;
 import javolution.util.FastMap;
 
@@ -59,7 +60,7 @@ import jahuwaldt.js.util.TextTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   November 2, 2013
+*  @version   November 20, 2013
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -83,10 +84,20 @@ public class OTISTableReader implements FTableReader {
 	//	Wrap output after this many columns of numbers.
 	private static final int MAX_COLUMNS = 10;
 	
-    //  Table note tags for OTIS specific features.
-    private static final String OTISDESCRIPTOR = "OTISDescriptor";
-    private static final String CURVEFITDEGREE = "CurveFitDegree";
-    private static final String CHAMFERWIDTH = "OTISChamferWidth";
+    /**
+     * The table meta-data key for retrieving or storing the table descriptor.
+     */
+    public static final String OTISDESCRIPTOR_KEY = "OTISDescriptor";
+    
+    /**
+     * The table meta-data key for retrieving or storing the curve fit degree.
+     */
+    public static final String CURVEFITDEGREE_KEY = "CurveFitDegree";
+
+    /**
+     * The table meta-data key for retrieving or storing the chamfer width.
+     */
+    public static final String CHAMFERWIDTH_KEY = "OTISChamferWidth";
     
 	
 	/**
@@ -194,6 +205,40 @@ public class OTISTableReader implements FTableReader {
 		out.flush();
 	}
 
+	/**
+	*  A set of characters that are illegal to OTIS.  The characters in this set include:
+	*  ' ',/,\,(,),{,},\n,\r,\t,\0,\f,',?,*,<,>,|,",:,~,@,!,#,[,],=,+,;, and ','.
+	**/
+	private static final CharSet ILLEGAL_CHARACTERS =
+		CharSet.valueOf(' ', '/', '\\', '\n', '\r', '\t', '\0', '\f', '`', '?', '*', '<', '>', '|', '\"', ':', '~', '@', '!', '#',
+		'[', ']', '=', '+', ';', ',', '(',')','{','}');
+		
+    /**
+     * Sanitizes a table name to be compatible with OTIS.  This
+     * method will replace any illegal characters with "_".  This also truncates the
+     * length of the name to 8 characters.
+     */
+    public static Text sanitizeTableName(CharSequence name) {
+        if (name == null)   return null;
+        Text txt = Text.valueOf(name);
+		txt = txt.replace(ILLEGAL_CHARACTERS, "_");
+        if (txt.length() > 8)	txt = txt.subtext(0,8);
+		return txt;
+    }
+    
+    /**
+     * Sanitizes an independent variable name to be compatible with OTIS.  This
+     * method will replace any illegal characters with "_".  This also truncates the
+     * length of the name to 16 characters and converts the name to upper case.
+     */
+    public static Text sanitizeIndepName(CharSequence name) {
+        if (name == null)   return null;
+        Text txt = Text.valueOf(name);
+		txt = txt.replace(ILLEGAL_CHARACTERS, "_");
+        if (txt.length() > 8)	txt = txt.subtext(0,8);
+        return txt.toUpperCase();
+    }
+    
 	/**
 	*  Read in an OTIS table formatted multi-table stream and create
 	*  a new table database with the new files.
@@ -326,9 +371,9 @@ public class OTISTableReader implements FTableReader {
                 
                 //  Store off the data.
  				elemPerDim.add(Integer64.valueOf(numBP));
-                tblMetaData.put(CURVEFITDEGREE + "_" + indepName, cfDeg);
+                tblMetaData.put(CURVEFITDEGREE_KEY + "_" + indepName, cfDeg);
                 if (Wc != 0.05)
-                    tblMetaData.put(CHAMFERWIDTH + "_" + indepName, Wc);
+                    tblMetaData.put(CHAMFERWIDTH_KEY + "_" + indepName, Wc);
 				FastTable<Float64> dimBreakpoints = FastTable.newInstance();
 				
 				//	Loop over and read in all the breakpoints.
@@ -366,7 +411,7 @@ public class OTISTableReader implements FTableReader {
 			theTable = Float64Table.valueOf( tblName, indepNames, breakpoints, depData );
 			
 			//	Add some notes to the table.
-			tblMetaData.put(OTISDESCRIPTOR, descriptor);
+			tblMetaData.put(OTISDESCRIPTOR_KEY, descriptor);
             theTable.putAllMetaData(tblMetaData);
 			
 			//	Recycle the tables.
@@ -444,7 +489,7 @@ public class OTISTableReader implements FTableReader {
 		try {
 			// Loop over all the breakpoints in the last independent (the array) and read in the array.
 			int count = 0;
-			while (count < length - 1) {
+			while (count < length) {
 				Text aLine = readLineNoComments(in);
 				if (aLine == null)	throw new IOException( kEOFErrMsg + in.getLineNumber() + "." );
 				
@@ -554,15 +599,13 @@ public class OTISTableReader implements FTableReader {
         }
 		
 		//	Write out the table name.
-		Text tblName = Text.valueOf(table.getName());
-		if (tblName.length() > 8)	tblName = tblName.subtext(0,8);
+		Text tblName = sanitizeTableName(table.getName());
 		out.println(tblName);
 		
 		//	Write out the table descriptor (if there is one), otherwise just the table name again.
-        Text descriptor = Text.valueOf(table.getMetaData(OTISDESCRIPTOR));
+        Object descriptor = table.getMetaData(OTISDESCRIPTOR_KEY);
 		if (descriptor != null) {
-			if (descriptor.length() > 8)	descriptor = descriptor.subtext(0,8);
-			out.println(descriptor);
+			out.println(sanitizeTableName(Text.valueOf(descriptor)));
 		} else
 			out.println(tblName);
 		
@@ -586,8 +629,7 @@ public class OTISTableReader implements FTableReader {
 		for (int i=0; i < numIndep; ++i) {
 		
 			//	Write out the name of this independent variable.
-			Text indepName = table.getIndepName(i).toUpperCase();
-			if (indepName.length() > 16)	indepName = indepName.subtext(0,16);
+			Text indepName = sanitizeIndepName(table.getIndepName(i));
 			out.println(indepName);
 			
 			//	Get the number of breakpoints in this dimension.
@@ -595,7 +637,7 @@ public class OTISTableReader implements FTableReader {
 			elemPerDim.add(Integer64.valueOf(numBP));
             
             //  Determine the curve fit degree.
-            String key = CURVEFITDEGREE + "_" + indepName;
+            String key = CURVEFITDEGREE_KEY + "_" + indepName;
             Integer cfDeg = (Integer)table.getMetaData(key);
             if (cfDeg == null)
                 cfDeg = 5;
@@ -612,7 +654,7 @@ public class OTISTableReader implements FTableReader {
             }
             if (cfDeg == 6) {
                 //  Look for a chamfer width.
-                key = CHAMFERWIDTH + "_" + indepName;
+                key = CHAMFERWIDTH_KEY + "_" + indepName;
                 Double Wc = (Double)table.getMetaData(key);
                 if (Wc == null)
                     Wc = 0.05;
