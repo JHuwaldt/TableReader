@@ -1,25 +1,31 @@
 
 
-import java.util.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import java.awt.*;
-import java.net.URL;
-import java.awt.event.*;
-import java.io.*;
-
 import com.centerkey.utils.BareBonesBrowserLaunch;
-
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.ui.StandardMacAboutFrame;
-
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.tables.FTReaderFactory;
 import jahuwaldt.js.tables.FTableReader;
+import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.AppUtilities;
+import java.awt.Frame;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringWriter;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ResourceBundle;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.UIManager;
+import javax.swing.event.HyperlinkEvent;
+import javax.swing.event.HyperlinkListener;
+import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
+import net.roydesign.ui.StandardMacAboutFrame;
 
 
 /**
@@ -28,7 +34,7 @@ import jahuwaldt.swing.AppUtilities;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version October 26, 2013
+*  @version March 9, 2014
 **/
 public class AppGUI extends MDIApplication {
 
@@ -181,7 +187,7 @@ public class AppGUI extends MDIApplication {
 		
 			URL url = AppGUI.class.getResource( urlStr);
 			
-			InputStreamReader reader = new InputStreamReader( url.openStream() );
+			InputStreamReader reader = new InputStreamReader( url.openStream(), StandardCharsets.UTF_8 );
 			StringWriter writer = new StringWriter();
 			int character = reader.read();
 			while (character != -1) {
