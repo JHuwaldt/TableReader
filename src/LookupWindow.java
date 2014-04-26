@@ -1,29 +1,35 @@
 /*
-*  LookupWindow -- Window that allows the user to do table lookups.
-*
-*  Copyright (C) 2000-2013, Joseph A. Huwaldt
-*
-*  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
-*  This program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
-*/
+ *  LookupWindow -- Window that allows the user to do table lookups.
+ *
+ *  Copyright (C) 2000-2014, Joseph A. Huwaldt
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
+
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.DecimalField;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
+import jahuwaldt.js.tables.*;
 import java.awt.GridLayout;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
-import java.awt.event.FocusListener;
+import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.WindowEvent;
 import javax.swing.*;
@@ -35,402 +41,369 @@ import java.util.Hashtable;
 import java.util.ResourceBundle;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
-
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.app.AboutJMenuItem;
-
 import javolution.text.Text;
 import javolution.util.FastTable;
-
+import net.roydesign.app.QuitJMenuItem;
+import net.roydesign.app.AboutJMenuItem;
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.vector.Float64Vector;
 
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.DecimalField;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.js.tables.*;
-
-
 /**
-*  An application window for the application TableReader
-*  that displays a set of sliders and text fields for
-*  doing table lookups on a selected table.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  February 24, 2000
-*  @version   October 27, 2013
-**/
+ * An application window for the application TableReader that displays a set of sliders
+ * and text fields for doing table lookups on a selected table.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: February 24, 2000
+ * @version April 25, 2014
+ */
 public class LookupWindow extends JFrame {
 
-	// Definition of this application's menus.
-	private static final 
-		String[][] fileMStrings ={  { "New", null, "handleNew" },
-									{ "Open...", "O", null },
-									{ null, null, null },
-									{ "Close", "W", "handleClose" },
-									{ "Save As...", null, null} };
+    // The resolution of the slider scale.
+    private static final int kSliderScale = (Integer.MAX_VALUE) / 100;
+    
+    // The tick mark increment for the slider scale.
+    private static final int kTickSpacing = kSliderScale / 10;
+    
+    // A copy of the table we are doing a lookup for.
+    private Float64Table table;
+    
+    // The minimum and maximum breakpoints for the table.
+    private double[] minBP;
+    private double[] maxBP;
+    
+    // The independent variables we want to do a look up for.
+    private List<Float64> _indep;
+    
+    // A copy of the sliders used in this window, one for each dimension.
+    private JSlider[] sliders;
+    
+    // A copy of the text fields used by this window, one for each dimension.
+    private DecimalField[] textFields;
+    
+    // The text field that holds the result of the lookup.
+    private DecimalField result;
+    
+    //  Reference to the main application class.
+    private MainApp app;
+    
 
-	private static final 
-		String[][] editMStrings = { { "Undo", "Z", null },
-									{ null, null, null },
-									{ "Cut", "X", null },
-									{ "Copy", "C", null },
-									{ "Paste", "V", null } };
+    /**
+     * Creates a new instance of a table lookup window using the specified table.
+     *
+     * @param application Reference to the main application class.
+     * @param theTable The table we want to do a table lookup on.
+     */
+    public LookupWindow(MainApp application, Float64Table theTable) throws NoSuchMethodException {
+        super("Lookup for " + theTable.getName());
 
-	// The resolution of the slider scale.
-	private static final int kSliderScale = (Integer.MAX_VALUE) / 100;
+        app = application;
 
-	// The tick mark increment for the slider scale.
-	private static final int kTickSpacing = kSliderScale / 10;
+        //  Have the window dispose of itself when it closes.
+        this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
-	// A copy of the table we are doing a lookup for.
-	private Float64Table table;
+        this.setResizable(true);
 
-	// The minimum and maximum breakpoints for the table.
-	private double[] minBP;
+        // Set up some class variables.
+        this.table = theTable;
+        int numDims = theTable.getDimensions();
+        minBP = new double[numDims];
+        maxBP = new double[numDims];
 
-	private double[] maxBP;
+        _indep = FastTable.newInstance();
+        for (int i = 0; i < numDims; ++i) {
+            _indep.add(Float64.ZERO);
+        }
 
-	// The independent variables we want to do a look up for.
-	private List<Float64> _indep;
+        sliders = new JSlider[numDims];
+        textFields = new DecimalField[numDims];
 
-	// A copy of the sliders used in this window, one for each dimension.
-	private JSlider[] sliders;
+        // Create some event listeners.
+        SliderListener sliderL = new SliderListener();
+        TextFieldListener textL = new TextFieldListener();
+        TextFieldFocusL focusL = new TextFieldFocusL();
 
-	// A copy of the text fields used by this window, one for each dimension.
-	private DecimalField[] textFields;
+        // Define the format we are going to use for the text fields.
+        DecimalFormat format = (DecimalFormat) NumberFormat.getNumberInstance();
+        format.setMaximumFractionDigits(5);
+        format.setMinimumFractionDigits(1);
 
-	// The text field that holds the result of the lookup.
-	private DecimalField result;
+        // Set up this window's user interface.
+        JPanel grid1 = new JPanel(new GridLayout(1, numDims, 10, 10));
+        grid1.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        grid1.setAlignmentX(JPanel.CENTER_ALIGNMENT);
 
-	//  Reference to the main application class.
-	private MainApp app;
-	
+        // Create a label, slider, and text edit box for each independent variable.
+        List<Text> indepNames = theTable.getIndepNames();
+        for (int i = 0; i < numDims; ++i) {
 
-	/**
-	*  Creates a new instance of a table lookup window using the
-	*  specified table.
-	*
-	*  @param  application Reference to the main application class.
-	*  @param  theTable    The table we want to do a table lookup on.
-	**/
-	public LookupWindow( MainApp application, Float64Table theTable ) throws NoSuchMethodException {
-		super( "Lookup for " + theTable.getName() );
+            // Create a slider for this independent variable.
+            Float64Vector bpoints = theTable.getBreakpoints(i);
+            minBP[i] = bpoints.getValue(0);
+            maxBP[i] = bpoints.getValue(bpoints.getDimension() - 1);
+            _indep.set(i, Float64.valueOf(minBP[i]));			//	_indep[i] = minBP[i];
+            JSlider slider = new JSlider(JSlider.VERTICAL, 0, kSliderScale, 0);
+            slider.addChangeListener(sliderL);
+            slider.setMajorTickSpacing(kTickSpacing);
+            slider.setPaintTicks(true);
+            Integer dimension = new Integer(i);
+            slider.putClientProperty("dimension", dimension);
 
-		app = application;
-		
-		//  Have the window dispose of itself when it closes.
-		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            //Create labels for the top and bottom of the slider.
+            Hashtable labelTable = new Hashtable();
+            labelTable.put(new Integer(0), new JLabel(Double.toString(minBP[i])));
+            labelTable.put(new Integer(kSliderScale),
+                    new JLabel(Double.toString(maxBP[i])));
+            slider.setLabelTable(labelTable);
+            slider.setPaintLabels(true);
+            slider.setBorder(BorderFactory.createEmptyBorder(0, 10, 5, 0));
+            sliders[i] = slider;
 
-		this.setResizable( true );
-		
-		// Set up some class variables.
-		this.table = theTable;
-		int numDims = theTable.getDimensions();
-		minBP = new double [ numDims ];
-		maxBP = new double [ numDims ];
-		
-		_indep = FastTable.newInstance();
-		for (int i=0; i < numDims; ++i)
-			_indep.add(Float64.ZERO);
-			
-		sliders = new JSlider [ numDims ];
-		textFields = new DecimalField [ numDims ];
-		
-		// Create some event listeners.
-		SliderListener sliderL = new SliderListener();
-		TextFieldListener textL = new TextFieldListener();
-		TextFieldFocusL focusL = new TextFieldFocusL();
-		
-		// Define the format we are going to use for the text fields.
-		DecimalFormat format = (DecimalFormat) NumberFormat.getNumberInstance();
-		format.setMaximumFractionDigits( 5 );
-		format.setMinimumFractionDigits( 1 );
-		
-		// Set up this window's user interface.
-		JPanel grid1 = new JPanel( new GridLayout( 1, numDims, 10, 10 ) );
-		grid1.setBorder( BorderFactory.createEmptyBorder( 10, 10, 10, 10 ) );
-		grid1.setAlignmentX( JPanel.CENTER_ALIGNMENT );
-		
-		// Create a label, slider, and text edit box for each independent variable.
-		List<Text> indepNames = theTable.getIndepNames();
-		for ( int i = 0; i < numDims; ++i ) {
-			
-			// Create a slider for this independent variable.
-			Float64Vector bpoints = theTable.getBreakpoints( i );
-			minBP[i] = bpoints.getValue(0);
-			maxBP[i] = bpoints.getValue(bpoints.getDimension() - 1);
-			_indep.set(i, Float64.valueOf(minBP[i]));			//	_indep[i] = minBP[i];
-			JSlider slider = new JSlider( JSlider.VERTICAL, 0, kSliderScale, 0 );
-			slider.addChangeListener( sliderL );
-			slider.setMajorTickSpacing( kTickSpacing );
-			slider.setPaintTicks( true );
-			Integer dimension = new Integer( i );
-			slider.putClientProperty( "dimension", dimension );
-			
-			//Create labels for the top and bottom of the slider.
-			Hashtable labelTable = new Hashtable();
-			labelTable.put( new Integer( 0 ), new JLabel( Double.toString( minBP[i] ) ) );
-			labelTable.put( new Integer( kSliderScale ),
-								new JLabel( Double.toString( maxBP[i] ) ) );
-			slider.setLabelTable( labelTable );
-			slider.setPaintLabels( true );
-			slider.setBorder( BorderFactory.createEmptyBorder( 0, 10, 5, 0 ) );
-			sliders[i] = slider;
-			
-			// Create a text area for this slider.
-			DecimalField textField = new DecimalField( minBP[i], 7, format );
-			textField.addActionListener( textL );
-			textField.addFocusListener( focusL );
-			textField.putClientProperty( "dimension", dimension );
-			textFields[i] = textField;
-			
-			// Layout the independent panel.
-			JPanel aPanel = new JPanel( new BorderLayout() );
-			TitledBorder tborder = BorderFactory.createTitledBorder( indepNames.get(i).toString() );
-			tborder.setTitleJustification( TitledBorder.CENTER );
-			aPanel.setBorder( tborder );
-			aPanel.add( "Center", slider );
-			aPanel.add( "South", textField );
-			
-			// Add the independent panel to the window's grid layout.
-			grid1.add( aPanel );
-		}
-		
-		// Make it so you can tab from on text field to another.
-		for ( int i = 0; i < numDims - 1; ++i )
-			textFields[i].setNextFocusableComponent( textFields[i + 1] );
-		textFields[numDims - 1].setNextFocusableComponent( textFields[0] );
-		
-		// Create a table label.
-		JLabel tableL = new JLabel( theTable.getName() + " = " );
-		
-		// Create a text field that contains the look up value.
-		result = new DecimalField( 0, 10, format );
-		result.setEditable( false );
-		doLookup();
-		
-		JPanel botPanel = new JPanel( new FlowLayout() );
-		botPanel.add( tableL );
-		botPanel.add( result );
-		
-		// Add everything to the window's pane.
-		getContentPane().add( "Center", grid1 );
-		getContentPane().add( "South", botPanel );
-		
-		
-		//  Create a menu bar for this window.
-		JMenuBar menuBar = createMenuBar();
-		this.setJMenuBar(menuBar);
-		
-		//  Size the window.
-		this.pack();
-		
-		//  Position the window so that each new window can be seen.
-		AppUtilities.positionWindow( this, getWidth(), getHeight() );
-	}
+            // Create a text area for this slider.
+            DecimalField textField = new DecimalField(minBP[i], 7, format);
+            textField.addActionListener(textL);
+            textField.addFocusListener(focusL);
+            textField.putClientProperty("dimension", dimension);
+            textFields[i] = textField;
 
-	/**
-	*  Initializes and displays the menus associated with this application.
-	**/
-	private JMenuBar createMenuBar() throws NoSuchMethodException {
-		ResourceBundle resBundle = app.getResourceBundle();
-		
-		//  Create a menu bar.
-		JMenuBar menuBar = new JMenuBar();
-	
-		// Set up the file menu.
-		int row=0;
-		String[][] menuStrings = new String[6][3];
-		menuStrings[row][0] = resBundle.getString("newItemText");
-		menuStrings[row][1] = resBundle.getString("newItemKey");
-		menuStrings[row][2] = "handleNew";
-		++row;
-		menuStrings[row][0] = resBundle.getString("openItemText");
-		menuStrings[row][1] = resBundle.getString("openItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		++row;	//	Blank line
-		menuStrings[row][0] = resBundle.getString("closeItemText");
-		menuStrings[row][1] = resBundle.getString("closeItemKey");
-		menuStrings[row][2] = "handleClose";
-		++row;
-		menuStrings[row][0] = resBundle.getString("saveItemText");
-		menuStrings[row][1] = resBundle.getString("saveItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = resBundle.getString("saveAsItemText");
-		menuStrings[row][1] = null;
-		menuStrings[row][2] = null;
-		
-		JMenu menu = AppUtilities.buildMenu( this, resBundle.getString("fileMenuText"), menuStrings );
-		menuBar.add( menu );
-		
-		//  Add a Quit menu item.
+            // Layout the independent panel.
+            JPanel aPanel = new JPanel(new BorderLayout());
+            TitledBorder tborder = BorderFactory.createTitledBorder(indepNames.get(i).toString());
+            tborder.setTitleJustification(TitledBorder.CENTER);
+            aPanel.setBorder(tborder);
+            aPanel.add(slider, BorderLayout.CENTER);
+            aPanel.add(textField, BorderLayout.SOUTH);
+
+            // Add the independent panel to the window's grid layout.
+            grid1.add(aPanel);
+        }
+
+        // Make it so you can tab from on text field to another.
+        for (int i = 0; i < numDims - 1; ++i) {
+            textFields[i].setNextFocusableComponent(textFields[i + 1]);
+        }
+        textFields[numDims - 1].setNextFocusableComponent(textFields[0]);
+
+        // Create a table label.
+        JLabel tableL = new JLabel(theTable.getName() + " = ");
+
+        // Create a text field that contains the look up value.
+        result = new DecimalField(0, 10, format);
+        result.setEditable(false);
+        doLookup();
+
+        JPanel botPanel = new JPanel(new FlowLayout());
+        botPanel.add(tableL);
+        botPanel.add(result);
+
+        // Add everything to the window's pane.
+        getContentPane().add(grid1, BorderLayout.CENTER);
+        getContentPane().add(botPanel, BorderLayout.SOUTH);
+
+
+        //  Create a menu bar for this window.
+        JMenuBar menuBar = createMenuBar();
+        this.setJMenuBar(menuBar);
+
+        //  Size the window.
+        this.pack();
+
+        //  Position the window so that each new window can be seen.
+        AppUtilities.positionWindow(this, getWidth(), getHeight());
+    }
+
+    /**
+     * Initializes and displays the menus associated with this application.
+     */
+    private JMenuBar createMenuBar() throws NoSuchMethodException {
+        ResourceBundle resBundle = app.getResourceBundle();
+
+        //  Create a menu bar.
+        JMenuBar menuBar = new JMenuBar();
+
+        // Set up the file menu.
+        int row = 0;
+        String[][] menuStrings = new String[6][3];
+        menuStrings[row][0] = resBundle.getString("newItemText");
+        menuStrings[row][1] = resBundle.getString("newItemKey");
+        menuStrings[row][2] = "handleNew";
+        ++row;
+        menuStrings[row][0] = resBundle.getString("openItemText");
+        menuStrings[row][1] = resBundle.getString("openItemKey");
+        menuStrings[row][2] = null;
+        ++row;
+        ++row;	//	Blank line
+        menuStrings[row][0] = resBundle.getString("closeItemText");
+        menuStrings[row][1] = resBundle.getString("closeItemKey");
+        menuStrings[row][2] = "handleClose";
+        ++row;
+        menuStrings[row][0] = resBundle.getString("saveItemText");
+        menuStrings[row][1] = resBundle.getString("saveItemKey");
+        menuStrings[row][2] = null;
+        ++row;
+        menuStrings[row][0] = resBundle.getString("saveAsItemText");
+        menuStrings[row][1] = null;
+        menuStrings[row][2] = null;
+
+        JMenu menu = AppUtilities.buildMenu(this, resBundle.getString("fileMenuText"), menuStrings);
+        menuBar.add(menu);
+
+        //  Add a Quit menu item.
         final MDIApplication guiApp = app.getGUIApplication();
-		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				guiApp.handleQuit(e);
-			}
-		});
-		if (!QuitJMenuItem.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
-			
+        QuitJMenuItem quit = guiApp.getQuitJMenuItem();
+        quit.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                guiApp.handleQuit(e);
+            }
+        });
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(quit);
+        }
 
-		// Set up the edit menu.
-		row=0;
-		menuStrings = new String[6][3];
-		menuStrings[row][0] = resBundle.getString("undoItemText");
-		menuStrings[row][1] = resBundle.getString("undoItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = resBundle.getString("redoItemText");
-		menuStrings[row][1] = null;
-		menuStrings[row][2] = null;
-		++row;
-		++row;	//	Blank line.
-		menuStrings[row][0] = resBundle.getString("cutItemText");
-		menuStrings[row][1] = resBundle.getString("cutItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = resBundle.getString("copyItemText");
-		menuStrings[row][1] = resBundle.getString("copyItemKey");
-		menuStrings[row][2] = null;
-		++row;
-		menuStrings[row][0] = resBundle.getString("pasteItemText");
-		menuStrings[row][1] = resBundle.getString("pasteItemKey");
-		menuStrings[row][2] = null;
-		
-		menu = AppUtilities.buildMenu( this, resBundle.getString("editMenuText"), menuStrings );
-		menuBar.add( menu );
-		
-		//	Create an about menu item.
-		AboutJMenuItem about = guiApp.createAboutMenuItem();
+        // Set up the edit menu.
+        row = 0;
+        menuStrings = new String[6][3];
+        menuStrings[row][0] = resBundle.getString("undoItemText");
+        menuStrings[row][1] = resBundle.getString("undoItemKey");
+        menuStrings[row][2] = null;
+        ++row;
+        menuStrings[row][0] = resBundle.getString("redoItemText");
+        menuStrings[row][1] = null;
+        menuStrings[row][2] = null;
+        ++row;
+        ++row;	//	Blank line.
+        menuStrings[row][0] = resBundle.getString("cutItemText");
+        menuStrings[row][1] = resBundle.getString("cutItemKey");
+        menuStrings[row][2] = null;
+        ++row;
+        menuStrings[row][0] = resBundle.getString("copyItemText");
+        menuStrings[row][1] = resBundle.getString("copyItemKey");
+        menuStrings[row][2] = null;
+        ++row;
+        menuStrings[row][0] = resBundle.getString("pasteItemText");
+        menuStrings[row][1] = resBundle.getString("pasteItemKey");
+        menuStrings[row][2] = null;
 
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!AboutJMenuItem.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu(resBundle.getString("helpMenuText"));
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-		
+        menu = AppUtilities.buildMenu(this, resBundle.getString("editMenuText"), menuStrings);
+        menuBar.add(menu);
 
-		return menuBar;
-	}
+        //	Create an about menu item.
+        AboutJMenuItem about = guiApp.createAboutMenuItem();
 
+        //	Create a "Help" menu for non-MacOS platforms.
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //	Create Help menu.
+            menu = new JMenu(resBundle.getString("helpMenuText"));
+            menuBar.add(menu);
 
-	/**
-	*  Handles the user choosing "New..." from the File menu.
-	*  Creates a new application window instance.
-	**/
-	public void handleNew( ActionEvent event) {
-		app.getGUIApplication().handleNew(event);
-	}
+            //	Add the "About" item to the Help menu.
+            menu.add(about);
+        }
 
-	/**
-	*  Handle the user choosing "Close" from the File menu.  This implementation
-	*  dispatches a "Window Closing" event to this window.
-	**/
-	public void handleClose( ActionEvent event ) {
-		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
-	}
-	
-	/**
-	*  This method actually does the table lookup and stores the
-	*  result in the result text field.
-	**/
-	private void doLookup() {
-		double value = table.lookupValue( _indep );
-		result.setValue( value );
-	}
+        return menuBar;
+    }
 
-	/**
-	*  Handles the user changing the value in a text field.
-	*
-	*  @param  input  The text field that has had it's value changed.
-	**/
-	private void doTextFieldChange( DecimalField input ) {
-		
-		// Find out what dimension this is and what value it has been set to.
-		int i = ((Integer) input.getClientProperty( "dimension" )).intValue();
-		double value = input.getValue();
-		
-		// Validate the user's input.
-		if ( value > maxBP[i] )
-			value = maxBP[i];
-		
-		else {
-			if ( value < minBP[i] )
-				value = minBP[i];
-		}
-		
-		// Update the slider to match the text input.
-		int val = (int) ((value - minBP[i])/(maxBP[i] - minBP[i])*kSliderScale);
-		sliders[i].setValue( val );
-		
-		// Do the table lookup.
-		_indep.set(i, Float64.valueOf(value));			//	_indep[i] = value;
-		doLookup();
-	}
+    /**
+     * Handles the user choosing "New..." from the File menu. Creates a new application
+     * window instance.
+     */
+    public void handleNew(ActionEvent event) {
+        app.getGUIApplication().handleNew(event);
+    }
 
-	/**
-	*  Defines a listener for our sliders that is called whenever the slider
-	*  is changed.
-	**/
-	class SliderListener extends Object implements ChangeListener {
+    /**
+     * Handle the user choosing "Close" from the File menu. This implementation dispatches
+     * a "Window Closing" event to this window.
+     */
+    public void handleClose(ActionEvent event) {
+        this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
+    }
 
-		public void stateChanged( ChangeEvent e ) {
-			JSlider input = (JSlider) e.getSource();
-			
-			// Find out what dimension this is and what value it has been set to.
-			int i = ((Integer) input.getClientProperty( "dimension" )).intValue();
-			int val = input.getValue();
-			
-			// Update the text field to match the slider.
-			double value = (maxBP[i] - minBP[i])*val/kSliderScale + minBP[i];
-			textFields[i].setValue( value );
-			
-			// Do the table lookup.
-			_indep.set(i, Float64.valueOf(value));		//	_indep[i] = value;
-			doLookup();
-		}
-	}
-	
-	/**
-	*  Defines a listener for our text fields that is called whenever the user
-	*  types in a new number and presses enter.
-	**/
-	class TextFieldListener extends Object implements ActionListener {
+    /**
+     * This method actually does the table lookup and stores the result in the result text
+     * field.
+     */
+    private void doLookup() {
+        double value = table.lookupValue(_indep);
+        result.setValue(value);
+    }
 
-		public void actionPerformed( ActionEvent e ) {
-			DecimalField input = (DecimalField) e.getSource();
-			doTextFieldChange( input );
-		}
+    /**
+     * Handles the user changing the value in a text field.
+     *
+     * @param input The text field that has had it's value changed.
+     */
+    private void doTextFieldChange(DecimalField input) {
 
+        // Find out what dimension this is and what value it has been set to.
+        int i = ((Integer) input.getClientProperty("dimension")).intValue();
+        double value = input.getValue();
 
-	}
-	/**
-	*  Defines a listener for our text fields that is called whenever the
-	*  focus changes off a particular text field.
-	**/
-	class TextFieldFocusL extends Object implements FocusListener {
+        // Validate the user's input.
+        if (value > maxBP[i])
+            value = maxBP[i];
+        else {
+            if (value < minBP[i])
+                value = minBP[i];
+        }
 
-		public void focusGained( FocusEvent e ) { }
+        // Update the slider to match the text input.
+        int val = (int) ((value - minBP[i]) / (maxBP[i] - minBP[i]) * kSliderScale);
+        sliders[i].setValue(val);
 
-		public void focusLost( FocusEvent e ) {
-			DecimalField input = (DecimalField) e.getSource();
-			doTextFieldChange( input );
-		}
-	}
+        // Do the table lookup.
+        _indep.set(i, Float64.valueOf(value));			//	_indep[i] = value;
+        doLookup();
+    }
 
+    /**
+     * Defines a listener for our sliders that is called whenever the slider is changed.
+     */
+    private class SliderListener implements ChangeListener {
+
+        @Override
+        public void stateChanged(ChangeEvent e) {
+            JSlider input = (JSlider) e.getSource();
+
+            // Find out what dimension this is and what value it has been set to.
+            int i = ((Integer) input.getClientProperty("dimension")).intValue();
+            int val = input.getValue();
+
+            // Update the text field to match the slider.
+            double value = (maxBP[i] - minBP[i]) * val / kSliderScale + minBP[i];
+            textFields[i].setValue(value);
+
+            // Do the table lookup.
+            _indep.set(i, Float64.valueOf(value));		//	_indep[i] = value;
+            doLookup();
+        }
+    }
+
+    /**
+     * Defines a listener for our text fields that is called whenever the user types in a
+     * new number and presses enter.
+     */
+    private class TextFieldListener implements ActionListener {
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            DecimalField input = (DecimalField) e.getSource();
+            doTextFieldChange(input);
+        }
+    }
+
+    /**
+     * Defines a listener for our text fields that is called whenever the focus changes
+     * off a particular text field.
+     */
+    private class TextFieldFocusL extends FocusAdapter {
+
+        @Override
+        public void focusLost(FocusEvent e) {
+            DecimalField input = (DecimalField) e.getSource();
+            doTextFieldChange(input);
+        }
+    }
 }
-
-
