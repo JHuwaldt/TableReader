@@ -1,62 +1,60 @@
 /*
-*  TableViewWindow -- Window that displays an n-dimensional table in tabular form.
-*
-*  Copyright (C) 2000-2013, Joseph A. Huwaldt
-*
-*  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
-*  This program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
-*/
-import java.text.NumberFormat;
-import java.text.DecimalFormat;
-import java.text.ParseException;
-import java.awt.Dimension;
-import java.awt.Container;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.WindowEvent;
-import java.util.List;
-import javax.swing.*;
-import javax.swing.table.AbstractTableModel;
-import javax.swing.table.TableModel;
-import javax.swing.border.Border;
-import javax.swing.border.EmptyBorder;
-
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.app.AboutJMenuItem;
-
-import javolution.util.FastTable;
-import org.jscience.mathematics.number.Integer64;
+ *  TableViewWindow -- Window that displays an n-dimensional table in tabular form.
+ *
+ *  Copyright (C) 2000-2014, Joseph A. Huwaldt
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
 
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.TableClipboardAdapter;
 import jahuwaldt.swing.DecimalField;
 import jahuwaldt.js.tables.*;
 import jahuwaldt.swing.*;
+import jahuwaldt.util.GeneralFormat;
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.awt.Dimension;
+import java.awt.Container;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.WindowEvent;
 import java.awt.BorderLayout;
 import java.util.ResourceBundle;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableModel;
+import javax.swing.border.Border;
+import javax.swing.border.EmptyBorder;
+import javolution.util.FastTable;
+import net.roydesign.app.QuitJMenuItem;
+import net.roydesign.app.AboutJMenuItem;
+import org.jscience.mathematics.number.Integer64;
 
 
 /**
-*  A window for displaying the contents of an n-dimensional functional
-*  table in tabular (spreadsheet) form.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt  </p>
-*
-*  @author  Joseph A. Huwaldt   Date:  June 27, 2002
-*  @version October 27, 2013
-**/
+ * A window for displaying the contents of an n-dimensional functional table in tabular
+ * (spreadsheet) form.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt    Date: June 27, 2002
+ * @version April 25, 2014
+ */
 public class TableViewWindow extends JFrame {
 
 	//  An adapter that will place our table data on the clipboard in an
@@ -64,8 +62,8 @@ public class TableViewWindow extends JFrame {
 	private TableClipboardAdapter clipboard;
 	
 	//	Number formats used to parse/format text strings.
-	private NumberFormat nfd = (DecimalFormat)NumberFormat.getInstance();
-	private NumberFormat nfi = (DecimalFormat)NumberFormat.getInstance();
+	private NumberFormat nfd = new GeneralFormat();
+	private NumberFormat nfi = new GeneralFormat();
 
 	//	The table to be displayed in this window.
 	private Float64Table table;
@@ -86,7 +84,7 @@ public class TableViewWindow extends JFrame {
 	*
 	*  @param  application Reference to the main application class.
 	*  @param  theTable    The table we want to do a table lookup on.
-	**/
+	*/
 	public TableViewWindow( MainApp application, Float64Table tbl) throws NoSuchMethodException {
 		super( tbl.toString() );
 		
@@ -97,9 +95,6 @@ public class TableViewWindow extends JFrame {
 
 		this.setResizable( true );
 
-        nfi.setMinimumFractionDigits(2);
-		nfd.setMinimumFractionDigits(4);
-        
 		//	Save off the table.
 		this.table = tbl;
 
@@ -159,7 +154,7 @@ public class TableViewWindow extends JFrame {
 
 	/**
 	*  Initializes and displays the menus associated with this application.
-	**/
+	*/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
 		ResourceBundle resBundle = app.getResourceBundle();
 		
@@ -197,6 +192,7 @@ public class TableViewWindow extends JFrame {
         final MDIApplication guiApp = app.getGUIApplication();
 		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				guiApp.handleQuit(e);
 			}
@@ -254,7 +250,7 @@ public class TableViewWindow extends JFrame {
 	/**
 	*  Handles the user choosing "New..." from the File menu.
 	*  Creates a new application window instance.
-	**/
+	*/
 	public void handleNew( ActionEvent event) {
 		app.getGUIApplication().handleNew(event);
 	}
@@ -262,21 +258,21 @@ public class TableViewWindow extends JFrame {
 	/**
 	*  Handle the user choosing "Close" from the File menu.  This implementation
 	*  dispatches a "Window Closing" event to this window.
-	**/
+	*/
 	public void handleClose( ActionEvent event ) {
 		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
 	}
 	
 	/**
 	*  Handles the user choosing "Copy" from the Edit menu.
-	**/
+	*/
 	public void handleCopy( ActionEvent event ) {
 	    clipboard.copy();
 	}
 	
 	/**
 	*  Handles the user choosing "Paste" from the Edit menu.
-	**/
+	*/
 	public void handlePaste( ActionEvent event ) {
 	    try {
 	        clipboard.paste();
@@ -288,13 +284,16 @@ public class TableViewWindow extends JFrame {
     /**
     *  A model for our table that figures out what value to put
     *  in what cell.
-    **/
+    */
 	private class ViewTableModel extends AbstractTableModel {
 	    
         // These methods always need to be implemented.
+        @Override
         public int getColumnCount() { return names.length; }
+        @Override
         public int getRowCount() { return table.size(); }
         
+        @Override
         public Object getValueAt(int row, int col) {
         	String value;
 
@@ -398,7 +397,7 @@ public class TableViewWindow extends JFrame {
 		/**
 		*  Determine the index into the specified independent variable dimension
 		*  that corresponds to the specified row in the table.
-		**/
+		*/
         private int indepPosition(int row, int dimension) {
             int numDim = table.getDimensions();
 			
