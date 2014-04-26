@@ -1,7 +1,7 @@
 /*
 *  SelectPlotDimsDialog  -- Dialog allowing user to select a subset of a list of plot dimension variables.
 *
-*  Copyright (C) 2008-2013, Joseph A. Huwaldt
+*  Copyright (C) 2008-2014, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -19,6 +19,8 @@
 *  Or visit:  http://www.gnu.org/licenses/gpl.html
 */
 
+import jahuwaldt.swing.EscapeJDialog;
+import jahuwaldt.js.tables.Float64Table;
 import java.awt.Frame;
 import java.awt.Container;
 import java.awt.Component;
@@ -43,9 +45,6 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.AbstractTableModel;
 
-import jahuwaldt.swing.EscapeJDialog;
-import jahuwaldt.js.tables.Float64Table;
-
 
 /**
 *  A modal dialog the allows the user to select a subset of all the
@@ -54,8 +53,8 @@ import jahuwaldt.js.tables.Float64Table;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 4, 2008
-*  @version   October 26, 2013
-**/
+*  @version   April 25, 2014
+*/
 public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListener {
 
 	//	The column name at the top of the available dimensions column.
@@ -65,26 +64,26 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	private static final String selColName = "Selected Dimensions ";
 	
 	//	A list of strings that show up as the rows in the available dimensions table.
-	private ArrayList availRowData = new ArrayList();
+	private ArrayList<String> availRowData = new ArrayList();
 
 	/**
 	*  The list of available dimensions (represented by Integers) in the table.
-	**/
-	private List availElements = new ArrayList();
+	*/
+	private List<Integer> availElements = new ArrayList();
 	
 	/**
 	*  The JTable displaying the contents of the "availElements" list that is available.
-	**/
+	*/
 	private JTable availTable;
 
 	/**
 	*  The JTable displaying the elements that the user has selected.  This
 	*  table is only used if multiple selections are possible.
-	**/
+	*/
 	private JTable selectedTable;
 
 	//	A list of the dimensions (represented by Integers) that were selected by the user.
-	private List selectedDims;
+	private List<Integer> selectedDims;
 
 	//	A list of lists of selected elements.
 	private List selRowData = new ArrayList();
@@ -101,14 +100,14 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	*  @param  message A message to display telling the user what to do.
     *  @param  data    A multi-dimensioned table.
 	*  @param  dimOrder The order of the dimensions in the available table.
-    **/
+    */
     public SelectPlotDimsDialog(Frame parent, String title, String message, Float64Table data, int[] dimOrder) {
         super(parent, title, true);
 
 		//	Copy all the dimensions from the table into the table lists.
 		int numDims = data.getDimensions();
 		for (int i=numDims-1; i >= 0; --i) {
-			availElements.add(new Integer(dimOrder[i]));
+			availElements.add(dimOrder[i]);
 			String element = data.getIndepName(dimOrder[i]).toString();
 			availRowData.add(element);
 		}
@@ -120,7 +119,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
 		//	Add instructions at the top.
 		Box topPanel = Box.createHorizontalBox();
-		cp.add("North", topPanel);
+		cp.add(topPanel, BorderLayout.NORTH);
 
 		topPanel.add(Box.createHorizontalStrut(10));
 		JLabel label = new JLabel(message);
@@ -130,7 +129,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
 		//	Create a panel to display in the center.
 		Box centerPanel = Box.createHorizontalBox();
-		cp.add("Center", centerPanel);
+		cp.add(centerPanel, BorderLayout.CENTER);
 
  		 //  Create a list that displays the cases in all the input data sets.
         availTable = new JTable(new AbstractTableModel() {
@@ -269,7 +268,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		box.add(okayBtn);
 
 		box.add(Box.createHorizontalStrut(20));
-		cp.add("South", box);
+		cp.add(box, BorderLayout.SOUTH);
 
 		// Define a window listener that handles closing the window.
 		this.addWindowListener( new WindowAdapter() {
@@ -277,7 +276,6 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 			public  void windowClosing( WindowEvent e ) {
 				handleWindowClosing( e );
 			}
-
 		} );
 
     }
@@ -287,15 +285,15 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	*  This method returns a list object that contains Integer objects representing
 	*  the table dimension that were selected in this dialog.  If the user
 	*  has not clicked on the "OK" button, null is returned.
-	**/
-	public List getSelected() {
+	*/
+	public List<Integer> getSelected() {
 		return selectedDims;
 	}
 
 
 	/**
 	*   Method that creates a button panel containing selection buttons.
-	**/
+	*/
 	private Box createButtonPanel() {
 
 		//	Create selection buttons to run down the center.
@@ -353,7 +351,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
     /**
     *  This method is called when the user clicks on
     *  the "Add" button.
-    **/
+    */
 	private void doAdd() {
 
 		//	Copy the selected elements to the output table.
@@ -361,7 +359,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		int numSelected = selected.length;
 
 		for (int i=0; i < numSelected; ++i) {
-			Integer element = (Integer)availElements.get(selected[i]);
+			Integer element = availElements.get(selected[i]);
 			selElements.add(element);
 			selRowData.add(availTable.getValueAt(selected[i], 0));
 			availElements.remove(selected[i]);
@@ -377,12 +375,12 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
     /**
     *  This method is called when the user clicks on
     *  the "Add All" button.
-    **/
+    */
 	private void doAddAll(  ) {
 
 		int numRows = availTable.getRowCount();
 		for (int i=0; i < numRows; ++i) {
-			Integer element = (Integer)availElements.get(i);
+			Integer element = availElements.get(i);
 			selElements.add(element);
 			selRowData.add(availTable.getValueAt(i, 0));
 		}
@@ -398,7 +396,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
     /**
     *  This method is called when the user clicks on
     *  the "Remove" button.
-    **/
+    */
 	private void doRemove(  ) {
 
 		//	Get a list of all the selected rows in the table.
@@ -408,7 +406,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		for (int i=0; i < numSelected; ++i) {
 			Integer element = (Integer)selElements.get(i);
 			availElements.add(element);
-			availRowData.add(selectedTable.getValueAt(i, 0));
+			availRowData.add((String)selectedTable.getValueAt(i, 0));
 			selElements.remove(selected[i]);
 			selRowData.remove(selected[i]);
 		}
@@ -420,14 +418,14 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
     /**
     *  This method is called when the user clicks on
     *  the "Remove All" button.
-    **/
+    */
 	private void doRemoveAll(  ) {
 
 		int numRows = selectedTable.getRowCount();
 		for (int i=0; i < numRows; ++i) {
 			Integer element = (Integer)selElements.get(i);
 			availElements.add(element);
-			availRowData.add(selectedTable.getValueAt(i, 0));
+			availRowData.add((String)selectedTable.getValueAt(i, 0));
 		}
 
 		selElements.clear();
@@ -440,7 +438,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
 	/**
 	*  Method that returns a list of selected elements.
-	**/
+	*/
 	protected Integer[] getSelectedElements() {
 	
 		Integer[] selList;
@@ -454,7 +452,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 			selList[i] = (Integer)selElements.get(i);
 			
 		for (int i=pos; i < totRows; ++i)
-			selList[i] = (Integer)availElements.get(i - selRows);
+			selList[i] = availElements.get(i - selRows);
 
 		//	Reverse the list.
 		int j=totRows - 1;
@@ -470,7 +468,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
     /**
     *  This method is called when the user clicks on the "OK Button".
-    **/
+    */
 	public void actionPerformed( ActionEvent evt ) {
 
 		//	Get a list of all the selected rows in the table.
@@ -478,7 +476,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 		int numSelected = selected.length;
 
 		//	Add selected cases to the selected data set.
-		selectedDims = new ArrayList();
+		selectedDims = new ArrayList<Integer>();
 		for (int i=0; i < numSelected; ++i)
 			selectedDims.add(selected[i]);
 
@@ -490,7 +488,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 	*  Response to ENTER key pressed goes here.
 	*  This has the same result as clicking on the
 	*  OK or Select button.
-	**/
+	*/
     @Override
 	protected void performEnterAction(KeyEvent e) {
 	    actionPerformed(null);
@@ -498,7 +496,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
     /**
     *  Handles the user clicking on the "close" box.
-    **/
+    */
     public synchronized void handleWindowClosing( WindowEvent e ) {
         performEscapeAction(null);
     }
@@ -506,21 +504,21 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
 	/**
 	*  Method that returns the name to place above the available dimensions column.
-	**/
+	*/
 	protected String getAvailColumnName(int col) {
 		return availColName;
 	}
 
 	/**
 	*  Method that returns the name to place above the selected dimensions column.
-	**/
+	*/
 	protected String getSelColumnName(int col) {
 		return selColName;
 	}
 
 	/**
 	*  Method that resets the minimum column widths.
-	**/
+	*/
 	private static void initColumnWidths(JTable table) {
 		int numColumns = table.getColumnCount();
 		for (int i=0; i < numColumns; ++i) {
