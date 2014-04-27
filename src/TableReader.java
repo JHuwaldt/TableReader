@@ -81,7 +81,7 @@ public class TableReader implements MainApp {
 
         try {
             // Create an instance of our application to get things rolling.
-            TableReader ignore = new TableReader(args);
+            new TableReader(args);
 
         } catch (NoSuchMethodException e) {
             e.printStackTrace();
