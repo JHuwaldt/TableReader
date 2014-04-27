@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.13.1
-Date:  November 27, 2013
+Version:  1.13.2
+Date:  April 27, 2014
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,11 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.2 27-APR-2014
+* Fixed a threading issue that could cause the program to randomly freeze up on some systems (especially Windows).
+* Updated to the latest version of JFreeChart (1.0.17).
+* The program now requires Java 1.6 (Java 6) or later.
+
 Version: 1.13.1 27-NOV-2013
 * Corrected an error with writing OTIS table files that would result in illegal table or independent variable names in some circumstances.  Also corrected an error with reading multiple tables from a single OTIS table file.
 

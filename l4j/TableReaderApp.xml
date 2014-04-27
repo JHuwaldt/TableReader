@@ -15,18 +15,18 @@
   <icon>TableReaderIcon.ico</icon>
   <jre>
     <path></path>
-    <minVersion>1.5.0</minVersion>
+    <minVersion>1.6.0</minVersion>
     <maxVersion></maxVersion>
     <jdkPreference>preferJre</jdkPreference>
     <maxHeapSize>128</maxHeapSize>
   </jre>
   <versionInfo>
-    <fileVersion>1.10.0.0</fileVersion>
-    <txtFileVersion>1.10.0 dev</txtFileVersion>
+    <fileVersion>1.13.2.0</fileVersion>
+    <txtFileVersion>1.13.2 dev</txtFileVersion>
     <fileDescription>Program to read/write functional data tables.</fileDescription>
-    <copyright>2000-2010, Joseph A. Huwaldt</copyright>
-    <productVersion>1.10.0.0</productVersion>
-    <txtProductVersion>1.10.0 dev</txtProductVersion>
+    <copyright>2000-2014, Joseph A. Huwaldt</copyright>
+    <productVersion>1.13.2.0</productVersion>
+    <txtProductVersion>1.13.2 dev</txtProductVersion>
     <productName>Table Reader</productName>
     <companyName></companyName>
     <internalName>Table Reader</internalName>
