@@ -24,7 +24,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 26, 2014
+ * @version September 4, 2014
  */
 public class AppGUI extends MDIApplication {
 
@@ -64,7 +64,7 @@ public class AppGUI extends MDIApplication {
 
             //  Add any other extensions that might be encountered that we should be able to read.
             fnFilter.addExtension("FDHS");
-            fnFilter.addExtension("itd");
+            fnFilter.addExtension("dat");
             fnFilter.addExtension("inp");
         }
         this.setFilenameFilter(fnFilter);
