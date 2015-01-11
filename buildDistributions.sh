@@ -15,7 +15,8 @@ cp dist/TableReader.jar $DEST_DIR/.
 #cp dist/TableReader.exe $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
-mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
+unix2dos -n $DEST_DIR/tmp.txt $DEST_DIR/README.txt
+rm $DEST_DIR/tmp.txt
 svn export file:///Users/jhuwaldt/Programming/Repositories/TableReader/trunk/Sample\ Data $DEST_DIR/Sample\ Data
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
@@ -61,10 +62,10 @@ rm -rf $DEST_DIR &>/dev/null
 mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
-cp -r dist/TableReader.app $DEST_DIR/.
+cp -r dist/TableReader.app $DEST_DIR/Table\ Reader.app
 cp README.txt $DEST_DIR/.
 cp -r dist/TableReader_Windows/Sample\ Data $DEST_DIR/Sample\ Data
-hdiutil create dist/TableReader_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname TableReader -ov 
+hdiutil create dist/TableReader_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname "Table Reader" -ov 
 # hdiutil convert dist/TableReader_tmp.dmg -format UDBZ -o dist/$DEST_FILE_PFX.dmg
 # rm dist/TableReader_tmp.dmg
 
