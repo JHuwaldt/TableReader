@@ -3,18 +3,26 @@ import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.tables.FTReaderFactory;
 import jahuwaldt.js.tables.FTableReader;
+import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.AppUtilities;
-import java.util.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import java.awt.*;
+import java.awt.Frame;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringWriter;
 import java.net.URL;
-import java.awt.event.*;
-import java.io.*;
-import net.roydesign.app.QuitJMenuItem;
+import java.util.ResourceBundle;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.UIManager;
+import javax.swing.event.HyperlinkEvent;
+import javax.swing.event.HyperlinkListener;
 import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
 
 
@@ -24,7 +32,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version September 4, 2014
+ * @version January 10, 2015
  */
 public class AppGUI extends MDIApplication {
 
@@ -34,6 +42,10 @@ public class AppGUI extends MDIApplication {
 
     /**
      * Constructor for our application that displays the GUI.
+     * 
+     * @param resBundle The resource bundle for this application.
+     * @param application A reference to this applications MainApp instance.
+     * @throws java.lang.Exception if anything can not be set up correctly.
      */
     public AppGUI(ResourceBundle resBundle, MainApp application) throws Exception {
 
@@ -86,6 +98,7 @@ public class AppGUI extends MDIApplication {
      *
      * @param event The event that caused this method to be called. May be "null" if this
      * method is called by MDIApplication or one of it's subclasses.
+     * @return A new document window.
      */
     @Override
     public Frame handleNew(ActionEvent event) {
@@ -109,6 +122,8 @@ public class AppGUI extends MDIApplication {
     /**
      * Handles the user choosing "Open" from the File menu. Allows the user to choose an
      * image file to open.
+     * 
+     * @param event The event that caused this method to be called.
      */
     public void handleOpen(ActionEvent event) {
         //  Create a new document window.
@@ -120,6 +135,8 @@ public class AppGUI extends MDIApplication {
 
     /**
      * Create an about menu item for use in this application.
+     * 
+     * @return the about menu for this application.
      */
     @Override
     public AboutJMenuItem createAboutMenuItem() {

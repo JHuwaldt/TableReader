@@ -38,43 +38,43 @@ import org.jfree.chart.ChartPanel;
 import org.jfree.chart.ChartUtilities;
 import org.jfree.chart.JFreeChart;
 
-
 /**
  * An abstract window that displays a plot.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
- * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 24, 2014
+ *
+ * @author Joseph A. Huwaldt, Date: September 3, 2011
+ * @version January 10, 2015
  */
 public abstract class AbstractPlotWindow extends JFrame {
 
-    private static final short fWidth = 1020;					//	Application frame width & height.
+    private static final short fWidth = 1020;   // Application frame width & height.
     private static final short fHeight = 640;
     /**
      * Reference to the main application class.
      */
     protected MainApp _app;
-    
+
     //	The name of the plot.
-    private String _dataName;
-    
+    private final String _dataName;
+
     //	The page format used for printing.
     private PageFormat _pf = null;
-    
+
     //	The panel used to display the chart.
     private ChartPanel _chartPanel;
-    
 
     /**
      * Construct a new AbstractPlotWindow with the given parameters.
      *
      * @param title The title for the window.
-     * @param dataName Name of the data being plotted (possibly the name of the file it
-     * came from).
+     * @param dataName Name of the data being plotted (possibly the name of the
+     * file it came from).
      * @param application Reference to the main application class.
-     * @param prefs The preferences for this application.
+     * @throws java.lang.NoSuchMethodException if there is any problem creating
+     * the window.
      */
+    @SuppressWarnings("LeakingThisInConstructor")
     public AbstractPlotWindow(String title, String dataName, MainApp application) throws NoSuchMethodException {
         super(title);
 
@@ -100,11 +100,11 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Sets the title for this window to the specified string. Also notifies the main
-     * application class so that the "Windows" menu gets updated too.
+     * Sets the title for this window to the specified string. Also notifies the
+     * main application class so that the "Windows" menu gets updated too.
      *
-     * @param title The title to be displayed in the frame's border. A null value is
-     * treated as an empty string, "".
+     * @param title The title to be displayed in the frame's border. A null
+     * value is treated as an empty string, "".
      */
     @Override
     public void setTitle(String title) {
@@ -114,6 +114,8 @@ public abstract class AbstractPlotWindow extends JFrame {
 
     /**
      * Return the name to use for the data in this window.
+     *
+     * @return The name for the data in this window.
      */
     public String getDataName() {
         return _dataName;
@@ -240,43 +242,49 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Method that will build an "Export" menu containing a list of all the objects that
-     * are capable of writing to files.
+     * Method that will build an "Export" menu containing a list of all the
+     * objects that are capable of writing to files.
      *
-     * @param title	The title for the menu that is created.
-     * @returns A JMenu instance containing a list of all the objects that can write to
-     * files in various formats. If there are no appropriate readers available, null is
-     * returned.
+     * @param title The title for the menu that is created.
+     * @return A JMenu instance containing a list of all the objects that can
+     * write to files in various formats. If there are no appropriate readers
+     * available, null is returned.
+     * @throws java.lang.NoSuchMethodException if there is any problem building
+     * the export menu.
      */
     protected abstract JMenu buildExportMenu(String title) throws NoSuchMethodException;
 
     /**
      * Return a reference to the panel used to display the chart (may be
      * <code>null</code> if the chart has not been created yet).
+     *
+     * @return a reference to the chart panel.
      */
     public ChartPanel getChartPanel() {
         return _chartPanel;
     }
 
     /**
-     * Creates a panel that contains the chart of the data and modifies the chart's pop-up
-     * menu to provide custom behavior.
+     * Creates a panel that contains the chart of the data and modifies the
+     * chart's pop-up menu to provide custom behavior.
      *
      * @param chart The chart to add to the chart panel.
-     * @param target The object that receives the action events. Must have the following
-     * methods defined: "handlePrint(ActionEvent e)", "handlePageSetup(ActionEvent e)",
-     * "handleSaveAsPNG(ActionEvent e)", and "handleSaveAsSVG(ActionEvent e)".
+     * @param target The object that receives the action events. Must have the
+     * following methods defined: "handlePrint(ActionEvent e)",
+     * "handlePageSetup(ActionEvent e)", "handleSaveAsPNG(ActionEvent e)", and
+     * "handleSaveAsSVG(ActionEvent e)".
+     * @throws java.lang.NoSuchMethodException if there is any problem creating
+     * the chart panel.
      * @see getChartPanel
      */
     protected void createChartPanel(JFreeChart chart, Object target) throws NoSuchMethodException {
 
         _chartPanel = new ChartPanel(chart);
         _chartPanel.setMouseZoomable(true);
-        _chartPanel.setFillZoomRectangle(false);	//	Use an outline (performance issues on Windows with filled rectangle).
+        _chartPanel.setFillZoomRectangle(false);    // Use an outline (performance issues on Windows with filled rectangle).
         _chartPanel.setHorizontalAxisTrace(false);
         _chartPanel.setVerticalAxisTrace(false);
         _chartPanel.setPreferredSize(new Dimension(640, 480));
-
 
         //	Modify the chart panel's pop-up menu.
         JPopupMenu chartMenu = _chartPanel.getPopupMenu();
@@ -301,7 +309,6 @@ public abstract class AbstractPlotWindow extends JFrame {
         item.setEnabled(true);
         chartMenu.add(item, 5);
 
-
         //	Replace the default Save As... item with our own implementation.
         chartMenu.remove(3);
 
@@ -325,24 +332,31 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Handles the user choosing "New..." from the File menu. Creates a new application
-     * window instance.
+     * Handles the user choosing "New..." from the File menu. Creates a new
+     * application window instance.
+     *
+     * @param event The action event that caused this method to be called.
      */
     public void handleNew(ActionEvent event) {
         _app.getGUIApplication().handleNew(event);
     }
 
     /**
-     * Handle the user choosing "Close" from the File menu. This implementation dispatches
-     * a "Window Closing" event to this window.
+     * Handle the user choosing "Close" from the File menu. This implementation
+     * dispatches a "Window Closing" event to this window.
+     *
+     * @param event The action event that caused this method to be called.
      */
     public void handleClose(ActionEvent event) {
         this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
     }
 
     /**
-     * Handle the user choosing "Save As PNG..." from the File menu. Saves the currently
-     * displayed plot as a PNG format image file.
+     * Handle the user choosing "Save As PNG..." from the File menu. Saves the
+     * currently displayed plot as a PNG format image file.
+     *
+     * @param event The action event that caused this method to be called.
+     * Ignored.
      */
     public void handleSaveAsPNG(ActionEvent event) {
         try {
@@ -368,8 +382,11 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Handle the user choosing "Save As SVG..." from the File menu. Saves the currently
-     * displayed plot as an SVG format file.
+     * Handle the user choosing "Save As SVG..." from the File menu. Saves the
+     * currently displayed plot as an SVG format file.
+     *
+     * @param event The action event that caused this method to be called.
+     * Ignored.
      */
     public void handleSaveAsSVG(ActionEvent event) {
         try {
@@ -395,8 +412,11 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Handle the user choosing "Page Setup..." from the File menu. Displays a Page Setup
-     * dialog allowing the user to change the page settings.
+     * Handle the user choosing "Page Setup..." from the File menu. Displays a
+     * Page Setup dialog allowing the user to change the page settings.
+     *
+     * @param event The action event that caused this method to be called.
+     * Ignored.
      */
     public void handlePageSetup(ActionEvent event) {
         PrinterJob job = PrinterJob.getPrinterJob();
@@ -406,8 +426,11 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Handle the user choosing "Print" from the File menu. Prints the currently displayed
-     * plot.
+     * Handle the user choosing "Print" from the File menu. Prints the currently
+     * displayed plot.
+     *
+     * @param event The action event that caused this method to be called.
+     * Ignored.
      */
     public void handlePrint(ActionEvent event) {
         PrinterJob job = PrinterJob.getPrinterJob();
@@ -429,8 +452,9 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Handle the user choosing "Save As PNG..." from the File menu. This asks the user
-     * for input and then saves the file. This method throws all exceptions.
+     * Handle the user choosing "Save As PNG..." from the File menu. This asks
+     * the user for input and then saves the file. This method throws all
+     * exceptions.
      *
      * @return true if the user cancels, false if the file was saved.
      */
@@ -468,8 +492,9 @@ public abstract class AbstractPlotWindow extends JFrame {
     }
 
     /**
-     * Handle the user choosing "Save As SVG..." from the File menu. This asks the user
-     * for input and then saves the file. This method throws all exceptions.
+     * Handle the user choosing "Save As SVG..." from the File menu. This asks
+     * the user for input and then saves the file. This method throws all
+     * exceptions.
      *
      * @return true if the user cancels, false if the file was saved.
      */
@@ -518,13 +543,15 @@ public abstract class AbstractPlotWindow extends JFrame {
      * Write .svg file based on provided JFreeChart.
      *
      * @param aChart Chart to be written out as SVG.
-     * @param an OutputStream to a file that will hold SVG XML.
+     * @param outputStream An OutputStream to a file that will hold the SVG XML.
      * @param aWidth Width of image.
      * @param aHeight Height of image.
+     * @throws java.io.IOException if there is any problem writing out the SVG
+     * file.
      */
     public void saveChartAsSVG(JFreeChart aChart, OutputStream outputStream, int aWidth, int aHeight) throws IOException {
 
-        // use reflection to get the SVG string
+        // Use reflection to get the SVG string
         String svg = generateSVG(aChart, getWidth(), getHeight());
         if (svg == null)
             throw new IOException("Problem with creating the SVG plot.");
@@ -538,19 +565,19 @@ public abstract class AbstractPlotWindow extends JFrame {
 
     /**
      * Generates a string containing a rendering of the chart in SVG format.
-     * This feature is only supported if the JFreeSVG library is included on 
-     * the classpath.
-     * 
-     * @return A string containing an SVG element for the current chart, or 
-     *     <code>null</code> if there is a problem with the method invocation
-     *     by reflection.
+     * This feature is only supported if the JFreeSVG library is included on the
+     * classpath.
+     *
+     * @return A string containing an SVG element for the current chart, or
+     * <code>null</code> if there is a problem with the method invocation by
+     * reflection.
      */
     private static String generateSVG(JFreeChart chart, int width, int height) {
         Graphics2D g2 = createSVGGraphics2D(width, height);
         if (g2 == null) {
             throw new IllegalStateException("The JFreeSVG library could not be found.");
         }
-        // we suppress shadow generation, because SVG is a vector format and
+        // We suppress shadow generation, because SVG is a vector format and
         // the shadow effect is applied via bitmap effects...
         g2.setRenderingHint(JFreeChart.KEY_SUPPRESS_SHADOW_GENERATION, true);
         String svg = null;
@@ -558,7 +585,7 @@ public abstract class AbstractPlotWindow extends JFrame {
         chart.draw(g2, drawArea);
         try {
             Method m = g2.getClass().getMethod("getSVGElement");
-            svg = (String) m.invoke(g2);
+            svg = (String)m.invoke(g2);
         } catch (NoSuchMethodException e) {
             // null will be returned
         } catch (SecurityException e) {
@@ -570,6 +597,7 @@ public abstract class AbstractPlotWindow extends JFrame {
         } catch (InvocationTargetException e) {
             // null will be returned
         }
+
         return svg;
     }
 
@@ -577,7 +605,7 @@ public abstract class AbstractPlotWindow extends JFrame {
         try {
             Class svgGraphics2d = Class.forName("org.jfree.graphics2d.svg.SVGGraphics2D");
             Constructor ctor = svgGraphics2d.getConstructor(int.class, int.class);
-            return (Graphics2D) ctor.newInstance(w, h);
+            return (Graphics2D)ctor.newInstance(w, h);
         } catch (ClassNotFoundException ex) {
             return null;
         } catch (NoSuchMethodException ex) {
@@ -594,10 +622,13 @@ public abstract class AbstractPlotWindow extends JFrame {
             return null;
         }
     }
-    
+
     /**
-     * Handle the user choosing "Copy" from the Edit menu. Copies the currently displayed
-     * plot as an image to the clipboard.
+     * Handle the user choosing "Copy" from the Edit menu. Copies the currently
+     * displayed plot as an image to the clipboard.
+     *
+     * @param event The action event that caused this method to be called.
+     * Ignored.
      */
     public void handleCopy(ActionEvent event) {
 

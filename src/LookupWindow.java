@@ -1,13 +1,13 @@
 /*
  *  LookupWindow -- Window that allows the user to do table lookups.
  *
- *  Copyright (C) 2000-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2015, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
  *  as published by the Free Software Foundation; either version 2
  *  of the License, or (at your option) any later version.
- *  
+ *
  *  This program is distributed in the hope that it will be useful,
  *  but WITHOUT ANY WARRANTY; without even the implied warranty of
  *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
@@ -19,81 +19,95 @@
  *  Or visit:  http://www.gnu.org/licenses/gpl.html
  */
 
+import jahuwaldt.js.tables.Float64Table;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.DecimalField;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
-import jahuwaldt.js.tables.*;
-import java.awt.GridLayout;
 import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.FlowLayout;
-import java.awt.event.ActionListener;
+import java.awt.FocusTraversalPolicy;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.WindowEvent;
-import javax.swing.*;
-import javax.swing.event.ChangeListener;
-import javax.swing.event.ChangeEvent;
-import javax.swing.border.TitledBorder;
-import java.util.List;
-import java.util.Hashtable;
-import java.util.ResourceBundle;
-import java.text.NumberFormat;
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Hashtable;
+import java.util.List;
+import java.util.ResourceBundle;
+import javax.swing.BorderFactory;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+import javax.swing.WindowConstants;
+import javax.swing.border.TitledBorder;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import javolution.text.Text;
 import javolution.util.FastTable;
-import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.vector.Float64Vector;
 
 /**
  * An application window for the application TableReader that displays a set of sliders
  * and text fields for doing table lookups on a selected table.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
+ *
  * @author Joseph A. Huwaldt Date: February 24, 2000
- * @version April 25, 2014
+ * @version January 11, 2015
  */
 public class LookupWindow extends JFrame {
 
     // The resolution of the slider scale.
     private static final int kSliderScale = (Integer.MAX_VALUE) / 100;
-    
+
     // The tick mark increment for the slider scale.
     private static final int kTickSpacing = kSliderScale / 10;
-    
+
     // A copy of the table we are doing a lookup for.
-    private Float64Table table;
-    
+    private final Float64Table table;
+
     // The minimum and maximum breakpoints for the table.
-    private double[] minBP;
-    private double[] maxBP;
-    
+    private final double[] minBP;
+    private final double[] maxBP;
+
     // The independent variables we want to do a look up for.
-    private List<Float64> _indep;
-    
+    private final List<Float64> _indep;
+
     // A copy of the sliders used in this window, one for each dimension.
-    private JSlider[] sliders;
-    
+    private final JSlider[] sliders;
+
     // A copy of the text fields used by this window, one for each dimension.
-    private DecimalField[] textFields;
-    
+    private final DecimalField[] textFields;
+
     // The text field that holds the result of the lookup.
-    private DecimalField result;
-    
+    private final DecimalField result;
+
     //  Reference to the main application class.
-    private MainApp app;
-    
+    private final MainApp app;
 
     /**
-     * Creates a new instance of a table lookup window using the specified table.
+     * Creates a new instance of a table lookup window using the specified
+     * table.
      *
      * @param application Reference to the main application class.
      * @param theTable The table we want to do a table lookup on.
+     * @throws java.lang.NoSuchMethodException if there is a problem creating
+     * this window.
      */
+    @SuppressWarnings("LeakingThisInConstructor")
     public LookupWindow(MainApp application, Float64Table theTable) throws NoSuchMethodException {
         super("Lookup for " + theTable.getName());
 
@@ -124,7 +138,7 @@ public class LookupWindow extends JFrame {
         TextFieldFocusL focusL = new TextFieldFocusL();
 
         // Define the format we are going to use for the text fields.
-        DecimalFormat format = (DecimalFormat) NumberFormat.getNumberInstance();
+        DecimalFormat format = (DecimalFormat)NumberFormat.getNumberInstance();
         format.setMaximumFractionDigits(5);
         format.setMinimumFractionDigits(1);
 
@@ -146,13 +160,13 @@ public class LookupWindow extends JFrame {
             slider.addChangeListener(sliderL);
             slider.setMajorTickSpacing(kTickSpacing);
             slider.setPaintTicks(true);
-            Integer dimension = new Integer(i);
-            slider.putClientProperty("dimension", dimension);
+            slider.putClientProperty("dimension", i);
 
             //Create labels for the top and bottom of the slider.
+            @SuppressWarnings("UseOfObsoleteCollectionType")
             Hashtable labelTable = new Hashtable();
-            labelTable.put(new Integer(0), new JLabel(Double.toString(minBP[i])));
-            labelTable.put(new Integer(kSliderScale),
+            labelTable.put(0, new JLabel(Double.toString(minBP[i])));
+            labelTable.put(kSliderScale,
                     new JLabel(Double.toString(maxBP[i])));
             slider.setLabelTable(labelTable);
             slider.setPaintLabels(true);
@@ -163,7 +177,7 @@ public class LookupWindow extends JFrame {
             DecimalField textField = new DecimalField(minBP[i], 7, format);
             textField.addActionListener(textL);
             textField.addFocusListener(focusL);
-            textField.putClientProperty("dimension", dimension);
+            textField.putClientProperty("dimension", i);
             textFields[i] = textField;
 
             // Layout the independent panel.
@@ -179,10 +193,11 @@ public class LookupWindow extends JFrame {
         }
 
         // Make it so you can tab from on text field to another.
-        for (int i = 0; i < numDims - 1; ++i) {
-            textFields[i].setNextFocusableComponent(textFields[i + 1]);
+        List<Component> order = new ArrayList<Component>();
+        for (int i = 0; i < numDims; ++i) {
+            order.add(textFields[i]);
         }
-        textFields[numDims - 1].setNextFocusableComponent(textFields[0]);
+        this.setFocusTraversalPolicy(new OrderedFocusTraversalPolicy(order));
 
         // Create a table label.
         JLabel tableL = new JLabel(theTable.getName() + " = ");
@@ -200,7 +215,6 @@ public class LookupWindow extends JFrame {
         getContentPane().add(grid1, BorderLayout.CENTER);
         getContentPane().add(botPanel, BorderLayout.SOUTH);
 
-
         //  Create a menu bar for this window.
         JMenuBar menuBar = createMenuBar();
         this.setJMenuBar(menuBar);
@@ -210,6 +224,50 @@ public class LookupWindow extends JFrame {
 
         //  Position the window so that each new window can be seen.
         AppUtilities.positionWindow(this, getWidth(), getHeight());
+    }
+    
+    /**
+     * A FocusTraversalPolicy that cycles through a supplied list of Component
+     * objects.
+     */
+    public static class OrderedFocusTraversalPolicy
+            extends FocusTraversalPolicy {
+        private final List<Component> order;
+        
+        public OrderedFocusTraversalPolicy(List<Component> order) {
+            this.order = new ArrayList<Component>(order.size());
+            this.order.addAll(order);
+        }
+
+        @Override
+        public Component getComponentAfter(Container focusCycleRoot, Component aComponent) {
+            int idx = (order.indexOf(aComponent) + 1) % order.size();
+            return order.get(idx);
+        }
+        
+        @Override
+        public Component getComponentBefore(Container focusCycleRoot, Component aComponent) {
+            int idx = order.indexOf(aComponent) - 1;
+            if (idx < 0) {
+                idx = order.size() - 1;
+            }
+            return order.get(idx);
+        }
+        
+        @Override
+        public Component getDefaultComponent(Container focusCycleRoot) {
+            return order.get(0);
+        }
+        
+        @Override
+        public Component getLastComponent(Container focusCycleRoot) {
+            return order.get(order.size() - 1);
+        }
+        
+        @Override
+        public Component getFirstComponent(Container focusCycleRoot) {
+            return order.get(0);
+        }
     }
 
     /**
@@ -306,24 +364,28 @@ public class LookupWindow extends JFrame {
     }
 
     /**
-     * Handles the user choosing "New..." from the File menu. Creates a new application
-     * window instance.
+     * Handles the user choosing "New..." from the File menu. Creates a new
+     * application window instance.
+     *
+     * @param event The action event that caused this method to be called.
      */
     public void handleNew(ActionEvent event) {
         app.getGUIApplication().handleNew(event);
     }
 
     /**
-     * Handle the user choosing "Close" from the File menu. This implementation dispatches
-     * a "Window Closing" event to this window.
+     * Handle the user choosing "Close" from the File menu. This implementation
+     * dispatches a "Window Closing" event to this window.
+     *
+     * @param event The action event that caused this method to be called.
      */
     public void handleClose(ActionEvent event) {
         this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
     }
 
     /**
-     * This method actually does the table lookup and stores the result in the result text
-     * field.
+     * This method actually does the table lookup and stores the result in the
+     * result text field.
      */
     private void doLookup() {
         double value = table.lookupValue(_indep);
@@ -338,7 +400,7 @@ public class LookupWindow extends JFrame {
     private void doTextFieldChange(DecimalField input) {
 
         // Find out what dimension this is and what value it has been set to.
-        int i = ((Integer) input.getClientProperty("dimension")).intValue();
+        int i = ((Integer)input.getClientProperty("dimension"));
         double value = input.getValue();
 
         // Validate the user's input.
@@ -350,25 +412,26 @@ public class LookupWindow extends JFrame {
         }
 
         // Update the slider to match the text input.
-        int val = (int) ((value - minBP[i]) / (maxBP[i] - minBP[i]) * kSliderScale);
+        int val = (int)((value - minBP[i]) / (maxBP[i] - minBP[i]) * kSliderScale);
         sliders[i].setValue(val);
 
         // Do the table lookup.
-        _indep.set(i, Float64.valueOf(value));			//	_indep[i] = value;
+        _indep.set(i, Float64.valueOf(value));      // _indep[i] = value;
         doLookup();
     }
 
     /**
-     * Defines a listener for our sliders that is called whenever the slider is changed.
+     * Defines a listener for our sliders that is called whenever the slider is
+     * changed.
      */
     private class SliderListener implements ChangeListener {
 
         @Override
         public void stateChanged(ChangeEvent e) {
-            JSlider input = (JSlider) e.getSource();
+            JSlider input = (JSlider)e.getSource();
 
             // Find out what dimension this is and what value it has been set to.
-            int i = ((Integer) input.getClientProperty("dimension")).intValue();
+            int i = ((Integer)input.getClientProperty("dimension"));
             int val = input.getValue();
 
             // Update the text field to match the slider.
@@ -376,33 +439,33 @@ public class LookupWindow extends JFrame {
             textFields[i].setValue(value);
 
             // Do the table lookup.
-            _indep.set(i, Float64.valueOf(value));		//	_indep[i] = value;
+            _indep.set(i, Float64.valueOf(value));      // _indep[i] = value;
             doLookup();
         }
     }
 
     /**
-     * Defines a listener for our text fields that is called whenever the user types in a
-     * new number and presses enter.
+     * Defines a listener for our text fields that is called whenever the user
+     * types in a new number and presses enter.
      */
     private class TextFieldListener implements ActionListener {
 
         @Override
         public void actionPerformed(ActionEvent e) {
-            DecimalField input = (DecimalField) e.getSource();
+            DecimalField input = (DecimalField)e.getSource();
             doTextFieldChange(input);
         }
     }
 
     /**
-     * Defines a listener for our text fields that is called whenever the focus changes
-     * off a particular text field.
+     * Defines a listener for our text fields that is called whenever the focus
+     * changes off a particular text field.
      */
     private class TextFieldFocusL extends FocusAdapter {
 
         @Override
         public void focusLost(FocusEvent e) {
-            DecimalField input = (DecimalField) e.getSource();
+            DecimalField input = (DecimalField)e.getSource();
             doTextFieldChange(input);
         }
     }

@@ -1,7 +1,7 @@
 /*
  *  TableReader  -- A Java Application for reading, viewing, and writing out functional tables.
  *
- *  Copyright (C) 2000-2014, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2015, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -19,15 +19,15 @@
  *  Or visit:  http://www.gnu.org/licenses/gpl.html
  */
 
-import java.io.File;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Locale;
-import java.util.ResourceBundle;
-import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.Preferences;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 /**
  * An application that can read, view, and write out a number of different functional
@@ -36,7 +36,7 @@ import jahuwaldt.swing.Preferences;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: February 19, 2000
- * @version April 25, 2014
+ * @version January 10, 2015
  */
 public class TableReader implements MainApp {
 
@@ -59,6 +59,8 @@ public class TableReader implements MainApp {
     //-----------------------------------------------------------------------------------
     /**
      * Entry point for this application. This is where it starts up from.
+     * 
+     * @param args Command line arguments.
      */
     public static void main(final String[] args) {
 
@@ -81,7 +83,7 @@ public class TableReader implements MainApp {
 
         try {
             // Create an instance of our application to get things rolling.
-            new TableReader(args);
+            TableReader instance = new TableReader(args);
 
         } catch (NoSuchMethodException e) {
             e.printStackTrace();
@@ -99,8 +101,13 @@ public class TableReader implements MainApp {
     }
 
     /**
-     * Construct a new TableReader application and open and empty window.
+     * Construct a new TableReader application open and empty window.
+     * 
+     * @param args Command line arguments.
+     * @throws java.lang.NoSuchMethodException if there is any problem starting
+     * up the program.
      */
+    @SuppressWarnings("LeakingThisInConstructor")
     public TableReader(String[] args) throws NoSuchMethodException, Exception {
 
         guiApp = new AppGUI(RESBUNDLE, this);
@@ -234,6 +241,8 @@ public class TableReader implements MainApp {
     /**
      * Returns the resource bundle stored with this application. If no resource bundle has
      * been stored, then null is returned.
+     * 
+     * @return The resource bundle for this program.
      */
     @Override
     public final ResourceBundle getResourceBundle() {
@@ -243,6 +252,8 @@ public class TableReader implements MainApp {
     /**
      * Return a reference to this program's GUI application or null if we are running in
      * batch mode.
+     * 
+     * @return The GUI application instance for this program.
      */
     @Override
     public final MDIApplication getGUIApplication() {
@@ -251,6 +262,8 @@ public class TableReader implements MainApp {
 
     /**
      * Return a reference to the user preferences for this application.
+     * 
+     * @return The preferences for this program.
      */
     @Override
     public final Preferences getPreferences() {

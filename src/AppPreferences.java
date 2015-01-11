@@ -10,7 +10,7 @@ import java.util.prefs.Preferences;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: October 27, 2013
- * @version April 25, 2014
+ * @version January 10, 2015
  */
 public class AppPreferences implements jahuwaldt.swing.Preferences {
 
@@ -37,6 +37,8 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     /**
      * Returns the file options to the parent of the last referenced file. Returns null if
      * no last options could be found.
+     * 
+     * @return The last path that the user opened or saved a file from/to.
      */
     @Override
     public String getLastPath() {
@@ -46,6 +48,8 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
     /**
      * Set the last file options referenced by the user. This is the options to the last
      * parent of the last referenced file.
+     * 
+     * @param path The path to be stored.
      */
     @Override
     public void setLastPath(String path) {
@@ -59,6 +63,7 @@ public class AppPreferences implements jahuwaldt.swing.Preferences {
      * Return the preference with the specified key String.
      *
      * @param key The key String identifying the preference to be retrieved.
+     * @return The preference that has the specified key.
      */
     @Override
     public String get(String key) {
