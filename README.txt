@@ -1,7 +1,7 @@
 README for:  Table Reader
-Written by:  Joseph A. Huwaldt <jhuwaldt@me.com>
-Version:  1.13.2
-Date:  April 27, 2014
+Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Version:  1.13.3
+Date:  January 11, 2015
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,12 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.3 11-JAN-2015
+* Changed default OTIS file extension from "dat" to "itd".
+* Fixed a bug that prevented the program from running with newer versions of Java on MacOS X.
+* Removed some use of deprecated code.
+* Cleaned up code formatting and documentation.
+
 Version: 1.13.2 27-APR-2014
 * Fixed a threading issue that could cause the program to randomly freeze up on some systems (especially Windows).
 * Updated to the latest version of JFreeChart (1.0.17).
@@ -140,4 +146,4 @@ Feel free to contact me if you have any problems or questions about this program
 Ad astra,
 
 Joseph A. Huwaldt
-jhuwaldt@me.com
+jhuwaldt@mac.com
