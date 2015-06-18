@@ -41,7 +41,7 @@
 
 	<target name="jar" depends="compile" description="Build jar">
 		<mkdir dir="${jars}"/>
-		<jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest">
+		<jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest" duplicate="preserve">
 			<!-- Inject resources -->
 			<fileset dir="${resources}/"
 				excludes="${resources}/Manifest"
@@ -111,6 +111,12 @@
 	
 	<!-- Install target, for building the actual product -->
 	<target name="install" description="Create application" depends="package,exe">
+		<!-- Copy jar file to the application directory -->
+		<copy toDir="${dist}">
+			<fileset dir="${jars}">
+				<include name="*.jar"/>
+			</fileset>			
+		</copy>
 	</target>
 
     <target name="run" depends="install" description="Run the double-clickable application">
@@ -122,8 +128,11 @@
     
     <target name="clean" description="Remove build and dist directories">
 		<delete dir="${bin}"/>
+		<delete dir="${jars}"/>
+		<delete dir="${dist}/${ant.project.name}.app"/>
+		<delete file="${dist}/${ant.project.name}.exe"/>
 		<delete includeemptydirs="true">
-			<fileset dir="${jars}" includes="**/*" />
+			<fileset dir="${dist}" includes="*.jar" />
 		</delete>
 	</target>
 </project>
