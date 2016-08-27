@@ -1,7 +1,7 @@
 /*
 *   POST2TableReader -- A class that can read and write POST II table (*.dat) multi-table files.
 *
-*   Copyright (C) 2009-2012 by Joseph A. Huwaldt
+*   Copyright (C) 2009-2016, by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -18,19 +18,19 @@
 *  along with this program; if not, write to the Free Software
 *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 *  Or visit:  http://www.gnu.org/licenses/lgpl.html
-**/
+*/
 package jahuwaldt.js.tables;
 
 import java.io.*;
-import static java.io.StreamTokenizer.*;
-import java.util.List;
-import java.util.Date;
+import static java.io.StreamTokenizer.TT_EOF;
+import static java.io.StreamTokenizer.TT_NUMBER;
+import static java.io.StreamTokenizer.TT_WORD;
 import java.text.DateFormat;
-
+import java.util.Date;
+import java.util.List;
 import javolution.text.Text;
-import javolution.util.FastTable;
 import javolution.util.FastMap;
-
+import javolution.util.FastTable;
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
@@ -43,11 +43,11 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  store aerodynamic and propulsion data among other things.  See
 *  POST II documentation for more information.
 *
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
+*  <p>  Modified by:  Joseph A. Huwaldt </p>
 *
-*  @author    Joseph A. Huwaldt    Date:  September 7, 2008
-*  @version   May 28, 2012
-**/
+*  @author    Joseph A. Huwaldt,    Date:  September 7, 2008
+*  @version   April 3, 2016
+*/
 public class POST2TableReader implements FTableReader {
 
 	//	Debug flag.
@@ -70,7 +70,8 @@ public class POST2TableReader implements FTableReader {
 	/**
 	*  Returns a string representation of the object.  This will return a brief
 	*  description of the format read by this reader.
-	**/
+	*/
+    @Override
 	public String toString() {
 		return kDescription;
 	}
@@ -78,7 +79,9 @@ public class POST2TableReader implements FTableReader {
 	/**
 	*  Returns the preferred file extension (not including the ".") for files of
 	*  this reader's type.
-	**/
+     * @return The preferred file extension for this translator.
+	*/
+    @Override
 	public String getExtension() {
 		return kExtension;
 	}
@@ -94,7 +97,9 @@ public class POST2TableReader implements FTableReader {
 	*                 exception).
 	*  @return FTableReader.NO if the file is not recognized at all or FTableReader.YES if the
 	*          file appears to contain POST tables.
-	**/
+     * @throws java.io.IOException if there was a problem reading form the file.
+	*/
+    @Override
 	public int canReadData(String name, BufferedInputStream input) throws IOException {
 		
 		//	Mark the current position in the input stream so that we can return to it.
@@ -131,7 +136,9 @@ public class POST2TableReader implements FTableReader {
 	
 	/**
 	*  Returns true.  This class can write data to an POST II table file.
-	**/
+     * @return Always returns true.
+	*/
+    @Override
 	public boolean canWriteData() {
 		return true;
 	}
@@ -141,7 +148,8 @@ public class POST2TableReader implements FTableReader {
 	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
-	**/
+	*/
+    @Override
 	public int compareTo(FTableReader o) {
 		return this.toString().compareTo(o.toString());
 	}
@@ -155,7 +163,8 @@ public class POST2TableReader implements FTableReader {
 	*  @return An {@link FTableList} object that contains the data read
 	*          in from the specified stream.
 	*  @throws IOException If there is a problem reading the specified stream.
-	**/
+	*/
+    @Override
 	public FTableList read(InputStream input) throws IOException {
 		
 		// Create a reader to translate the input stream.
@@ -185,7 +194,8 @@ public class POST2TableReader implements FTableReader {
 	*  @param   output  The output stream to which the data is to be written.
 	*  @param   tables  The list of <code>Float64Table</code> objects to be written out.
 	*  @throws IOException If there is a problem writing to the specified stream.
-	**/
+	*/
+    @Override
 	public void write( OutputStream output, FTableList tables ) throws IOException {
 		if (tables == null || tables.size() < 1)	return;
 		
@@ -218,7 +228,7 @@ public class POST2TableReader implements FTableReader {
 	*
 	*  @param  tokenizer  The tokenizer for the stream.
 	*  @return A table database containing the tables read in from the file.
-	**/
+	*/
 	private static FTableList readStream( StreamTokenizer tokenizer ) throws IOException {
 		
 		// Create an empty table database.
@@ -326,7 +336,7 @@ public class POST2TableReader implements FTableReader {
 			
 			//	Read until an exception occurs (until we get something that is not a number).
 			while (true) {
-				double xx = 0;
+				double xx;
 				
 				//	Read in the X value.
 				try {
@@ -412,7 +422,7 @@ public class POST2TableReader implements FTableReader {
 	*  @param indep		The independent position vector being built up.
 	*  @param tblYs		The table Y values: key = subTblNum, value = list of Y values.
 	*  @param table		The table being filled out.
-	**/
+	*/
 	private static void rConvertData(int numDims, int dim, int subTblNum, FastTable<Integer64> indep,
 										FastMap<Integer,FastTable<Double>> tblYs, Float64Table table ) {
 		
@@ -423,7 +433,7 @@ public class POST2TableReader implements FTableReader {
 			FastTable<Double> yValues = tblYs.get(subTblNum);
 			for (Double value : yValues) {
 				indep.set(numDims-1, Integer64.valueOf(count));		//	indep[numDims-1] = count;
-				table.set( indep, value.doubleValue() );
+				table.set(indep, value);
 				++count;
 			}
 			
@@ -444,11 +454,11 @@ public class POST2TableReader implements FTableReader {
 	
 	/**
 	*  Convert a list of Double values to a Float64Vector.
-	**/
+	*/
 	private static Float64Vector convertDoubles2Float64s(List<Double> list) {
 		FastTable<Float64> values = FastTable.newInstance();
 		for (Double value : list) 
-			values.add(Float64.valueOf(value.doubleValue()));
+			values.add(Float64.valueOf(value));
 		
 		Float64Vector vector = Float64Vector.valueOf(values);
 		FastTable.recycle(values);
@@ -459,19 +469,24 @@ public class POST2TableReader implements FTableReader {
 	*  Method that reads input from the the specified stream expecting the 1st non-comment line to be a
 	*  line with table related key words on it ("monovar", or "multisub" or "multi" following an equal sign).
 	*  If a table header is found, it is returned, otherwise <code>null</code> is returned.
-	**/
+	*/
 	private Text findHeaderLine(LineNumberReader reader) throws IOException {
 		
 		Text aLine = readLineNoComments(reader);
-		if (aLine == null)	return null;
-		int pos = aLine.indexOf("=");
-		if ( pos > 0) {
-			//	Does the line contain any of our table related key words?
-			++pos;
-			if (aLine.indexOf("monovar", pos) > 0 || aLine.indexOf("multi", pos) > 0)
-				return aLine.trim();
-		}
-		
+        while (aLine != null) {
+            Text aLineLC = aLine.toLowerCase();
+            int pos = aLine.indexOf("=");
+            if (pos > 0) {
+                //	Does the line contain any of our table related key words?
+                ++pos;
+                if (aLineLC.indexOf("monovar", pos) > 0 || aLineLC.indexOf("multi", pos) > 0)
+                    return aLine.trim();
+            }
+            
+            //  Read the next line.
+            aLine = readLineNoComments(reader);
+        }
+        
 		return null;
 	}
 	
@@ -479,11 +494,12 @@ public class POST2TableReader implements FTableReader {
 	*  Reads a line of text from the supplied file reader stripping out any
 	*  lines that are commented out.  Returns <code>null</code> if the end-of-file
 	*  is reached without finding any "non-comment" text.
-	**/
+	*/
 	private static Text readLineNoComments(LineNumberReader reader) throws IOException {
 	
 		String aLine = reader.readLine();
-		while (aLine != null && (aLine.startsWith("c") || aLine.startsWith("/") || aLine.startsWith("*")) )
+		while (aLine != null && 
+                (aLine.startsWith("c") || aLine.startsWith("/") || aLine.startsWith("*") || aLine.trim().length() == 0) )
 			aLine = reader.readLine();
 		if (aLine == null)	return null;
 		
@@ -499,7 +515,7 @@ public class POST2TableReader implements FTableReader {
 	
 	/**
 	*  Write out the file level comments to the specified writer.
-	**/
+	*/
 	private static void writeFileComments(PrintWriter out, FTableList tables) throws IOException {
 		List<Text> notes = tables.getAllNotes();
 		for ( Text note : notes ) {
@@ -518,7 +534,7 @@ public class POST2TableReader implements FTableReader {
 	*
 	*  @param  out	   Reference to a PrintWriter to write the specified table to.
 	*  @param  table   The table to be written out.
-	**/
+	*/
 	private static void writeTable(PrintWriter out, Float64Table table) throws IOException {
 		
 		//	Recursively write out the table.
@@ -533,7 +549,7 @@ public class POST2TableReader implements FTableReader {
 	
 	/**
 	*  Recursively write out the table.
-	**/
+	*/
 	private static void rWriteTable(PrintWriter out, Float64Table table, int dim, int subTblNum, List<Integer64> indep) {
 		int numDims = table.getDimensions();
 		if (dim == numDims - 1) {
@@ -611,12 +627,12 @@ public class POST2TableReader implements FTableReader {
 	
 	/**
 	*  Returns the next unused sub-table number for the specified table name.
-	**/
+	*/
 	private static int nextSubTableNum(CharSequence name) {
 		int value = 0;
 		Integer last = _subTblNumMap.get(name);
 		if (last != null)
-			value = last.intValue();
+			value = last;
 		++value;
 		_subTblNumMap.put(name, value);
 		return value;
