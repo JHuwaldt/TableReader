@@ -1,7 +1,8 @@
 /*
  *  LookupWindow -- Window that allows the user to do table lookups.
  *
- *  Copyright (C) 2000-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2016, Joseph A. Huwaldt.
+ *  All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -24,31 +25,17 @@ import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.DecimalField;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.FlowLayout;
-import java.awt.FocusTraversalPolicy;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.WindowEvent;
+import java.awt.*;
+import java.awt.event.*;
+import java.net.URL;
 import java.text.DecimalFormat;
+import static java.text.MessageFormat.format;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.ResourceBundle;
-import javax.swing.BorderFactory;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JPanel;
-import javax.swing.JSlider;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -66,7 +53,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: February 24, 2000
- * @version January 11, 2015
+ * @version September 4, 2016
  */
 public class LookupWindow extends JFrame {
 
@@ -109,7 +96,7 @@ public class LookupWindow extends JFrame {
      */
     @SuppressWarnings("LeakingThisInConstructor")
     public LookupWindow(MainApp application, Float64Table theTable) throws NoSuchMethodException {
-        super("Lookup for " + theTable.getName());
+        super(format(application.getResourceBundle().getString("lookupTitle"), theTable.getName()));
 
         app = application;
 
@@ -117,6 +104,11 @@ public class LookupWindow extends JFrame {
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
         this.setResizable(true);
+
+        //  Define the window icon in the taskbar.
+        URL imgURL = ClassLoader.getSystemResource(application.getResourceBundle().getString("applicationIconURL"));
+        Image image = Toolkit.getDefaultToolkit().getImage(imgURL);
+        this.setIconImage(image);
 
         // Set up some class variables.
         this.table = theTable;
@@ -193,7 +185,7 @@ public class LookupWindow extends JFrame {
         }
 
         // Make it so you can tab from on text field to another.
-        List<Component> order = new ArrayList<Component>();
+        List<Component> order = new ArrayList<>();
         for (int i = 0; i < numDims; ++i) {
             order.add(textFields[i]);
         }
@@ -235,7 +227,7 @@ public class LookupWindow extends JFrame {
         private final List<Component> order;
         
         public OrderedFocusTraversalPolicy(List<Component> order) {
-            this.order = new ArrayList<Component>(order.size());
+            this.order = new ArrayList<>(order.size());
             this.order.addAll(order);
         }
 

@@ -14,24 +14,16 @@ import java.awt.geom.Rectangle2D;
 import java.awt.print.PageFormat;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
+import java.io.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.net.URL;
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
-import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPopupMenu;
-import javax.swing.WindowConstants;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.*;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
 import org.jfree.chart.ChartPanel;
@@ -44,7 +36,7 @@ import org.jfree.chart.JFreeChart;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: September 3, 2011
- * @version January 10, 2015
+ * @version September 4, 2016
  */
 public abstract class AbstractPlotWindow extends JFrame {
 
@@ -83,6 +75,11 @@ public abstract class AbstractPlotWindow extends JFrame {
         _dataName = dataName;
 
         _app.getResourceBundle();
+
+        //  Define the window icon in the taskbar.
+        URL imgURL = ClassLoader.getSystemResource(application.getResourceBundle().getString("applicationIconURL"));
+        Image image = Toolkit.getDefaultToolkit().getImage(imgURL);
+        this.setIconImage(image);
 
         setResizable(true);
         setSize(fWidth, fHeight);
@@ -364,6 +361,7 @@ public abstract class AbstractPlotWindow extends JFrame {
             doSaveAsPNG();
 
         } catch (IOException e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             String msg = e.getMessage();
             if (msg == null) {
                 Throwable cause = e.getCause();
@@ -374,9 +372,9 @@ public abstract class AbstractPlotWindow extends JFrame {
             JOptionPane.showMessageDialog(this, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             ResourceBundle resBundle = _app.getResourceBundle();
             AppUtilities.showException(this, resBundle.getString("unexpectedTitle"), resBundle.getString("unexpectedMsg"), e);
-            e.printStackTrace();
         }
 
     }
@@ -394,6 +392,7 @@ public abstract class AbstractPlotWindow extends JFrame {
             doSaveAsSVG();
 
         } catch (IOException e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             String msg = e.getMessage();
             if (msg == null) {
                 Throwable cause = e.getCause();
@@ -404,9 +403,9 @@ public abstract class AbstractPlotWindow extends JFrame {
             JOptionPane.showMessageDialog(this, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             ResourceBundle resBundle = _app.getResourceBundle();
             AppUtilities.showException(this, resBundle.getString("unexpectedTitle"), resBundle.getString("unexpectedMsg"), e);
-            e.printStackTrace();
         }
 
     }
@@ -445,6 +444,7 @@ public abstract class AbstractPlotWindow extends JFrame {
                 job.print();
 
             } catch (PrinterException e) {
+                Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
                 JOptionPane.showMessageDialog(this, e);
             }
         }
@@ -521,16 +521,9 @@ public abstract class AbstractPlotWindow extends JFrame {
                 throw new IOException(resBundle.getString("canNotWrite2File"));
 
             //	Write out the SVG file.
-            FileOutputStream outputStream = null;
-            try {
-
-                outputStream = new FileOutputStream(theFile);
+            try (FileOutputStream outputStream = new FileOutputStream(theFile)) {
                 ChartPanel plotPanel = getChartPanel();
                 saveChartAsSVG(plotPanel.getChart(), outputStream, plotPanel.getWidth(), plotPanel.getHeight());
-
-            } finally {
-                if (outputStream != null)
-                    outputStream.close();
             }
 
             return false;
@@ -586,17 +579,10 @@ public abstract class AbstractPlotWindow extends JFrame {
         try {
             Method m = g2.getClass().getMethod("getSVGElement");
             svg = (String)m.invoke(g2);
-        } catch (NoSuchMethodException e) {
-            // null will be returned
-        } catch (SecurityException e) {
-            // null will be returned
-        } catch (IllegalAccessException e) {
-            // null will be returned
-        } catch (IllegalArgumentException e) {
-            // null will be returned
-        } catch (InvocationTargetException e) {
+        } catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
             // null will be returned
         }
+         
 
         return svg;
     }
@@ -606,19 +592,8 @@ public abstract class AbstractPlotWindow extends JFrame {
             Class svgGraphics2d = Class.forName("org.jfree.graphics2d.svg.SVGGraphics2D");
             Constructor ctor = svgGraphics2d.getConstructor(int.class, int.class);
             return (Graphics2D)ctor.newInstance(w, h);
-        } catch (ClassNotFoundException ex) {
-            return null;
-        } catch (NoSuchMethodException ex) {
-            return null;
-        } catch (SecurityException ex) {
-            return null;
-        } catch (InstantiationException ex) {
-            return null;
-        } catch (IllegalAccessException ex) {
-            return null;
-        } catch (IllegalArgumentException ex) {
-            return null;
-        } catch (InvocationTargetException ex) {
+        } catch (ClassNotFoundException | NoSuchMethodException | SecurityException | InstantiationException |
+                IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
             return null;
         }
     }

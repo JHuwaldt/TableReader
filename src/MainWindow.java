@@ -1,7 +1,8 @@
 /*
  *  MainWindow  -- The main application window for the TableReader program.
  *
- *  Copyright (C) 2000-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2016, Joseph A. Huwaldt.
+ *  All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -27,50 +28,22 @@ import jahuwaldt.js.tables.Float64Table;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
-import java.awt.BorderLayout;
-import java.awt.Container;
-import java.awt.Cursor;
-import java.awt.FileDialog;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.GridLayout;
+import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
-import java.awt.dnd.DnDConstants;
-import java.awt.dnd.DropTarget;
-import java.awt.dnd.DropTargetAdapter;
-import java.awt.dnd.DropTargetDragEvent;
-import java.awt.dnd.DropTargetDropEvent;
+import java.awt.dnd.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.text.MessageFormat;
+import java.io.*;
+import java.net.URL;
+import static java.text.MessageFormat.format;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.ListSelectionModel;
-import javax.swing.WindowConstants;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
@@ -82,7 +55,7 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: February 19, 2000
- * @version January 11, 2015
+ * @version September 4, 2016
  */
 public class MainWindow extends JFrame {
 
@@ -119,13 +92,18 @@ public class MainWindow extends JFrame {
      * this window instance.
      */
     public MainWindow(MainApp application) throws NoSuchMethodException {
-        super(application.getResourceBundle().getString("appName") + (windowCount > 0 ? ", " + String.valueOf(windowCount) : ""));
+        super(format(application.getResourceBundle().getString("mainTitle"), (windowCount > 0 ? ", " + String.valueOf(windowCount) : "")));
 
         app = application;
 
         //  Have the window dispose of itself when it closes.
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         this.setResizable(true);
+
+        //  Define the window icon in the taskbar.
+        URL imgURL = ClassLoader.getSystemResource(MDIApplication.getInstance().getResourceBundle().getString("applicationIconURL"));
+        Image image = Toolkit.getDefaultToolkit().getImage(imgURL);
+        this.setIconImage(image);
 
         // Layout the display of this window.
         layoutDisplay();
@@ -225,10 +203,10 @@ public class MainWindow extends JFrame {
         font = font.deriveFont(font.getSize2D() * 1.2F);
         appName.setFont(font);
         JLabel version = new JLabel(
-                MessageFormat.format(resBundle.getString("versionLabel"),
+                format(resBundle.getString("versionLabel"),
                         resBundle.getString("appVersion")));
         JLabel byLabel = new JLabel(
-                MessageFormat.format(resBundle.getString("authoredByLabel"),
+                format(resBundle.getString("authoredByLabel"),
                         resBundle.getString("appAuthor")));
         Box vbox = Box.createVerticalBox();
         vbox.add(appName);
@@ -321,10 +299,8 @@ public class MainWindow extends JFrame {
                 if (addedCount > 0)
                     tableList.setSelectionInterval(oldSize, oldSize + addedCount - 1);
 
-            } catch (UnsupportedFlavorException ex) {
-                ex.printStackTrace();
-            } catch (IOException ex) {
-                ex.printStackTrace();
+            } catch (UnsupportedFlavorException | IOException ex) {
+                Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, ex);
             }
 
             ev.dropComplete(true);
@@ -530,7 +506,7 @@ public class MainWindow extends JFrame {
 
             //	Ask the user to select a file for saving.
             File chosenFile = AppUtilities.selectFile4Save(MainWindow.this,
-                    MessageFormat.format(resBundle.getString("fileSaveDialogMsg"), reader.toString()),
+                    format(resBundle.getString("fileSaveDialogMsg"), reader.toString()),
                     dir, fileName, filter, extension,
                     resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
 
@@ -567,36 +543,22 @@ public class MainWindow extends JFrame {
             // Create a new table database containing only the selected tables.
             FTableList theTables = FTableList.newInstance();
             for (int item : selection) {
-                theTables.add((Float64Table)allTables.get(item));
+                theTables.add((Float64Table) allTables.get(item));
             }
 
             // Copy over the notes.
             theTables.addAllNotes(allTables.getAllNotes());
 
-            OutputStream output = null;
-            try {
+            try (OutputStream output = new FileOutputStream(theFile)) {
                 // Write out the selected tables using the specified writer.
-                output = new FileOutputStream(theFile);
                 writer.write(output, theTables);
 
-            } catch (IOException e) {
+            } catch (IOException | ArrayIndexOutOfBoundsException e) {
                 theFile.delete();
+                Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, e);
                 ResourceBundle resBundle = app.getResourceBundle();
                 JOptionPane.showMessageDialog(MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
                         JOptionPane.ERROR_MESSAGE);
-            } catch (ArrayIndexOutOfBoundsException e) {
-                theFile.delete();
-                ResourceBundle resBundle = app.getResourceBundle();
-                JOptionPane.showMessageDialog(MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
-                        JOptionPane.ERROR_MESSAGE);
-            } finally {
-                //  Make sure an close the file when we are done.
-                if (output != null) {
-                    try {
-                        output.close();
-                    } catch (IOException ignore) {
-                    }
-                }
             }
         }
 
@@ -720,7 +682,7 @@ public class MainWindow extends JFrame {
         try {
             if (!theFile.exists())
                 throw new IOException(
-                        MessageFormat.format(resBundle.getString("fileDoesntExistErr"),
+                        format(resBundle.getString("fileDoesntExistErr"),
                                 theFile.getName()));
 
             //  Get a reader for the selected file.
@@ -729,7 +691,7 @@ public class MainWindow extends JFrame {
                 if (skipUnkown)
                     return null;
                 throw new IOException(
-                        MessageFormat.format(resBundle.getString("readerNotFound"),
+                        format(resBundle.getString("readerNotFound"),
                                 theFile.getName()));
             }
 
@@ -739,10 +701,10 @@ public class MainWindow extends JFrame {
 
         } catch (FileNotFoundException e) {
             JOptionPane.showMessageDialog(parent,
-                    MessageFormat.format(resBundle.getString("fileNotFoundMsg"), theFile.getName()),
+                    format(resBundle.getString("fileNotFoundMsg"), theFile.getName()),
                     resBundle.getString("fileNotFoundTitle"), JOptionPane.ERROR_MESSAGE);
         } catch (IOException e) {
-            e.printStackTrace();
+            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, e);
             JOptionPane.showMessageDialog(parent, e.getMessage(), resBundle.getString("ioErrorTitle"),
                     JOptionPane.ERROR_MESSAGE);
         } finally {
@@ -877,7 +839,7 @@ public class MainWindow extends JFrame {
                 }
             }
         } catch (NoSuchMethodException e) {
-            e.printStackTrace();
+            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, e);
             ResourceBundle resBundle = app.getResourceBundle();
             AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
                     resBundle.getString("unexpectedMsg"), e);
@@ -905,14 +867,14 @@ public class MainWindow extends JFrame {
                 for (int item : selection) {
                     // Create an instance of a plot window for each selected table.
                     Float64Table theTable = allTables.get(item);
-                    String title = MessageFormat.format(resBundle.getString("plotText"), theTable.getName());
+                    String title = format(resBundle.getString("plotText"), theTable.getName());
                     TablePlotWindow plot = new TablePlotWindow(title, app, theTable);
                     plot.setVisible(true);
                     app.getGUIApplication().addWindow(plot);
                 }
             }
         } catch (NoSuchMethodException e) {
-            e.printStackTrace();
+            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, e);
             AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
                     resBundle.getString("unexpectedMsg"), e);
         }
@@ -944,7 +906,7 @@ public class MainWindow extends JFrame {
                 }
             }
         } catch (NoSuchMethodException e) {
-            e.printStackTrace();
+            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, e);
             ResourceBundle resBundle = app.getResourceBundle();
             AppUtilities.showException(null, resBundle.getString("noSuchMethodTile"),
                     resBundle.getString("unexpectedMsg"), e);
@@ -991,9 +953,9 @@ public class MainWindow extends JFrame {
             }
 
         } catch (Exception e) {
+            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, e);
             AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
                     resBundle.getString("unexpectedMsg"), e);
-            e.printStackTrace();
         }
     }
 
