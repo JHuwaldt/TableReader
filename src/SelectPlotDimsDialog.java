@@ -1,7 +1,7 @@
 /*
  *  SelectPlotDimsDialog  -- Dialog allowing user to select a subset of a list of plot dimension variables.
  *
- *  Copyright (C) 2008-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2008-2016, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -25,22 +25,10 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Frame;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
+import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
@@ -52,7 +40,7 @@ import javax.swing.table.TableColumn;
  * <p> Modified by: Joseph A. Huwaldt    </p>
  * 
  * @author Joseph A. Huwaldt, Date: February 4, 2008
- * @version January 11, 2015
+ * @version October 29, 2016
  */
 public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListener {
 
@@ -87,7 +75,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
 
     //	A list of lists of selected elements.
     private List selRowData = new ArrayList();
-    private List<Integer> selElements = new ArrayList<Integer>();
+    private List<Integer> selElements = new ArrayList<>();
 
     /**
      * Construct a modal dialog that allows the user to select a subset of all
@@ -274,14 +262,6 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         box.add(Box.createHorizontalStrut(20));
         cp.add(box, BorderLayout.SOUTH);
 
-        // Define a window listener that handles closing the window.
-        this.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                handleWindowClosing(e);
-            }
-        });
-
     }
 
     /**
@@ -408,7 +388,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         int numSelected = selected.length;
 
         for (int i = 0; i < numSelected; ++i) {
-            Integer element = (Integer)selElements.get(i);
+            Integer element = selElements.get(i);
             availElements.add(element);
             availRowData.add((String)selectedTable.getValueAt(i, 0));
             selElements.remove(selected[i]);
@@ -452,7 +432,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         int selRows = selectedTable.getRowCount();
         int pos = 0;
         for (int i = 0; i < selRows; ++i, ++pos) {
-            selList[i] = (Integer)selElements.get(i);
+            selList[i] = selElements.get(i);
         }
 
         for (int i = pos; i < totRows; ++i) {
@@ -484,7 +464,7 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
         int numSelected = selected.length;
 
         // Add selected cases to the selected data set.
-        selectedDims = new ArrayList<Integer>();
+        selectedDims = new ArrayList<>();
         for (int i = 0; i < numSelected; ++i) {
             selectedDims.add(selected[i]);
         }
@@ -502,15 +482,6 @@ public class SelectPlotDimsDialog extends EscapeJDialog implements ActionListene
     @Override
     protected void performEnterAction(KeyEvent e) {
         actionPerformed(null);
-    }
-
-    /**
-     * Handles the user clicking on the "close" box.
-     * 
-     * @param e The event that caused this method to be called.
-     */
-    public synchronized void handleWindowClosing(WindowEvent e) {
-        performEscapeAction(null);
     }
 
     /**
