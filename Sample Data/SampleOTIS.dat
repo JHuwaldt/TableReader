@@ -1,6 +1,12 @@
+! This is a sample OTIS table file.
+!
+! This is a comment.
+* So is this.
+! Generally, a comment is any line starting with a "!" or "*" character.
+!
 CAT
-CAT
-1.
+CAT                           | On these header lines, anything after the 30th
+1.                            | column is ignored and can be a comment.
 1
 NCOEF 1
 2
