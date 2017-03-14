@@ -1,7 +1,7 @@
 /*
  *  LookupWindow -- Window that allows the user to do table lookups.
  *
- *  Copyright (C) 2000-2016, Joseph A. Huwaldt.
+ *  Copyright (C) 2000-2017, Joseph A. Huwaldt.
  *  All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
@@ -53,15 +53,15 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: February 24, 2000
- * @version September 4, 2016
+ * @version March 13, 2017
  */
 public class LookupWindow extends JFrame {
 
     // The resolution of the slider scale.
-    private static final int kSliderScale = (Integer.MAX_VALUE) / 100;
+    private static final int SLIDER_SCALE = (Integer.MAX_VALUE) / 100;
 
     // The tick mark increment for the slider scale.
-    private static final int kTickSpacing = kSliderScale / 10;
+    private static final int TICK_SPACING = SLIDER_SCALE / 10;
 
     // A copy of the table we are doing a lookup for.
     private final Float64Table table;
@@ -94,7 +94,7 @@ public class LookupWindow extends JFrame {
      * @throws java.lang.NoSuchMethodException if there is a problem creating
      * this window.
      */
-    @SuppressWarnings("LeakingThisInConstructor")
+    @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
     public LookupWindow(MainApp application, Float64Table theTable) throws NoSuchMethodException {
         super(format(application.getResourceBundle().getString("lookupTitle"), theTable.getName()));
 
@@ -148,9 +148,9 @@ public class LookupWindow extends JFrame {
             minBP[i] = bpoints.getValue(0);
             maxBP[i] = bpoints.getValue(bpoints.getDimension() - 1);
             _indep.set(i, Float64.valueOf(minBP[i]));			//	_indep[i] = minBP[i];
-            JSlider slider = new JSlider(JSlider.VERTICAL, 0, kSliderScale, 0);
+            JSlider slider = new JSlider(JSlider.VERTICAL, 0, SLIDER_SCALE, 0);
             slider.addChangeListener(sliderL);
-            slider.setMajorTickSpacing(kTickSpacing);
+            slider.setMajorTickSpacing(TICK_SPACING);
             slider.setPaintTicks(true);
             slider.putClientProperty("dimension", i);
 
@@ -158,7 +158,7 @@ public class LookupWindow extends JFrame {
             @SuppressWarnings("UseOfObsoleteCollectionType")
             Hashtable labelTable = new Hashtable();
             labelTable.put(0, new JLabel(Double.toString(minBP[i])));
-            labelTable.put(kSliderScale,
+            labelTable.put(SLIDER_SCALE,
                     new JLabel(Double.toString(maxBP[i])));
             slider.setLabelTable(labelTable);
             slider.setPaintLabels(true);
@@ -404,7 +404,7 @@ public class LookupWindow extends JFrame {
         }
 
         // Update the slider to match the text input.
-        int val = (int)((value - minBP[i]) / (maxBP[i] - minBP[i]) * kSliderScale);
+        int val = (int)((value - minBP[i]) / (maxBP[i] - minBP[i]) * SLIDER_SCALE);
         sliders[i].setValue(val);
 
         // Do the table lookup.
@@ -427,7 +427,7 @@ public class LookupWindow extends JFrame {
             int val = input.getValue();
 
             // Update the text field to match the slider.
-            double value = (maxBP[i] - minBP[i]) * val / kSliderScale + minBP[i];
+            double value = (maxBP[i] - minBP[i]) * val / SLIDER_SCALE + minBP[i];
             textFields[i].setValue(value);
 
             // Do the table lookup.

@@ -1,7 +1,7 @@
 /*
  *  TablePlotWindow -- Window that plots selected n-dimensional tables.
  *
- *  Copyright (C) 2000-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2017, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -36,16 +36,7 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.ResourceBundle;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import javolution.util.FastTable;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -67,7 +58,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: December 21, 2000
- * @version January 11, 2015
+ * @version March 13, 2017
  */
 public class TablePlotWindow extends AbstractPlotWindow {
 
@@ -111,6 +102,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
      * @throws java.lang.NoSuchMethodException if there is any problem creating
      * this window.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public TablePlotWindow(String title, MainApp application, Float64Table theTable) throws NoSuchMethodException {
         super(title, theTable.getName().toString(), application);
 

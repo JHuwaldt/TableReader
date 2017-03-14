@@ -36,12 +36,12 @@ import org.jfree.chart.JFreeChart;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: September 3, 2011
- * @version September 4, 2016
+ * @version March 13, 2017
  */
 public abstract class AbstractPlotWindow extends JFrame {
 
-    private static final short fWidth = 1020;   // Application frame width & height.
-    private static final short fHeight = 640;
+    private static final short FRAME_WIDTH = 1020;   // Application frame width & height.
+    private static final short FRAME_HEIGHT = 640;
     /**
      * Reference to the main application class.
      */
@@ -66,7 +66,7 @@ public abstract class AbstractPlotWindow extends JFrame {
      * @throws java.lang.NoSuchMethodException if there is any problem creating
      * the window.
      */
-    @SuppressWarnings("LeakingThisInConstructor")
+    @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
     public AbstractPlotWindow(String title, String dataName, MainApp application) throws NoSuchMethodException {
         super(title);
 
@@ -82,10 +82,10 @@ public abstract class AbstractPlotWindow extends JFrame {
         this.setIconImage(image);
 
         setResizable(true);
-        setSize(fWidth, fHeight);
+        setSize(FRAME_WIDTH, FRAME_HEIGHT);
 
         //  Position the window so that each new window can be seen.
-        AppUtilities.positionWindow(this, fWidth, fHeight);
+        AppUtilities.positionWindow(this, FRAME_WIDTH, FRAME_HEIGHT);
 
         //  Have the window dispose of itself when it closes.
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);

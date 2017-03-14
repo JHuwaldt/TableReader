@@ -1,7 +1,7 @@
 /*
  *  TableViewWindow -- Window that displays an n-dimensional table in tabular form.
  *
- *  Copyright (C) 2000-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2017, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -20,11 +20,7 @@
  */
 
 import jahuwaldt.js.tables.Float64Table;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.DecimalField;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.TableClipboardAdapter;
+import jahuwaldt.swing.*;
 import jahuwaldt.util.GeneralFormat;
 import java.awt.BorderLayout;
 import java.awt.Container;
@@ -36,15 +32,7 @@ import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.List;
 import java.util.ResourceBundle;
-import javax.swing.BorderFactory;
-import javax.swing.DefaultCellEditor;
-import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JOptionPane;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.AbstractTableModel;
@@ -61,7 +49,7 @@ import org.jscience.mathematics.number.Integer64;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: June 27, 2002
- * @version January 11, 2015
+ * @version March 13, 2017
  */
 public class TableViewWindow extends JFrame {
 
@@ -93,6 +81,7 @@ public class TableViewWindow extends JFrame {
      * @param tbl The table we want to do a table lookup on.
      * @throws java.lang.NoSuchMethodException if the window could not be created.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public TableViewWindow(MainApp application, Float64Table tbl) throws NoSuchMethodException {
         super(tbl.toString());
 

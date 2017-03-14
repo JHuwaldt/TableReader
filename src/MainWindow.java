@@ -1,7 +1,7 @@
 /*
  *  MainWindow  -- The main application window for the TableReader program.
  *
- *  Copyright (C) 2000-2016, Joseph A. Huwaldt.
+ *  Copyright (C) 2000-2017, Joseph A. Huwaldt.
  *  All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
@@ -55,7 +55,7 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: February 19, 2000
- * @version September 4, 2016
+ * @version March 13, 2017
  */
 public class MainWindow extends JFrame {
 
@@ -91,6 +91,7 @@ public class MainWindow extends JFrame {
      * @throws java.lang.NoSuchMethodException if there is any problem creating
      * this window instance.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public MainWindow(MainApp application) throws NoSuchMethodException {
         super(format(application.getResourceBundle().getString("mainTitle"), (windowCount > 0 ? ", " + String.valueOf(windowCount) : "")));
 
@@ -800,7 +801,7 @@ public class MainWindow extends JFrame {
                     listModel.remove(row);
                 }
 
-                if (allTables.size() == 0)
+                if (allTables.isEmpty())
                     // No more tables, allow garbage collection on table database.
                     allTables = null;
 
