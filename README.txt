@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.13.3
-Date:  January 11, 2015
+Version:  1.13.4
+Date:  March 15, 2017
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,13 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.4 15-MAR-2017
+* Fixed OTISTableReader to ignore anything after the 30th column in most of the table header lines.  Some users were putting comments out there.
+* Modified CVSTableReader to not write out blank lines in the header but instead to write out a single comma.  Recent versions of Excel simply skip the blank lines messing up the format completely.
+* Fixed a long-standing bug with the Windows menu getting out of synch with the open windows.
+* Improved an error message output from POST2TableReader to better explain what really happened.
+* Modernized code to use more features of recent versions of Java.  Cleaned up and reformatted.
+
 Version: 1.13.3 11-JAN-2015
 * Changed default OTIS file extension from "dat" to "itd".
 * Fixed a bug that prevented the program from running with newer versions of Java on MacOS X.
@@ -125,7 +132,7 @@ Added support for MacOS X application bundles.
 
 Legal notice:
 Table Reader functional table reading and writing program.
-Copyright (C) 2000-2012  Joseph A. Huwaldt <jhuwaldt@me.com>
+Copyright (C) 2000-2017, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

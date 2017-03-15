@@ -33,7 +33,7 @@
     <target name="compile" depends="init" description="Compile code">
         <mkdir dir="${bin}"/>
         <javac deprecation="on" srcdir="${src}" destdir="${bin}" encoding="UTF-8"
-               source="1.7" target="1.7"
+               source="1.8" target="1.8"
                includeAntRuntime="no"
                classpathref="lib.path" debug="${compile.debug}">
         </javac>
@@ -74,7 +74,7 @@
             identifier="jahuwaldt.${ant.project.name}"
             shortversion="${version}"
             icon="${resources_macosx}/${ant.project.name}.icns"
-            copyright="Copyright © 2000-2015, Joseph A. Huwaldt"
+            copyright="Copyright © 2000-2017, Joseph A. Huwaldt"
             mainclassname="${ant.project.name}">
             
             <!-- The bundleapp task doesn't support classpathref so all 
