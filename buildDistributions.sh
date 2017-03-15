@@ -3,6 +3,10 @@
 
 # The MacOSX distribution can only be created on a MacOS X platform
 # but this can be commented out for running this on other platforms.
+#
+# The Source distribution can only be created on the original developer's
+# system since the SVN repository is not public.  Comment that section out
+# to run this script on your system.
 
 # Build the windows distribution.
 DEST_FILE_PFX="TableReader_Windows"
@@ -17,7 +21,8 @@ cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
 unix2dos -n $DEST_DIR/tmp.txt $DEST_DIR/README.txt
 rm $DEST_DIR/tmp.txt
-svn export file:///Users/jhuwaldt/Programming/Repositories/TableReader/trunk/Sample\ Data $DEST_DIR/Sample\ Data
+mkdir $DEST_DIR/"Sample Data"
+cp "Sample Data"/*.* $DEST_DIR/"Sample Data"/.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -l -r $DEST_FILE_PFX $DEST_FILE_PFX
