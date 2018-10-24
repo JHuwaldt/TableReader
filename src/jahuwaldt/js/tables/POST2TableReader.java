@@ -1,7 +1,7 @@
 /*
 *   POST2TableReader -- A class that can read and write POST II table (*.dat) multi-table files.
 *
-*   Copyright (C) 2009-2016, by Joseph A. Huwaldt.
+*   Copyright (C) 2009-2018, by Joseph A. Huwaldt.
 *   All rights reserved.
 *
 *   This library is free software; you can redistribute it and/or
@@ -47,7 +47,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: September 7, 2008
- * @version September 1, 2016
+ * @version October 23, 2018
  */
 public class POST2TableReader implements FTableReader {
 
@@ -62,7 +62,7 @@ public class POST2TableReader implements FTableReader {
     private static final int MULTISUB = 3;
 
     //  A map of sub-table numbers for each table
-    private static final FastMap<CharSequence,Integer> _subTblNumMap = FastMap.newInstance();
+    private static final FastMap<CharSequence,Integer> SUB_TBL_NUM_MAP = FastMap.newInstance();
 
 
     /**
@@ -241,7 +241,7 @@ public class POST2TableReader implements FTableReader {
             Locale.setDefault(defLocale);
 
             //  Clear the list of sub-table numbers.
-            _subTblNumMap.clear();
+            SUB_TBL_NUM_MAP.clear();
         }
 
     }
@@ -595,6 +595,7 @@ public class POST2TableReader implements FTableReader {
 
             //  Write out the header line.
             String tblName = table.getName().toString();
+            out.print(" ");
             out.print(tblName);
             out.print(" = ");
             out.print(tblName);
@@ -625,6 +626,7 @@ public class POST2TableReader implements FTableReader {
         } else {
             //  Write out the header line.
             String tblName = table.getName().toString();
+            out.print(" ");
             out.print(tblName);
             out.print(" = ");
             out.print(tblName);
@@ -642,6 +644,7 @@ public class POST2TableReader implements FTableReader {
             for ( int i = 0; i < numIndep; ++i ) {
                 int childSubTblNum = nextSubTableNum(tblName);
                 subTblNums.add(childSubTblNum);
+                out.print("        ");
                 out.print(brkPoints.getValue(i));
                 out.print(", ");
                 out.print(childSubTblNum);
@@ -667,11 +670,11 @@ public class POST2TableReader implements FTableReader {
      */
     private static int nextSubTableNum(CharSequence name) {
         int value = 0;
-        Integer last = _subTblNumMap.get(name);
+        Integer last = SUB_TBL_NUM_MAP.get(name);
         if (last != null)
             value = last;
         ++value;
-        _subTblNumMap.put(name, value);
+        SUB_TBL_NUM_MAP.put(name, value);
         return value;
     }
 
