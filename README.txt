@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.13.4
-Date:  March 15, 2017
+Version:  1.13.5
+Date:  October 23, 2018
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -21,6 +21,10 @@ POST, POST II, and OTIS (http://otis.grc.nasa.gov/background.html) are trajector
 
 S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hypersonic impact angle method that has a long history.  This program attempts to read tables from S/HABP Mark V print files, but will not work with S&C derivatives or overly complex combinations of cases.
 
+
+Revision History:
+Version: 1.13.5 23-OCT-2018
+* Fixed the POST2 table reader to always reserve the first column of the output file for comment characters.  All data is indented by at least one space/column.
 
 Revision History:
 Version: 1.13.4 15-MAR-2017
