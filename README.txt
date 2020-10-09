@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.13.5
-Date:  October 23, 2018
+Version:  1.13.6
+Date:  October 9, 2020
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,9 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.6 09-OCT-2020
+* Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
+
 Version: 1.13.5 23-OCT-2018
 * Fixed the POST2 table reader to always reserve the first column of the output file for comment characters.  All data is indented by at least one space/column.
 
