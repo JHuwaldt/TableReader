@@ -97,22 +97,26 @@
         
             <!-- Associate document types with this application -->
             <!-- can add: iconFile="icons/Hello Document.icns" -->
-            <!--><documenttype name="Tabular data file"
-                          extensions="txt tab csv plot"
+            <documenttype name="Structured CSV table file"
+                          extensions="csv"
                           role="Viewer"/>
                           
-            <documenttype name="OTIS plot file"
-                          extensions="op1 op2"
+            <documenttype name="C-81 Airfoil aero file"
+                          extensions="c81"
+                          role="Viewer"/>
+                          
+            <documenttype name="OTIS table file"
+                          extensions="itd"
                           role="Viewer"/>
                                                     
-            <documenttype name="POST II plot data file"
-                          extensions="prf profil"
-                          role="Viewer"/>
-                          
-            <documenttype name="TREETOPS data file"
+            <documenttype name="POST table file"
                           extensions="dat"
                           role="Viewer"/>
-            -->        
+                          
+            <documenttype name="Functional table file"
+                          extensions="fda sav nasa out"
+                          role="Viewer"/>
+                   
         </jarbundler>
         
         <!-- copy any localizations -->
