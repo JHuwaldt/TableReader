@@ -1,7 +1,7 @@
 /*
  *  LookupWindow -- Window that allows the user to do table lookups.
  *
- *  Copyright (C) 2000-2017, Joseph A. Huwaldt.
+ *  Copyright (C) 2000-2024, Joseph A. Huwaldt.
  *  All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
@@ -21,13 +21,9 @@
  */
 
 import jahuwaldt.js.tables.Float64Table;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.DecimalField;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.net.URL;
 import java.text.DecimalFormat;
 import static java.text.MessageFormat.format;
 import java.text.NumberFormat;
@@ -35,14 +31,13 @@ import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.logging.Logger;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javolution.text.Text;
 import javolution.util.FastTable;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.vector.Float64Vector;
 
@@ -53,10 +48,13 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: February 24, 2000
- * @version March 13, 2017
+ * @version January 15, 2024
  */
 public class LookupWindow extends JFrame {
 
+    //  The logger for this class.
+    private static final Logger LOGGER = Logger.getLogger(LookupWindow.class.getName());
+    
     // The resolution of the slider scale.
     private static final int SLIDER_SCALE = (Integer.MAX_VALUE) / 100;
 
@@ -82,23 +80,17 @@ public class LookupWindow extends JFrame {
     // The text field that holds the result of the lookup.
     private final DecimalField result;
 
-    //  Reference to the main application class.
-    private final MainApp app;
-
     /**
      * Creates a new instance of a table lookup window using the specified
      * table.
      *
-     * @param application Reference to the main application class.
      * @param theTable The table we want to do a table lookup on.
      * @throws java.lang.NoSuchMethodException if there is a problem creating
      * this window.
      */
     @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
-    public LookupWindow(MainApp application, Float64Table theTable) throws NoSuchMethodException {
-        super(format(application.getResourceBundle().getString("lookupTitle"), theTable.getName()));
-
-        app = application;
+    public LookupWindow(Float64Table theTable) throws NoSuchMethodException {
+        super(format(MDIApplication.getInstance().getResourceBundle().getString("lookupTitle"), theTable.getName()));
 
         //  Have the window dispose of itself when it closes.
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -106,9 +98,9 @@ public class LookupWindow extends JFrame {
         this.setResizable(true);
 
         //  Define the window icon in the taskbar.
-        URL imgURL = ClassLoader.getSystemResource(application.getResourceBundle().getString("applicationIconURL"));
-        Image image = Toolkit.getDefaultToolkit().getImage(imgURL);
-        this.setIconImage(image);
+        ImageIcon icon = AppUtilities.getResourceIcon(MDIApplication.getInstance().getResourceBundle().getString("applicationIconResName"), LOGGER);
+        if (icon != null)
+            this.setIconImage(icon.getImage());
 
         // Set up some class variables.
         this.table = theTable;
@@ -266,7 +258,8 @@ public class LookupWindow extends JFrame {
      * Initializes and displays the menus associated with this application.
      */
     private JMenuBar createMenuBar() throws NoSuchMethodException {
-        ResourceBundle resBundle = app.getResourceBundle();
+        MDIApplication guiApp = MDIApplication.getInstance();
+        ResourceBundle resBundle = guiApp.getResourceBundle();
 
         //  Create a menu bar.
         JMenuBar menuBar = new JMenuBar();
@@ -298,19 +291,12 @@ public class LookupWindow extends JFrame {
         JMenu menu = AppUtilities.buildMenu(this, resBundle.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //  Add a Quit menu item.
-        final MDIApplication guiApp = app.getGUIApplication();
-        QuitJMenuItem quit = guiApp.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                guiApp.handleQuit(e);
-            }
-        });
+        //  Add a Quit menu item (if it isn't automatically present).
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(guiApp.getQuitJMenuItem());
         }
+
 
         // Set up the edit menu.
         row = 0;
@@ -339,17 +325,18 @@ public class LookupWindow extends JFrame {
         menu = AppUtilities.buildMenu(this, resBundle.getString("editMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //	Create an about menu item.
-        AboutJMenuItem about = guiApp.createAboutMenuItem();
+        //  Create a Window's menu.
+        menu = MDIApplication.newWindowsMenu(resBundle.getString("windowsMenuText"));
+        menuBar.add(menu);
 
-        //	Create a "Help" menu for non-MacOS platforms.
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
-            //	Create Help menu.
+            //  Create Help menu.
             menu = new JMenu(resBundle.getString("helpMenuText"));
             menuBar.add(menu);
 
-            //	Add the "About" item to the Help menu.
-            menu.add(about);
+            //  Add the "About" item to the Help menu.
+            menu.add(guiApp.getAboutJMenuItem());
         }
 
         return menuBar;
@@ -362,7 +349,7 @@ public class LookupWindow extends JFrame {
      * @param event The action event that caused this method to be called.
      */
     public void handleNew(ActionEvent event) {
-        app.getGUIApplication().handleNew(event);
+        MDIApplication.getInstance().handleNew(event);
     }
 
     /**

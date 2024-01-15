@@ -1,7 +1,7 @@
 /*
  *  TableViewWindow -- Window that displays an n-dimensional table in tabular form.
  *
- *  Copyright (C) 2000-2017, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2024, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -26,20 +26,18 @@ import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.logging.Logger;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
 import javolution.util.FastTable;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 import org.jscience.mathematics.number.Integer64;
 
 /**
@@ -49,10 +47,13 @@ import org.jscience.mathematics.number.Integer64;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: June 27, 2002
- * @version March 13, 2017
+ * @version January 15, 2024
  */
 public class TableViewWindow extends JFrame {
 
+    //  The logger for this class.
+    private static final Logger LOGGER = Logger.getLogger(TableViewWindow.class.getName());
+    
     //  An adapter that will place our table data on the clipboard in an
     //  Excel compatible format.
     private final TableClipboardAdapter clipboard;
@@ -70,27 +71,26 @@ public class TableViewWindow extends JFrame {
     //	Array used to set position in a multi-dimensional table.
     private List<Integer64> _pos;
 
-    //  Reference to the main application class.
-    private final MainApp app;
-
     /**
      * Constructs a new table view window that displays the specified table in
      * tabular form.
      *
-     * @param application Reference to the main application class.
      * @param tbl The table we want to do a table lookup on.
      * @throws java.lang.NoSuchMethodException if the window could not be created.
      */
     @SuppressWarnings("OverridableMethodCallInConstructor")
-    public TableViewWindow(MainApp application, Float64Table tbl) throws NoSuchMethodException {
+    public TableViewWindow(Float64Table tbl) throws NoSuchMethodException {
         super(tbl.toString());
-
-        app = application;
 
         //  Have the window dispose of itself when it closes.
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
         this.setResizable(true);
+
+        //  Define the window icon in the taskbar.
+        ImageIcon icon = AppUtilities.getResourceIcon(MDIApplication.getInstance().getResourceBundle().getString("applicationIconResName"), LOGGER);
+        if (icon != null)
+            this.setIconImage(icon.getImage());
 
         // Save off the table.
         this.table = tbl;
@@ -153,7 +153,8 @@ public class TableViewWindow extends JFrame {
      * Initializes and displays the menus associated with this application.
      */
     private JMenuBar createMenuBar() throws NoSuchMethodException {
-        ResourceBundle resBundle = app.getResourceBundle();
+        MDIApplication guiApp = MDIApplication.getInstance();
+        ResourceBundle resBundle = guiApp.getResourceBundle();
 
         //  Create a menu bar.
         JMenuBar menuBar = new JMenuBar();
@@ -185,19 +186,12 @@ public class TableViewWindow extends JFrame {
         JMenu menu = AppUtilities.buildMenu(this, resBundle.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //  Add a Quit menu item.
-        final MDIApplication guiApp = app.getGUIApplication();
-        QuitJMenuItem quit = guiApp.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                guiApp.handleQuit(e);
-            }
-        });
+        //  Add a Quit menu item (if it isn't automatically present).
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(guiApp.getQuitJMenuItem());
         }
+
 
         // Set up the edit menu.
         row = 0;
@@ -226,17 +220,14 @@ public class TableViewWindow extends JFrame {
         menu = AppUtilities.buildMenu(this, resBundle.getString("editMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //	Create an about menu item.
-        AboutJMenuItem about = guiApp.createAboutMenuItem();
-
-        //	Create a "Help" menu for non-MacOS platforms.
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
-            //	Create Help menu.
+            //  Create Help menu.
             menu = new JMenu(resBundle.getString("helpMenuText"));
             menuBar.add(menu);
 
-            //	Add the "About" item to the Help menu.
-            menu.add(about);
+            //  Add the "About" item to the Help menu.
+            menu.add(guiApp.getAboutJMenuItem());
         }
 
         return menuBar;
@@ -249,7 +240,7 @@ public class TableViewWindow extends JFrame {
      * @param event The action that caused this method to be called.
      */
     public void handleNew(ActionEvent event) {
-        app.getGUIApplication().handleNew(event);
+        MDIApplication.getInstance().handleNew(event);
     }
 
     /**
@@ -376,7 +367,7 @@ public class TableViewWindow extends JFrame {
                 }
 
             } catch (ParseException e) {
-                ResourceBundle resBundle = app.getResourceBundle();
+                ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                 JOptionPane.showMessageDialog(TableViewWindow.this, resBundle.getString("illegalInputMsg"),
                         resBundle.getString("parseErrorTitle"), JOptionPane.ERROR_MESSAGE);
                 TableViewWindow.this.repaint();

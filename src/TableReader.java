@@ -1,7 +1,7 @@
 /*
  *  TableReader  -- A Java Application for reading, viewing, and writing out functional tables.
  *
- *  Copyright (C) 2000-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2024, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -36,7 +36,7 @@ import java.util.ResourceBundle;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: February 19, 2000
- * @version January 10, 2015
+ * @version January 15, 2024
  */
 public class TableReader implements MainApp {
 
@@ -83,7 +83,7 @@ public class TableReader implements MainApp {
 
         try {
             // Create an instance of our application to get things rolling.
-            TableReader instance = new TableReader(args);
+            new TableReader(args);
 
         } catch (NoSuchMethodException e) {
             e.printStackTrace();
@@ -110,10 +110,11 @@ public class TableReader implements MainApp {
     @SuppressWarnings("LeakingThisInConstructor")
     public TableReader(String[] args) throws NoSuchMethodException, Exception {
 
-        guiApp = new AppGUI(RESBUNDLE, this);
+        guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
         prefs = new AppPreferences(this);
+        MDIApplication.setPreferences(prefs);
 
         if (args.length > 0) {
             //	Deal with the command line arguments.
@@ -132,13 +133,13 @@ public class TableReader implements MainApp {
 
             //	Create an instance of the application window using the supplied data files.
             MainWindow window = null;
-            if (argsNoOptions.size() > 0) {
+            if (!argsNoOptions.isEmpty()) {
                 List<File> files = new ArrayList();
                 for (String filename : argsNoOptions) {
                     File file = new File(filename);
                     files.add(file);
                 }
-                window = MainWindow.newWindowFromDataFiles(this, files);
+                window = MainWindow.newWindowFromDataFiles(files);
             }
 
             int idx = argumentStartsWith(args, "--dir");
@@ -152,9 +153,9 @@ public class TableReader implements MainApp {
 
                     //	Create a new window if it hasn't been created already.
                     if (window == null) {
-                        window = new MainWindow(this);
+                        window = new MainWindow();
                         window.setVisible(true);
-                        guiApp.addWindow(window);
+                        MDIApplication.addWindow(window);
                     }
 
                     //	Bring up the file selection dialog.
@@ -171,9 +172,9 @@ public class TableReader implements MainApp {
         } else {
             //	No command line options, just create an empty window.
             //  Create a main window frame for this application.
-            MainWindow window = new MainWindow(this);
+            MainWindow window = new MainWindow();
             window.setVisible(true);
-            guiApp.addWindow(window);
+            MDIApplication.addWindow(window);
         }
     }
 

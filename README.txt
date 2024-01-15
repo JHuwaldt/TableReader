@@ -1,11 +1,11 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.13.6
-Date:  October 9, 2020
+Version:  1.13.7
+Date:  January 15, 2024
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
-Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but can not write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
+Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but cannot write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
 
 FDA stands for "Function Data Handling System ASCII". FDA is the most complete ASCII format that this program supports. It allows for any number of tables per file, with any number of dimensions per table, and it allows for both table level and file level comments (which are currently ignored by the table classes implemented in Table Reader).
 
@@ -23,6 +23,12 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.7 15-JAN-2024
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+* Removed obsolete Dynetics table format reader.
+
 Version: 1.13.6 09-OCT-2020
 * Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
 
@@ -139,7 +145,7 @@ Added support for MacOS X application bundles.
 
 Legal notice:
 Table Reader functional table reading and writing program.
-Copyright (C) 2000-2020, Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2000-2024, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
