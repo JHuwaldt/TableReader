@@ -1,7 +1,7 @@
 /*
  *   SHABPTableReader -- A class that can read S/HABP aerodynamics print files.
  *
- *   Copyright (C) 2009-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2009-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -21,8 +21,10 @@
  */
 package jahuwaldt.js.tables;
 
+import static jahuwaldt.js.tables.FTableReader.RESOURCES;
 import jahuwaldt.js.util.TextTokenizer;
 import java.io.*;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.util.List;
 import java.util.Locale;
@@ -40,7 +42,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: March 23, 2008
- * @version September 1, 2016
+ * @version January 15, 2024
  */
 public class SHABPTableReader implements FTableReader {
 
@@ -88,7 +90,8 @@ public class SHABPTableReader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
+        
         //  Mark the current position in the input stream so that we can return to it.
         input.mark(10240);  //  10KB buffer
 
@@ -142,6 +145,7 @@ public class SHABPTableReader implements FTableReader {
      */
     @Override
     public int compareTo(FTableReader o) {
+        requireNonNull(o, MessageFormat.format(RESOURCES.getString("paramNullErr"), "o"));
         return this.toString().compareTo(o.toString());
     }
 
@@ -156,7 +160,7 @@ public class SHABPTableReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
 
         //  S/HABP print files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -209,7 +213,7 @@ public class SHABPTableReader implements FTableReader {
             FastTable<FastTable<Float64>> aCase = FastTable.newInstance();
             FastTable<Float64> machNumbers = FastTable.newInstance();
             Float64 caseMach = readCase(in, aCase);
-            if (caseMach == null || aCase.size() == 0)
+            if (caseMach == null || aCase.isEmpty())
                 throw new IOException(RESOURCES.getString("shabpNoDataErr"));
             allCases.add(aCase);
             machNumbers.add(caseMach);
@@ -217,7 +221,7 @@ public class SHABPTableReader implements FTableReader {
             //  Read until we run out of cases.
             aCase = FastTable.newInstance();
             caseMach = readCase(in, aCase);
-            while (caseMach != null && aCase.size() > 0) {
+            while (caseMach != null && !aCase.isEmpty()) {
                 allCases.add(aCase);
                 machNumbers.add(caseMach);
 
@@ -392,7 +396,7 @@ public class SHABPTableReader implements FTableReader {
         //  Which variable is varying first, alpha or beta?
         boolean firstIndepAoA = true;
         FastTable<Float64> alphaList = allCases.get(0).get(0);
-        Float64 firstAlpha = alphaList.get(0);
+        //Float64 firstAlpha = alphaList.get(0);
         FastTable<Float64> betaList = allCases.get(0).get(1);
         Float64 firstBeta = betaList.get(0);
         if (!betaList.get(0).equals(betaList.get(1))) {

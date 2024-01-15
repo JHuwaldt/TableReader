@@ -1,7 +1,7 @@
 /*
  *   C81Reader  -- A class that can read C-81 airfoil aerodynamic tables.
  *
- *   Copyright (C) 2003-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2003-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@ package jahuwaldt.js.tables;
 import jahuwaldt.io.FileUtils;
 import java.io.*;
 import java.text.DecimalFormat;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -36,7 +37,7 @@ import static java.util.Objects.requireNonNull;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 13, 2002
- * @version August 30, 2016
+ * @version January 15, 2024
  */
 public class C81Reader implements FTableReader {
 
@@ -80,7 +81,7 @@ public class C81Reader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-        requireNonNull(name);
+        requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name"));
 
         int response = NO;
         String ext = FileUtils.getExtension(name);
@@ -123,7 +124,7 @@ public class C81Reader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
  
         //  C-81 files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -283,12 +284,17 @@ public class C81Reader implements FTableReader {
                 }
 
                 //  Determine the table name.
-                if (tbl == 0)
-                    tableName = "Cl";
-                else if (tbl == 1)
-                    tableName = "Cd";
-                else
-                    tableName = "Cm";
+                switch (tbl) {
+                    case 0:
+                        tableName = "Cl";
+                        break;
+                    case 1:
+                        tableName = "Cd";
+                        break;
+                    default:
+                        tableName = "Cm";
+                        break;
+                }
 
                 //  Create a new table object and add to database.
                 Float64Table table = Float64Table.valueOf(tableName, indepNames, machBP, alphaBP, depData);

@@ -1,7 +1,7 @@
 /*
  *   NASAReader -- A class that can read and write NASA 2,3 or 4 argument multi-table files.
  *
- *   Copyright (C) 2000-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2000-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -24,11 +24,8 @@ package jahuwaldt.js.tables;
 import jahuwaldt.io.FileUtils;
 import static jahuwaldt.js.tables.FTableReader.RESOURCES;
 import java.io.*;
-import java.text.DateFormat;
-import java.text.DecimalFormat;
 import static java.text.MessageFormat.format;
-import java.text.NumberFormat;
-import java.text.ParseException;
+import java.text.*;
 import java.util.*;
 import static java.util.Objects.requireNonNull;
 import javolution.text.Text;
@@ -43,7 +40,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: April 3, 2000
- * @version September 1, 2016
+ * @version January 15, 2024
  */
 public class NASAReader implements FTableReader {
 
@@ -85,7 +82,7 @@ public class NASAReader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-        requireNonNull(name);
+        requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name"));
         
         int response = NO;
         String ext = FileUtils.getExtension(name);
@@ -111,6 +108,7 @@ public class NASAReader implements FTableReader {
      */
     @Override
     public int compareTo(FTableReader o) {
+        requireNonNull(o, MessageFormat.format(RESOURCES.getString("paramNullErr"), "o"));
         return this.toString().compareTo(o.toString());
     }
 
@@ -125,7 +123,7 @@ public class NASAReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
         
         //  NACA 2,3,4 files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -175,7 +173,8 @@ public class NASAReader implements FTableReader {
      */
     @Override
     public void write(OutputStream output, FTableList tables) throws IOException {
-        requireNonNull(output);
+        requireNonNull(output, MessageFormat.format(RESOURCES.getString("paramNullErr"), "output"));
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
         if (tables.isEmpty())
             return;
 
@@ -210,6 +209,7 @@ public class NASAReader implements FTableReader {
      * @return A table containing the data read in from the file.
      */
     private static Float64Table readNASATable(LineNumberReader in) throws IOException {
+        requireNonNull(in, MessageFormat.format(RESOURCES.getString("paramNullErr"), "in"));
         Float64Table table = null;
         try {
             // Skip over possible comments.

@@ -1,7 +1,7 @@
 /*
  *   FLABSavReader -- A class that can read and write FlightLab SAV multi-table files.
  *
- *   Copyright (C) 2000-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 2000-2024, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -26,6 +26,7 @@ import jahuwaldt.tools.math.MathTools;
 import jahuwaldt.util.ExponentialFormat;
 import java.io.*;
 import java.text.DateFormat;
+import java.text.MessageFormat;
 import static java.text.MessageFormat.format;
 import java.text.NumberFormat;
 import java.util.Date;
@@ -47,7 +48,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: April 3, 2000
- * @version August 31, 2016
+ * @version January 15, 2024
  * @see http://www.flightlab.com
  */
 public class FLABSavReader implements FTableReader {
@@ -121,7 +122,9 @@ public class FLABSavReader implements FTableReader {
      */
     @Override
     public int canReadData(String name, BufferedInputStream input) throws IOException {
-
+        requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name"));
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
+        
         //  Mark the current position in the input stream so that we can return to it.
         input.mark(10240);  //  10KB buffer
 
@@ -188,7 +191,7 @@ public class FLABSavReader implements FTableReader {
      */
     @Override
     public FTableList read(InputStream input) throws IOException {
-        requireNonNull(input);
+        requireNonNull(input, MessageFormat.format(RESOURCES.getString("paramNullErr"), "input"));
         
         //  FLAB Save files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
@@ -223,7 +226,9 @@ public class FLABSavReader implements FTableReader {
      */
     @Override
     public void write(OutputStream output, FTableList tables) throws IOException {
-        requireNonNull(output);
+        requireNonNull(output, MessageFormat.format(RESOURCES.getString("paramNullErr"), "output"));
+        requireNonNull(tables, MessageFormat.format(RESOURCES.getString("paramNullErr"), "tables"));
+        
         if (tables.isEmpty())
             return;
 
@@ -309,25 +314,26 @@ public class FLABSavReader implements FTableReader {
 
         int tokentype = tokenizer.nextToken();
 
-        if (tokentype == StreamTokenizer.TT_EOF)
-            throw new IOException(format(RESOURCES.getString("EOFErrMsg"), tokenizer.lineno()));
-
-        else if (tokentype == StreamTokenizer.TT_NUMBER)
-            throw new IOException(format(RESOURCES.getString("expWordErrMsg"), tokenizer.lineno()));
-
-        else if (tokentype == StreamTokenizer.TT_WORD) {
-            //  We found a word.  Should be the name of the 1st parameter.
-            //  This should tell us the file sub-type.
-            String word = tokenizer.sval;
-            tokenizer.pushBack();
-
-            if (word.equals("AOATL"))
-                //  We've got an airfoil table with low/high AOA and uniform increment.
-                return HIGH_LOW_AIRFOIL;
-
-            else if (word.startsWith("FAOA") || word.startsWith("FAOS"))
-                //  We've got a fuselage 2D uniform table.
-                return FUSELAGE2D_UNIFORM;
+        switch (tokentype) {
+            case StreamTokenizer.TT_EOF:
+                throw new IOException(format(RESOURCES.getString("EOFErrMsg"), tokenizer.lineno()));
+            case StreamTokenizer.TT_NUMBER:
+                throw new IOException(format(RESOURCES.getString("expWordErrMsg"), tokenizer.lineno()));
+            case StreamTokenizer.TT_WORD:
+                //  We found a word.  Should be the name of the 1st parameter.
+                //  This should tell us the file sub-type.
+                String word = tokenizer.sval;
+                tokenizer.pushBack();
+                if (word.equals("AOATL"))
+                    //  We've got an airfoil table with low/high AOA and uniform increment.
+                    return HIGH_LOW_AIRFOIL;
+                
+                else if (word.startsWith("FAOA") || word.startsWith("FAOS"))
+                    //  We've got a fuselage 2D uniform table.
+                    return FUSELAGE2D_UNIFORM;
+                break;
+            default:
+                break;
         }
 
         return UNKNOWN;
