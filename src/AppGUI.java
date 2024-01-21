@@ -2,23 +2,24 @@
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.tables.FTReaderFactory;
 import jahuwaldt.js.tables.FTableReader;
-import jahuwaldt.swing.*;
+import jahuwaldt.swing.AboutJMenuItem;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.QuitJMenuItem;
 import java.awt.Frame;
 import java.awt.Window;
-import java.awt.desktop.*;
+import java.awt.desktop.OpenFilesEvent;
+import java.awt.desktop.QuitEvent;
+import java.awt.desktop.QuitHandler;
+import java.awt.desktop.QuitResponse;
 import java.awt.event.ActionEvent;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.StringWriter;
-import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.*;
-import javax.swing.event.HyperlinkEvent;
-import javax.swing.event.HyperlinkListener;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 
 
 /**
@@ -27,7 +28,7 @@ import javax.swing.event.HyperlinkListener;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version January 14, 2024
+ * @version January 19, 2024
  */
 public class AppGUI extends MDIApplication {
 
