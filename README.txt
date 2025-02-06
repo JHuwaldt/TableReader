@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.13.7
-Date:  January 15, 2024
+Version:  1.13.7b
+Date:  February 5, 2025
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,9 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.7b 05-FEB-2025
+* Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
+
 Version: 1.13.7 15-JAN-2024
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
@@ -145,7 +148,7 @@ Added support for MacOS X application bundles.
 
 Legal notice:
 Table Reader functional table reading and writing program.
-Copyright (C) 2000-2024, Joseph A. Huwaldt <jhuwaldt@mac.com>
+Copyright (C) 2000-2025, Joseph A. Huwaldt <jhuwaldt@mac.com>
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
