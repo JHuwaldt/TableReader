@@ -1,7 +1,7 @@
 /*
  *  TableViewWindow -- Window that displays an n-dimensional table in tabular form.
  *
- *  Copyright (C) 2000-2024, Joseph A. Huwaldt
+ *  Copyright (C) 2000-2025, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -27,6 +27,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowEvent;
+import java.awt.Font;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.List;
@@ -47,7 +48,7 @@ import org.jscience.mathematics.number.Integer64;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: June 27, 2002
- * @version January 15, 2024
+ * @version June 3, 2025
  */
 public class TableViewWindow extends JFrame {
 
@@ -120,8 +121,15 @@ public class TableViewWindow extends JFrame {
                 return nfd.format(decField.getValue());
             }
         };
+        
+        // Determine the best table row height for the user's environment.
+        Font defaultTableFont = UIManager.getFont("Table.font");
+        final int ROW_PADDING = 5;
+        int rowHeight         = defaultTableFont.getSize() + ROW_PADDING;
+        
         TableModel dataModel = new ViewTableModel();
         JTable tableView = new JTable(dataModel);
+        tableView.setRowHeight(rowHeight);
         tableView.setDefaultEditor(String.class, decEditor);
         tableView.setCellSelectionEnabled(true);
         clipboard = new TableClipboardAdapter(tableView);
