@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.13.7b
-Date:  February 5, 2025
+Version:  1.13.7c
+Date:  November 26, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
@@ -23,6 +23,9 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.13.7c 26-NOV-2026
+* Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
+
 Version: 1.13.7b 05-FEB-2025
 * Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
 
