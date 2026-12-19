@@ -1,0 +1,5 @@
+# All source is UTF-8 with LF line endings.
+*.java       text eol=lf
+*.properties text eol=lf
+*.md         text eol=lf
+*.sh         text eol=lf
