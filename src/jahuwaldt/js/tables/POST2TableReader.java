@@ -7,17 +7,15 @@
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   version 3 of the License, or (at your option) any later version.
 *
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
+*   Lesser General Public License for more details.
 *
 *  You should have received a copy of the GNU Lesser General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/lgpl.html
+*  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 package jahuwaldt.js.tables;
 
@@ -179,8 +177,19 @@ public class POST2TableReader implements FTableReader {
             // Create a reader to translate the input stream.
             BufferedReader r = new BufferedReader(new InputStreamReader(input));
 
+            //  Blank out any "c" comment lines (the tokenizer can't do column based comments),
+            //  keeping the line count intact so error messages show the correct line.
+            StringBuilder buf = new StringBuilder();
+            String aLine = r.readLine();
+            while (aLine != null) {
+                if (!isCommentLine(aLine))
+                    buf.append(aLine);
+                buf.append('\n');
+                aLine = r.readLine();
+            }
+
             //  Create a tokenizer for the stream.
-            StreamTokenizer tokenizer = new StreamTokenizer(r);
+            StreamTokenizer tokenizer = new StreamTokenizer(new StringReader(buf.toString()));
             tokenizer.lowerCaseMode(true);
             tokenizer.commentChar('*');
             tokenizer.commentChar('/');
@@ -532,6 +541,20 @@ public class POST2TableReader implements FTableReader {
     }
 
     /**
+     * Returns true if the specified line is a "c" comment line: a "c" (or "C") in the 1st
+     * column followed by white space or the end of the line. This lets a table named "cl"
+     * or "cd" still be recognized.
+     */
+    private static boolean isCommentLine(String aLine) {
+        if (aLine.isEmpty())
+            return false;
+        char c = aLine.charAt(0);
+        if (c != 'c' && c != 'C')
+            return false;
+        return aLine.length() == 1 || Character.isWhitespace(aLine.charAt(1));
+    }
+
+    /**
      * Reads a line of text from the supplied file reader stripping out any lines that are
      * commented out. Returns <code>null</code> if the end-of-file is reached without
      * finding any "non-comment" text.
@@ -540,7 +563,7 @@ public class POST2TableReader implements FTableReader {
 
         String aLine = reader.readLine();
         while (aLine != null &&
-                (aLine.startsWith("c") || aLine.startsWith("/") || aLine.startsWith("*") || aLine.trim().length() == 0) )
+                (isCommentLine(aLine) || aLine.startsWith("/") || aLine.startsWith("*") || aLine.trim().length() == 0) )
             aLine = reader.readLine();
         if (aLine == null)  return null;
 

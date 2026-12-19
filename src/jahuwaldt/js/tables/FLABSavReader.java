@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -399,9 +397,9 @@ public class FLABSavReader implements FTableReader {
         double machtdelta = indepDelta[2];
 
         //  Create breakpoint tables for independent variables.
-        int numBPaoatl = (int)((aoatlmax - aoatlmin) / aoatldelta) + 1;
-        int numBPaoath = (int)((aoathmax - aoathmin) / aoathdelta) + 1;
-        int numBPmacht = (int)((machtmax - machtmin) / machtdelta) + 1;
+        int numBPaoatl = (int)Math.floor((aoatlmax - aoatlmin) / aoatldelta + 1.0e-6) + 1;
+        int numBPaoath = (int)Math.floor((aoathmax - aoathmin) / aoathdelta + 1.0e-6) + 1;
+        int numBPmacht = (int)Math.floor((machtmax - machtmin) / machtdelta + 1.0e-6) + 1;
 
         double[][] breakpointsL = new double[2][];
         breakpointsL[0] = new double[numBPmacht];
@@ -526,11 +524,11 @@ public class FLABSavReader implements FTableReader {
         double faoat3delta = indepDelta[4];
 
         //  Create breakpoint tables for independent variables.
-        int numBPfaoat1 = (int)((faoat1max - faoat1min) / faoat1delta) + 1;
-        int numBPfaoat2 = (int)((faoat2max - faoat2min) / faoat2delta) + 1;
-        int numBPfaoat3 = (int)((faoat3max - faoat3min) / faoat3delta) + 1;
-        int numBPfaost1 = (int)((faost1max - faost1min) / faost1delta) + 1;
-        int numBPfaost2 = (int)((faost2max - faost2min) / faost2delta) + 1;
+        int numBPfaoat1 = (int)Math.floor((faoat1max - faoat1min) / faoat1delta + 1.0e-6) + 1;
+        int numBPfaoat2 = (int)Math.floor((faoat2max - faoat2min) / faoat2delta + 1.0e-6) + 1;
+        int numBPfaoat3 = (int)Math.floor((faoat3max - faoat3min) / faoat3delta + 1.0e-6) + 1;
+        int numBPfaost1 = (int)Math.floor((faost1max - faost1min) / faost1delta + 1.0e-6) + 1;
+        int numBPfaost2 = (int)Math.floor((faost2max - faost2min) / faost2delta + 1.0e-6) + 1;
 
         double[] bpLA = new double[numBPfaoat1];
         double[] bpHA = new double[numBPfaoat2];

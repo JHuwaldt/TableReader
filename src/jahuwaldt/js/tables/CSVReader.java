@@ -7,24 +7,21 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
 import jahuwaldt.io.FileUtils;
 import static jahuwaldt.js.tables.FTableReader.RESOURCES;
 import jahuwaldt.js.util.TextTokenizer;
-import jahuwaldt.util.GeneralFormat;
 import java.io.*;
 import java.text.DateFormat;
 import java.text.MessageFormat;
@@ -432,8 +429,6 @@ public class CSVReader implements FTableReader {
      * @param tables A list of tables to be written to the file.
      */
     private static void writeCSVFile(BufferedWriter output, FTableList tables) throws IOException {
-        GeneralFormat fmt = new GeneralFormat(Locale.US);
-
         Float64Table table0 = tables.get(0);
         int numDims = table0.getDimensions();
 
@@ -441,7 +436,7 @@ public class CSVReader implements FTableReader {
         for (int i = 0; i < numDims; ++i) {
             if (i != 0)
                 output.write(DELIMITER);
-            output.write(fmt.format(table0.getNumBreakpoints(i)));
+            output.write(Integer.toString(table0.getNumBreakpoints(i)));
         }
         output.newLine();
 
@@ -472,14 +467,14 @@ public class CSVReader implements FTableReader {
                 // Write out the independent values.
                 Float64Vector breakpoints = table0.getBreakpoints(j);
                 double value = breakpoints.getValue(pos.get(j).intValue());
-                output.write(fmt.format(value));
+                output.write(Double.toString(value));       //  Shortest string that reads back exactly.
                 output.write(DELIMITER);
             }
 
             // Write out the dependent values.
             for (Float64Table table : tables) {
                 double value = table.getValue(pos);
-                output.write(fmt.format(value));
+                output.write(Double.toString(value));
                 output.write(DELIMITER);
             }
 
@@ -547,9 +542,9 @@ public class CSVReader implements FTableReader {
             output.newLine();
             output.write("\"Date:, ");
             Date theDate = new Date();
-            output.write(DateFormat.getDateInstance(DateFormat.SHORT).format(theDate));
+            output.write(DateFormat.getDateInstance(DateFormat.SHORT, Locale.US).format(theDate));
             output.write(", ");
-            output.write(DateFormat.getTimeInstance().format(theDate));
+            output.write(DateFormat.getTimeInstance(DateFormat.DEFAULT, Locale.US).format(theDate));
             output.write("\"");
             output.newLine();
             output.write(",");
