@@ -4,9 +4,10 @@
 # The MacOS distribution can only be created on a MacOS platform
 # but this can be commented out for running this on other platforms.
 #
-# The Source distribution can only be created on the original developer's
-# system since the SVN repository is not public.  Comment that section out
-# to run this script on your system.
+# The Source distribution is built from the committed files of this git
+# repository (git archive HEAD), so commit your changes first.  It also needs
+# the sibling ../MyJavaLib folder for the third party sources; comment that
+# part out to run this script on a system without it.
 
 # Build the windows distribution.
 DEST_FILE_PFX="TableReader_Windows"
@@ -43,7 +44,10 @@ tar -cvzf dist/$DEST_FILE_PFX.tgz -C dist $DEST_FILE_PFX
 DEST_FILE_PFX="TableReader_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
-svn export file:///Users/jhuwaldt/Programming/Repositories/TableReader/trunk/ $DEST_DIR
+mkdir -p $DEST_DIR
+git archive HEAD | tar -x -C $DEST_DIR
+rm -f $DEST_DIR/.gitignore $DEST_DIR/.gitattributes
+mkdir -p $DEST_DIR/dist
 rm -rf $DEST_DIR/dist/"Table Reader.app"
 rm -rf $DEST_DIR/art
 cp dist/TableReader.jar $DEST_DIR/dist/.
