@@ -1,17 +1,15 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.13.7c
-Date:  November 26, 2026
+Version:  1.14.0
+Date:  December 20, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
 
 
-Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, NASA 2,3, or 4 argument, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but cannot write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
+Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but cannot write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
 
 FDA stands for "Function Data Handling System ASCII". FDA is the most complete ASCII format that this program supports. It allows for any number of tables per file, with any number of dimensions per table, and it allows for both table level and file level comments (which are currently ignored by the table classes implemented in Table Reader).
 
 CSV stands for "Comma Separated Value". The CSV format is convenient for moving tables to and from Excel, but it requires that all the tables in the file have the exact same set of breakpoints and has only file level notes (not table level) that are contained in 4 lines of header at the start of the file.
-
-The NASA 2,3,or 4 argument table file is a name list format that only works with tables that have dimensions between 2 and 4. It does allow for table level notes, but not file level.
 
 The SAV file formats are specific to ART's (Advanced Rotorcraft Technology's) FlightLab simulation system (http://www.flightlab.com/).  These formats are only useful when working with FlightLab and are not useful for any other purpose.  Per FlightLab's requirements, they are hard coded with certain table names and relationships.  There are actually two different FlightLab SAV formats supported:  2D airfoil aero data SAV files and 3D uniform fuselage aero data SAV files.
 
@@ -23,6 +21,23 @@ S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hyper
 
 
 Revision History:
+Version: 1.14.0 20-DEC-2026
+* Saving a file now never damages an existing file if something goes wrong while writing it.
+* Editing a cell in the table view now keeps every digit that was typed, and copying from the table view copies values at full precision. Only the display is rounded.
+* CSV and OTIS table files are now written at full precision, so that reading a file back in gives exactly the same numbers.
+* Fixed the CSV reader to handle tables that have repeated breakpoints.
+* Fixed the FDA reader to handle numbers that run together because they fill their columns.
+* The POST writer now refuses tables with more than 3 dimensions, and the POST 2 reader now refuses tables with sub-tables that have different breakpoints.
+* Fixed the POST and POST 2 readers to handle tables named "e" or "e1", and the POST 2 reader to handle tables with names that start with "c".
+* Characters in table and variable names that the FDA, CSV, and POST 2 formats can not hold are now replaced with "_" when writing.
+* Fixed problems with selecting several dimensions at once in the plot dimensions dialog, with plotting tables that have repeated or single breakpoints, and with the plot step buttons.
+* Fixed the lookup window so that typed values are used exactly as entered and small or large results are displayed properly.
+* Files that can not be read now give an error message and no longer stop the other files dropped with them from being read.
+* Notes from files that are added to a window are now kept.
+* The "--dir" command line option now reports a missing or invalid folder.
+* The MacOS version now uses the Java version that is bundled with it in preference to any other installed version when opened from the Finder.
+* Removed the obsolete NASA 2, 3, or 4 argument table format reader.
+
 Version: 1.13.7c 26-NOV-2026
 * Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
 
@@ -119,8 +134,8 @@ Fixed a problem with the frameless menu bar on MacOS X.
 Version: 1.4.0	18-JUN-2004
 Installer will now work with Windows XP.
 New pluggable architecture makes adding new table readers/writers easy.
-Started using a new library that improves  MacOS X integration.Ê As a side-effect, the application on any platform has a "Windows" menu that can be used to navigate between all open windows.
-Dropped support for the "tblz" file format. ÊIf you have any files in this format, they will need to be converted to an ASCII format such as FDA before upgrading to this version.
+Started using a new library that improves  MacOS X integration.Â  As a side-effect, the application on any platform has a "Windows" menu that can be used to navigate between all open windows.
+Dropped support for the "tblz" file format. Â If you have any files in this format, they will need to be converted to an ASCII format such as FDA before upgrading to this version.
 
 
 Version: 1.3.1	16-NOV-2002

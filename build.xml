@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="TableReader" default="install" basedir=".">
     <property name="dispName" value="Table Reader"/> <!-- Application display name-->
-    <property name="version" value="1.13.7c"/> <!-- MacOS version string -->
+    <property name="version" value="1.14.0"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -148,7 +148,7 @@
                           role="Viewer"/>
                           
             <documenttype name="Functional table file"
-                          extensions="fda sav nasa out"
+                          extensions="fda sav out"
                           role="Viewer"/>
                    
         </jarbundler>

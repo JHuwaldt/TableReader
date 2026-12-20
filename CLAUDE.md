@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Table Reader is a Java 11 Swing desktop app that reads, views, plots, does interpolated lookups into, and converts between n-dimensional function-table file formats (CSV, FDA, NASA 2/3/4-argument, FlightLab SAV, POST, POST 2, OTIS; C81 and S/HABP are read-only). Version history and format descriptions are in `README.txt`. The source is in the default package under `src/` (GUI) plus `src/jahuwaldt/**` (library code).
+Table Reader is a Java 11 Swing desktop app that reads, views, plots, does interpolated lookups into, and converts between n-dimensional function-table file formats (CSV, FDA, FlightLab SAV, POST, POST 2, OTIS; C81 and S/HABP are read-only). Version history and format descriptions are in `README.txt`. The source is in the default package under `src/` (GUI) plus `src/jahuwaldt/**` (library code).
 
 ## Build and run
 
@@ -36,14 +36,14 @@ ant clean install  # full rebuild
 
 ## `src/jahuwaldt/**` is a synchronized copy of the shared library
 
-Everything under `src/jahuwaldt/` is a subset of the author's separate library at `/Users/jhuwaldt/Programming/Java/jahuwaldt-java-lib` (a git repository; its `CLAUDE.md` has the details). The project and library copies are meant to be identical. Fix bugs in the library and copy the file here (the `synch-java-lib` skill does this; it assumes a `java/src` layout, so use `src/jahuwaldt` instead), never edit only one side. This project's own code is the default-package files in `src/`.
+Everything under `src/jahuwaldt/` is a subset of the author's separate library at `/Users/jhuwaldt/Programming/Java/jahuwaldt-java-lib` (a git repository; its `CLAUDE.md` has the details). The project and library copies are meant to be identical. Fix bugs in the library and copy the file here (the `synch-java-lib` skill does this; it assumes a `java/src` layout, so use `src/jahuwaldt` instead), never edit only one side. The library's `NASAReader` was deliberately removed from this project as obsolete (1.14.0), so don't copy it back; its messages stay in `Float64Table.properties` to keep that file identical to the library's. This project's own code is the default-package files in `src/`.
 
 Version control: this project is a git repository (`main`, GitHub `JHuwaldt/TableReader`, private), converted from Subversion with its full history. Each converted commit's message ends with `SVN-Revision: N`, so an old revision such as "r171" can be found with `git log --grep='SVN-Revision: 171'`, and the release tags (`1.10.0` to `1.13.7c`) mark the old SVN tags. The old SVN repository (`/Users/jhuwaldt/Programming/Repositories/TableReader`) and its working-copy metadata (`../TableReader_svn_archive`) are archived; don't commit there. Don't commit or push unless asked. The shared library (`../jahuwaldt-java-lib`) is a separate git repository.
 
 ## Gotchas
 
 - Several readers temporarily call `Locale.setDefault(Locale.US)` while reading and writing, so number formatting is not thread-safe.
-- FDA files use fixed-width fields, so FDA round trips are lossy by design. CSV, POST, POST 2 and OTIS round trips are exact; NASA files have fixed 10-character columns, so a value that does not fit (for example 1234567890) is refused when writing instead of being cut off.
+- FDA files use fixed-width fields, so FDA round trips are lossy by design. CSV, POST, POST 2 and OTIS round trips are exact.
 - Names that a format can't hold are changed when writing: spaces, commas and `=` become `_` in FDA and POST 2, and commas become `_` in CSV. POST refuses tables with more than 3 dimensions. POST 2 refuses sub-tables whose breakpoints differ (a `Float64Table` has one set per dimension).
 - OTIS and POST both claim `.dat` files: POST and POST 2 answer `YES` from the file contents, while OTIS answers `MAYBE` from the extension.
 - `build.xml` excludes `*/.java` when it probably means `**/*.java`, so source files are included in the jar. This is harmless.

@@ -32,7 +32,7 @@ class ReaderRoundTripTest {
     static Stream<Object[]> writableFormats() {
         return Stream.of(new Object[]{"CSVReader", 1e-12}, new Object[]{"POSTTableReader", 1e-7},
                 new Object[]{"POST2TableReader", 1e-12}, new Object[]{"FDAReader", 1e-6},
-                new Object[]{"NASAReader", 1e-5}, new Object[]{"OTISTableReader", 0.0});
+                new Object[]{"OTISTableReader", 0.0});
     }
 
     @ParameterizedTest
@@ -57,7 +57,6 @@ class ReaderRoundTripTest {
     @ParameterizedTest
     @MethodSource("writableFormats")
     void oneDimensionalTable(String fmt, double tol) throws Exception {
-        org.junit.jupiter.api.Assumptions.assumeFalse(fmt.equals("NASAReader"), "NASA tables have 2 to 4 dimensions");
         Float64Table t = Float64Table.valueOf("CD", "M", new double[]{0.5, 1, 2.25, 4}, new double[]{1.5, -2.25, 0.125, 7});
         FTableList back = ReaderTestSupport.roundTrip(fmt, t);
         assertEquals(1, back.size());
@@ -114,34 +113,6 @@ class ReaderRoundTripTest {
         Float64Table t = Float64Table.valueOf("CD", "M", new double[]{0, 1, 1, 2}, new double[]{10, 11, 21, 22});
         FTableList back = ReaderTestSupport.roundTrip("CSVReader", t);
         ReaderTestSupport.assertSameTable(t, back.get(0), 1e-12);
-    }
-
-    /** Item 6: NASA columns are fixed width. Large values must survive the 10 character column. */
-    @ParameterizedTest
-    @MethodSource("nasaWideValues")
-    void nasaWideValues(double v) throws Exception {
-        Float64Table t = Float64Table.valueOf("N", new String[]{"a", "b"}, new double[]{1, 2}, new double[]{1, 2},
-                new double[][]{{v, 2 * v}, {3 * v, 4 * v}});
-        FTableList back = ReaderTestSupport.roundTrip("NASAReader", t);
-        ReaderTestSupport.assertSameTable(t, back.get(0), 1e-4);
-    }
-
-    static Stream<Double> nasaWideValues() {
-        return Stream.of(1000.0, -100.0, 12345.678, -2500.5, 123456.0);
-    }
-
-    /** Item 6: a tiny value must be kept, or the write must fail. It must never be rounded to zero. */
-    @Test
-    void nasaTinyValueNotLost() throws Exception {
-        Float64Table t = Float64Table.valueOf("N", new String[]{"a", "b"}, new double[]{1, 2}, new double[]{1, 2},
-                new double[][]{{1e-6, 2}, {3, 4}});
-        FTableList back;
-        try {
-            back = ReaderTestSupport.roundTrip("NASAReader", t);
-        } catch (IOException e) {
-            return;     //  A clear refusal is acceptable.
-        }
-        assertEquals(1e-6, back.get(0).getAll().vectorization().getValue(0), 1e-9, "small value");
     }
 
     /** Item 7: two FDA numbers that fill the 14 character column must still be read as two numbers. */
