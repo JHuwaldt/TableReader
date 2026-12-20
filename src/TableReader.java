@@ -24,6 +24,7 @@ import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.Preferences;
 import java.io.File;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -147,21 +148,28 @@ public class TableReader implements MainApp {
                 //	The user wants to have the user select a file from the specified directory.
 
                 //	Parse out the file path name.
-                String path = args[idx + 1].trim();
-                File dir = new File(path);
-                if (dir.exists()) {
-
-                    //	Create a new window if it hasn't been created already.
-                    if (window == null) {
-                        window = new MainWindow();
-                        window.setVisible(true);
-                        MDIApplication.addWindow(window);
+                File dir = null;
+                if (idx + 1 >= args.length) {
+                    System.err.println(RESBUNDLE.getString("cmdLineDirMissing"));
+                } else {
+                    String path = args[idx + 1].trim();
+                    dir = new File(path);
+                    if (!dir.isDirectory()) {
+                        System.err.println(MessageFormat.format(RESBUNDLE.getString("cmdLineDirNotFound"), path));
+                        dir = null;
                     }
-
-                    //	Bring up the file selection dialog.
-                    window.openFileDialog(dir.getAbsolutePath());
                 }
 
+                //	Create a new window if it hasn't been created already (so there is always something to see).
+                if (window == null) {
+                    window = new MainWindow();
+                    window.setVisible(true);
+                    MDIApplication.addWindow(window);
+                }
+
+                //	Bring up the file selection dialog.
+                if (dir != null)
+                    window.openFileDialog(dir.getAbsolutePath());
             }
 
             //	If the command-line options did not include opening any files, then exit.

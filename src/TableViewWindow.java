@@ -37,6 +37,7 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableModel;
 import javolution.util.FastTable;
 import org.jscience.mathematics.number.Integer64;
@@ -114,11 +115,11 @@ public class TableViewWindow extends JFrame {
         // Create a table to show the data.
         final DecimalField decField = new DecimalField(8, nfd);
         DefaultCellEditor decEditor = new DefaultCellEditor(decField) {
-            //Override DefaultCellEditor's getCellEditorValue method
-            //to return an Float, not a String:
+            //  Return the text exactly as typed. Formatting the number would round it to the
+            //  number of digits that the display uses.
             @Override
             public Object getCellEditorValue() {
-                return nfd.format(decField.getValue());
+                return decField.getText();
             }
         };
         
@@ -131,6 +132,20 @@ public class TableViewWindow extends JFrame {
         JTable tableView = new JTable(dataModel);
         tableView.setRowHeight(rowHeight);
         tableView.setDefaultEditor(String.class, decEditor);
+        tableView.setDefaultRenderer(String.class, new DefaultTableCellRenderer() {
+            //  The model holds every number at full precision (so editing and copying lose nothing).
+            //  Only the display is limited to the digits that the number format shows.
+            @Override
+            protected void setValue(Object value) {
+                String text = String.valueOf(value);
+                try {
+                    text = nfd.format(Double.parseDouble(text));
+                } catch (NumberFormatException e) {
+                    //  Not a number: show it as is.
+                }
+                super.setValue(text);
+            }
+        });
         tableView.setCellSelectionEnabled(true);
         clipboard = new TableClipboardAdapter(tableView);
         JScrollPane scrollpane = new JScrollPane(tableView);
@@ -311,7 +326,7 @@ public class TableViewWindow extends JFrame {
                 _pos = tablePosition(row, numDims, _pos);
 
                 //  Get the value from the table.
-                value = nfd.format(table.getValue(_pos));
+                value = fullPrecision(table.getValue(_pos));
 
             } else {
         	//  We are dealing with one of the independents.
@@ -320,7 +335,7 @@ public class TableViewWindow extends JFrame {
                 int idx = indepPosition(row, col);
 
                 //  Get the value from the table.
-                value = nfi.format(table.getBreakpoint(col, idx));
+                value = fullPrecision(table.getBreakpoint(col, idx).doubleValue());
             }
 
             return value;
@@ -348,13 +363,17 @@ public class TableViewWindow extends JFrame {
 
         @Override
         public void setValueAt(Object aValue, int row, int col) {
+            //  Leave the table alone if the user didn't change the cell.
+            if (aValue != null && aValue.equals(getValueAt(row, col)))
+                return;
+
             try {
 
                 int numDims = table.getDimensions();
                 if (col == numDims) {
                     //  We are dealing with the dependent value.
 
-                    double value = nfd.parse((String)aValue).doubleValue();
+                    double value = parseNumber(nfd, (String)aValue);
 
                     //  Determine position in the table.
                     _pos = tablePosition(row, numDims, _pos);
@@ -365,7 +384,7 @@ public class TableViewWindow extends JFrame {
                 } else {
                     //  We are dealing with one of the independents.
 
-                    double value = nfi.parse((String)aValue).doubleValue();
+                    double value = parseNumber(nfi, (String)aValue);
 
                     //  Determine position in the table.
                     int idx = indepPosition(row, col);
@@ -381,6 +400,23 @@ public class TableViewWindow extends JFrame {
                 TableViewWindow.this.repaint();
             }
 
+        }
+
+        /**
+         * A number as plain decimal text with every digit that is needed to get exactly the same
+         * number back.
+         */
+        private String fullPrecision(double value) {
+            if (Double.isNaN(value) || Double.isInfinite(value))
+                return String.valueOf(value);
+            return java.math.BigDecimal.valueOf(value).toPlainString();
+        }
+
+        private double parseNumber(NumberFormat format, String text) throws ParseException {
+            Number number = format.parse(text);
+            if (number == null)
+                throw new ParseException(text, 0);
+            return number.doubleValue();
         }
 
         private List<Integer64> tablePosition(int row, int numDims, List<Integer64> pos) {

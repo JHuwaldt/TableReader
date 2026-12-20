@@ -868,8 +868,43 @@ public class NASAReader implements FTableReader {
      * @param nf     The NumberFormat to use when formatting this number.
      * @param number The number to be formatted.
      */
-    private static String formatNumber(int size, NumberFormat nf, double number) {
-        StringBuffer buffer = new StringBuffer(nf.format(number));
+    private static String formatNumber(int size, NumberFormat nf, double number) throws IOException {
+        //  The number plus its separating comma must fit in the column.  The reader only
+        //  understands plain decimal numbers, so adjust the number of decimal places
+        //  rather than switching to exponent notation.
+        int width = size - 1;
+        int maxFrac = nf.getMaximumFractionDigits();
+        int minFrac = nf.getMinimumFractionDigits();
+        String text = nf.format(number);
+        try {
+            //  Too wide: drop decimal places (the most precise number that fits).
+            int frac = maxFrac;
+            while (text.length() > width && frac > 0) {
+                --frac;
+                nf.setMaximumFractionDigits(frac);
+                nf.setMinimumFractionDigits(Math.min(minFrac, frac));
+                text = nf.format(number);
+            }
+
+            //  Not zero, but would be written as zero: add decimal places until it shows.
+            frac = maxFrac;
+            while (number != 0 && Double.parseDouble(text.trim().replace(',', '.')) == 0 && frac < width) {
+                ++frac;
+                nf.setMaximumFractionDigits(frac);
+                nf.setMinimumFractionDigits(frac);
+                text = nf.format(number);
+            }
+        } finally {
+            nf.setMaximumFractionDigits(maxFrac);
+            nf.setMinimumFractionDigits(minFrac);
+        }
+
+        if (text.length() > width)
+            throw new IOException(MessageFormat.format(RESOURCES.getString("nasaNumTooWideErr"), number));
+        if (number != 0 && Double.parseDouble(text.trim().replace(',', '.')) == 0)
+            throw new IOException(MessageFormat.format(RESOURCES.getString("nasaNumTooWideErr"), number));
+
+        StringBuffer buffer = new StringBuffer(text);
         buffer.append(",");
         TRUtils.addSpaces(size, buffer);
         return buffer.toString();

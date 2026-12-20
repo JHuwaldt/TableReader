@@ -20,9 +20,9 @@ ant clean install  # full rebuild
 
 - The default `install` target builds `dist/Table Reader.app` with jarbundler, copies in a JRE from `../MyJavaLib/universal_jre-main`, and ad hoc signs it with `codesign`. It only works on macOS with that sibling folder present. For a plain jar use `ant jar`.
 - Run from the command line: `java -jar dist/TableReader.jar [files...] [--dir <folder>] [-v] [-h]`.
-- `buildDistributions.sh` assembles the Windows/Linux/Mac/source release archives. Its source-archive step still runs `svn export` on the author's old Subversion repository and needs updating (for example to `git archive`) before it will work.
+- `buildDistributions.sh` assembles the Windows/Linux/Mac/source release archives. Its source archive comes from `git archive HEAD`, so only committed files are included.
 - `bin/`, `build/`, `jars/`, `dist/` and `nbproject/` are build output or IDE files and are git-ignored. `resources_macosx/localizations/` must exist (`build.xml` copies it), which is why it holds a `.gitkeep`.
-- There is no test framework and no linter. To check reader changes, compile to a scratch directory (`javac -d <scratch> -cp "lib/*" $(find src -name '*.java')`, then copy the `.properties` files from `src/` and `resources/` into it) and write a throwaway class that reads every file in `Sample Data/` and round-trips it through each writable reader. `Float64Table`, `Float64NDimArray` and `FTableList` also have `main()` self-tests. Always check that sample files still read after touching a reader.
+- `ant test` compiles and runs the JUnit 5 tests in `test/` against `bin/` and the `.properties` files. The JUnit console launcher jar is in `lib-test/` and is not merged into `TableReader.jar`. `ReaderRoundTripTest` reads every file in `Sample Data/` and round-trips tables through each writable format; `AppFixesTest` covers saving, cell editing, the plot dimension dialog, plots, the lookup window and window cleanup, and is skipped when there is no display. To run one class use `ant test` and look at the tree output, or run the launcher directly with `--select-class`. There is no linter. Always check that sample files still read after touching a reader. `Float64Table`, `Float64NDimArray` and `FTableList` also have `main()` self-tests.
 - Releases: the version string lives in three places that must be changed together: `version` in `build.xml`, `appVersion` in `resources/appStrings.properties`, and the header and revision history of `README.txt`.
 
 ## Architecture
@@ -43,6 +43,7 @@ Version control: this project is a git repository (`main`, GitHub `JHuwaldt/Tabl
 ## Gotchas
 
 - Several readers temporarily call `Locale.setDefault(Locale.US)` while reading and writing, so number formatting is not thread-safe.
-- FDA files use fixed-width fields, so FDA round trips are lossy by design. CSV, POST and POST 2 round trips are exact; OTIS keeps only about 6 digits; a 2-D NASA table does not currently survive a write and re-read.
+- FDA files use fixed-width fields, so FDA round trips are lossy by design. CSV, POST and POST 2 round trips are exact; OTIS keeps only about 6 digits; NASA files have fixed 10-character columns, so a value that does not fit (for example 1234567890) is refused when writing instead of being cut off.
+- Names that a format can't hold are changed when writing: spaces, commas and `=` become `_` in FDA and POST 2, and commas become `_` in CSV. POST refuses tables with more than 3 dimensions. POST 2 refuses sub-tables whose breakpoints differ (a `Float64Table` has one set per dimension).
 - OTIS and POST both claim `.dat` files: POST and POST 2 answer `YES` from the file contents, while OTIS answers `MAYBE` from the extension.
 - `build.xml` excludes `*/.java` when it probably means `**/*.java`, so source files are included in the jar. This is harmless.

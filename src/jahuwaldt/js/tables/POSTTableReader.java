@@ -216,6 +216,12 @@ public class POSTTableReader implements FTableReader {
         if (tables.isEmpty())
             return;
 
+        //  POST tables are limited to 1, 2 or 3 dimensions.  Check before writing anything.
+        for (Float64Table table : tables) {
+            if (table.getDimensions() > 3)
+                throw new IOException(MessageFormat.format(RESOURCES.getString("postTooManyDimsErr"), table.getName()));
+        }
+
         //  POST II files are required to be in ASCII with U.S. style number formatting.
         //  Get the default locale and save it.  Then change the default locale to US.
         Locale defLocale = Locale.getDefault();

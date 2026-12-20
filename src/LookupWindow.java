@@ -80,6 +80,12 @@ public class LookupWindow extends JFrame {
     // The text field that holds the result of the lookup.
     private final DecimalField result;
 
+    //  The text last placed in each independent text field by the program (not typed by the user).
+    private final String[] shownText;
+
+    //  True while the program is moving a slider, so that the slider's listener ignores the change.
+    private boolean updatingSlider = false;
+
     /**
      * Creates a new instance of a table lookup window using the specified
      * table.
@@ -108,6 +114,7 @@ public class LookupWindow extends JFrame {
         minBP = new double[numDims];
         maxBP = new double[numDims];
 
+        shownText = new String[numDims];
         _indep = FastTable.newInstance();
         for (int i = 0; i < numDims; ++i) {
             _indep.add(Float64.ZERO);
@@ -163,6 +170,7 @@ public class LookupWindow extends JFrame {
             textField.addFocusListener(focusL);
             textField.putClientProperty("dimension", i);
             textFields[i] = textField;
+            shownText[i] = textField.getText();
 
             // Layout the independent panel.
             JPanel aPanel = new JPanel(new BorderLayout());
@@ -187,7 +195,8 @@ public class LookupWindow extends JFrame {
         JLabel tableL = new JLabel(theTable.getName() + " = ");
 
         // Create a text field that contains the look up value.
-        result = new DecimalField(0, 10, format);
+        //  The result can be any size, so show it with the general format (not a fixed number of decimal places).
+        result = new DecimalField(0, 10, new jahuwaldt.util.GeneralFormat());
         result.setEditable(false);
         doLookup();
 
@@ -380,19 +389,30 @@ public class LookupWindow extends JFrame {
 
         // Find out what dimension this is and what value it has been set to.
         int i = ((Integer)input.getClientProperty("dimension"));
+
+        //  If the text is what the program put there, the user hasn't changed it, and parsing it
+        //  would only bring back the rounded version of the value that is already in use.
+        if (input.getText().equals(shownText[i]))
+            return;
         double value = input.getValue();
+        if (Double.isNaN(value))
+            return;     //  Blank or partly typed: there is no value to look up yet.
 
-        // Validate the user's input.
-        if (value > maxBP[i])
-            value = maxBP[i];
-        else {
-            if (value < minBP[i])
-                value = minBP[i];
+        // Validate the user's input. Show the value that is actually used.
+        if (value > maxBP[i] || value < minBP[i]) {
+            value = (value > maxBP[i] ? maxBP[i] : minBP[i]);
+            input.setValue(value);
         }
+        shownText[i] = input.getText();
 
-        // Update the slider to match the text input.
+        // Update the slider to match the text input (without the slider overwriting the value).
         int val = (int)((value - minBP[i]) / (maxBP[i] - minBP[i]) * SLIDER_SCALE);
-        sliders[i].setValue(val);
+        updatingSlider = true;
+        try {
+            sliders[i].setValue(val);
+        } finally {
+            updatingSlider = false;
+        }
 
         // Do the table lookup.
         _indep.set(i, Float64.valueOf(value));      // _indep[i] = value;
@@ -407,6 +427,8 @@ public class LookupWindow extends JFrame {
 
         @Override
         public void stateChanged(ChangeEvent e) {
+            if (updatingSlider)
+                return;
             JSlider input = (JSlider)e.getSource();
 
             // Find out what dimension this is and what value it has been set to.
@@ -416,6 +438,7 @@ public class LookupWindow extends JFrame {
             // Update the text field to match the slider.
             double value = (maxBP[i] - minBP[i]) * val / SLIDER_SCALE + minBP[i];
             textFields[i].setValue(value);
+            shownText[i] = textFields[i].getText();
 
             // Do the table lookup.
             _indep.set(i, Float64.valueOf(value));      // _indep[i] = value;

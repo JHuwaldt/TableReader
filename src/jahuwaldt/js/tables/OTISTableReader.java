@@ -251,6 +251,28 @@ public class OTISTableReader implements FTableReader {
                     '[', ']', '=', '+', ';', ',', '(', ')', '{', '}');
 
     /**
+     * Find a piece of independent variable specific meta-data (such as the curve fit degree).
+     * The key is the prefix, an underscore and then the independent variable name. Tables
+     * that have been written to an OTIS file have sanitized (upper case) names, so the
+     * name is matched as given, after sanitizing, and ignoring case.
+     *
+     * @return The meta-data value or <code>null</code> if there is none.
+     */
+    private static Object findIndepMetaData(Float64Table table, String prefix, CharSequence rawName, CharSequence cleanName) {
+        Object value = table.getMetaData(prefix + "_" + rawName);
+        if (value == null)
+            value = table.getMetaData(prefix + "_" + cleanName);
+        if (value == null) {
+            for (java.util.Map.Entry<Object, Object> entry : table.getAllMetaData().entrySet()) {
+                String key = String.valueOf(entry.getKey());
+                if (key.equalsIgnoreCase(prefix + "_" + rawName) || key.equalsIgnoreCase(prefix + "_" + cleanName))
+                    return entry.getValue();
+            }
+        }
+        return value;
+    }
+
+    /**
      * Sanitizes a table name to be compatible with OTIS. This method will replace any
      * illegal characters with "_". This also truncates the length of the name to 8
      * characters.
@@ -705,7 +727,8 @@ public class OTISTableReader implements FTableReader {
         for (int i = 0; i < numIndep; ++i) {
 
             //  Write out the name of this independent variable.
-            Text indepName = sanitizeIndepName(table.getIndepName(i));
+            Text rawName = table.getIndepName(i);
+            Text indepName = sanitizeIndepName(rawName);
             out.println(indepName);
 
             //  Get the number of breakpoints in this dimension.
@@ -713,10 +736,8 @@ public class OTISTableReader implements FTableReader {
             elemPerDim.add(Integer64.valueOf(numBP));
 
             //  Determine the curve fit degree.
-            String key = CURVEFITDEGREE_KEY + "_" + indepName;
-            Integer cfDeg = (Integer)table.getMetaData(key);
-            if (cfDeg == null)
-                cfDeg = 1;  // Default to linear.
+            Object cfObj = findIndepMetaData(table, CURVEFITDEGREE_KEY, rawName, indepName);
+            int cfDeg = (cfObj instanceof Number ? ((Number)cfObj).intValue() : 1);    //  Default to linear.
 
             //  Output the number of breakpoints (negative indicates the degree is zero or floor).
             if (cfDeg == 0)
@@ -724,16 +745,14 @@ public class OTISTableReader implements FTableReader {
             out.print(numBP);
 
             //  Output the curve fit degree if it is anything other than 5 (which is the OTIS default).
-            if (cfDeg != 6 && cfDeg != 0) {
+            if (cfDeg != 5 && cfDeg != 0) {
                 out.print(".");
                 out.print(cfDeg);
             }
             if (cfDeg == 6) {
                 //  Look for a chamfer width.
-                key = CHAMFERWIDTH_KEY + "_" + indepName;
-                Double Wc = (Double)table.getMetaData(key);
-                if (Wc == null)
-                    Wc = 0.05;
+                Object wcObj = findIndepMetaData(table, CHAMFERWIDTH_KEY, rawName, indepName);
+                double Wc = (wcObj instanceof Number ? ((Number)wcObj).doubleValue() : 0.05);
                 //  Output the chamfer width.
                 if (Wc != 0.05) {
                     out.print(" ");

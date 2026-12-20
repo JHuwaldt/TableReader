@@ -167,4 +167,23 @@ public class TRUtils {
         return input;
     }
 
+    /**
+     * Replace any characters in a table or variable name that the file format can't
+     * hold with an underscore.
+     *
+     * @param name    The name to be cleaned.
+     * @param illegal The characters that can not be used in the name.
+     * @return The name with each illegal character replaced by "_".
+     */
+    public static String replaceIllegalChars(CharSequence name, String illegal) {
+        requireNonNull(name, MessageFormat.format(RESOURCES.getString("paramNullErr"), "name"));
+
+        StringBuilder buf = new StringBuilder(name.length());
+        for (int i = 0; i < name.length(); ++i) {
+            char c = name.charAt(i);
+            buf.append(illegal.indexOf(c) >= 0 ? '_' : c);
+        }
+        return buf.toString();
+    }
+
 }

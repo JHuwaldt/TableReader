@@ -106,9 +106,17 @@ public class TablePlotWindow extends AbstractPlotWindow {
             String indepName2 = table.getIndepName(dimOrder[dim - 2]).toString();
             Float64Vector d2BrkPoints = table.getBreakpoints(dimOrder[dim - 2]);
             int length = d2BrkPoints.getDimension();
+            java.util.Set<String> usedNames = new java.util.HashSet<>();
             for (int i = 0; i < length; ++i) {
                 index.set(dimOrder[dim - 2], Integer64.valueOf(i));			//	index[dimOrder[dim - 2]] = i;
                 String runName = indepName2 + " = " + nf.format(d2BrkPoints.getValue(i));
+                if (!usedNames.add(runName)) {
+                    //  Breakpoints that look the same when rounded need more digits, and if they
+                    //  are really the same value, a number. (A series name must be unique.)
+                    runName = indepName2 + " = " + java.math.BigDecimal.valueOf(d2BrkPoints.getValue(i)).toPlainString();
+                    while (!usedNames.add(runName))
+                        runName += " (" + (i + 1) + ")";
+                }
                 runList.addSeries(createRun(table, runName, xArr, index, dimOrder, undefined));
             }
         }
@@ -168,6 +176,8 @@ public class TablePlotWindow extends AbstractPlotWindow {
         Float64Vector yArr = table.getAll().vectorization();
         int nx = xArr.getDimension();
         int nxm1 = nx - 1;
+        if (nx < 2)
+            return null;        //  A spline needs at least two points.
 
         // Copy the X and Y values to temporary arrays for finding the cubic spline coefficients.
         double[] tau = new double[nx];
@@ -530,7 +540,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 
         _rightButton = new JButton(resBundle.getString("rightBtnText"));
         _rightButton.setToolTipText(resBundle.getString("rightBtnToolTip"));
-        _rightButton.setEnabled(_table.getDimensions() > 2);
+        _rightButton.setEnabled(false);     //  Enabled by updateStepButtons() once the plot is drawn.
         _rightButton.setHorizontalAlignment(SwingConstants.CENTER);
         _rightButton.addActionListener(new ActionListener() {
             @Override
@@ -605,6 +615,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
             _rightButton.setEnabled(false);
             fullRightBtn.setEnabled(false);
         }
+        updateStepButtons();
         if (_table.getDimensions() < 2) {
             xPlotBtn.setEnabled(false);
         }
@@ -666,6 +677,7 @@ public class TablePlotWindow extends AbstractPlotWindow {
 
             //	Have the window re-configure itself.
             validate();
+            updateStepButtons();
 
         } catch (NoSuchMethodException e) {
             System.err.println("Menu action listener method not found!");
@@ -702,9 +714,6 @@ public class TablePlotWindow extends AbstractPlotWindow {
      * Handles the user clicking on the full-left button.
      */
     private void doFullLeftButton() {
-        _leftButton.setEnabled(false);
-        _rightButton.setEnabled(true);
-
         int dim = _table.getDimensions() - 3;
         for (int i = 0; i <= dim; ++i) {
             _index.set(_dimOrder[i], Integer64.ZERO); // _index[dimOrder[i]] = 0;
@@ -717,9 +726,11 @@ public class TablePlotWindow extends AbstractPlotWindow {
      * Handles the user clicking on the left button.
      */
     private void doLeftButton() {
-        _rightButton.setEnabled(true);
+        if (atFirstPosition()) {
+            updateStepButtons();
+            return;
+        }
         int dim = _table.getDimensions() - 3;
-        int old_dim = dim;
 
         _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE));    // --_index[dimOrder[dim]];
         while (dim != 0 && _index.get(_dimOrder[dim]).intValue() < 0) {
@@ -729,15 +740,6 @@ public class TablePlotWindow extends AbstractPlotWindow {
             _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).minus(Integer64.ONE)); // --_index[dimOrder[dim]];
         }
 
-        // Have we reached the end of all the breakpoints of
-        // all the dimensions of the table?
-        dim = old_dim;
-        while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == 0) {
-            --dim;
-        }
-        if (dim == 0 && _index.get(_dimOrder[dim]).intValue() == 0)
-            _leftButton.setEnabled(false);
-
         regeneratePlot();
     }
 
@@ -745,9 +747,11 @@ public class TablePlotWindow extends AbstractPlotWindow {
      * Handles the user clicking on the right button.
      */
     private void doRightButton() {
-        _leftButton.setEnabled(true);
+        if (atLastPosition()) {
+            updateStepButtons();
+            return;
+        }
         int dim = _table.getDimensions() - 3;
-        int old_dim = dim;
 
         _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE)); // ++_index[dimOrder[dim]];
         while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == _table.getNumBreakpoints(_dimOrder[dim])) {
@@ -756,25 +760,47 @@ public class TablePlotWindow extends AbstractPlotWindow {
             _index.set(_dimOrder[dim], _index.get(_dimOrder[dim]).plus(Integer64.ONE)); // ++_index[dimOrder[dim]];
         }
 
-        // Have we reached the end of all the breakpoints of
-        // all the dimensions of the table?
-        dim = old_dim;
-        while (dim != 0 && _index.get(_dimOrder[dim]).intValue() == _table.getNumBreakpoints(_dimOrder[dim]) - 1) {
-            --dim;
-        }
-        if (dim == 0 && _index.get(_dimOrder[dim]).intValue() == _table.getNumBreakpoints(_dimOrder[dim]) - 1)
-            _rightButton.setEnabled(false);
-
         regeneratePlot();
+    }
+
+    /**
+     * Determine if the stepped (3rd and higher) independents are all at their first breakpoint.
+     */
+    private boolean atFirstPosition() {
+        for (int i = 0; i <= _table.getDimensions() - 3; ++i) {
+            if (_index.get(_dimOrder[i]).intValue() != 0)
+                return false;
+        }
+        return true;
+    }
+
+    /**
+     * Determine if the stepped (3rd and higher) independents are all at their last breakpoint.
+     * Independents with a single breakpoint are always at their last.
+     */
+    private boolean atLastPosition() {
+        for (int i = 0; i <= _table.getDimensions() - 3; ++i) {
+            if (_index.get(_dimOrder[i]).intValue() < _table.getNumBreakpoints(_dimOrder[i]) - 1)
+                return false;
+        }
+        return true;
+    }
+
+    /**
+     * Enable the left and right buttons only if there is somewhere to step to.
+     */
+    private void updateStepButtons() {
+        if (_leftButton == null || _rightButton == null)
+            return;
+        boolean stepping = _table.getDimensions() > 2;
+        _leftButton.setEnabled(stepping && !atFirstPosition());
+        _rightButton.setEnabled(stepping && !atLastPosition());
     }
 
     /**
      * Handles the user clicking on the full-right button.
      */
     private void doFullRightButton() {
-        _leftButton.setEnabled(true);
-        _rightButton.setEnabled(false);
-
         int dim = _table.getDimensions() - 3;
         for (int i = 0; i <= dim; ++i) {
             int bpIdx = _table.getNumBreakpoints(_dimOrder[i]) - 1;

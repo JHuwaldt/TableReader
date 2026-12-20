@@ -395,6 +395,13 @@ public class MDIApplication {
                     openWindows.remove(idx);
                 }
 
+                //  Forget the Windows menus that belonged to the closed window, so that the
+                //  window (and everything it holds) can be garbage collected.
+                for (Iterator<JMenu> it = windowsMenus.iterator(); it.hasNext();) {
+                    if (SwingUtilities.getWindowAncestor(it.next()) == aWindow)
+                        it.remove();
+                }
+
                 //  If requested, quit if there are no open windows.
                 if (quitOnClose && openWindows.isEmpty())
                     handleQuit(null,null);

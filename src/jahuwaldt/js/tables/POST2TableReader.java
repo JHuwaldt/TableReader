@@ -438,7 +438,7 @@ public class POST2TableReader implements FTableReader {
             //  Recursively convert the data into the Float64Table format.
             FastTable<Integer64> pos = FastTable.newInstance();
             for (int i=0; i < numDims; ++i) pos.add(Integer64.ZERO);
-            rConvertData(numDims, 0, 0, pos, tblYs, table);
+            rConvertData(numDims, 0, 0, pos, tblXs, tblYs, table);
 
             //  Add the new table to the database of tables.
             db.add(table);
@@ -464,11 +464,23 @@ public class POST2TableReader implements FTableReader {
      * @param dim       The current dimension being converted.
      * @param subTblNum The current sub-table number.
      * @param indep     The independent position vector being built up.
+     * @param tblXs     The table X values: key = subTblNum, value = list of breakpoints.
      * @param tblYs     The table Y values: key = subTblNum, value = list of Y values.
      * @param table     The table being filled out.
      */
     private static void rConvertData(int numDims, int dim, int subTblNum, FastTable<Integer64> indep,
+                                        FastMap<Integer,FastTable<Double>> tblXs,
                                         FastMap<Integer,FastTable<Double>> tblYs, Float64Table table ) throws IOException {
+
+        //  A Float64Table has one set of breakpoints per dimension, so every sub-table
+        //  at this level must have the same breakpoints (not just the same number of them).
+        FastTable<Double> xValues = tblXs.get(subTblNum);
+        Float64Vector brkPoints = table.getBreakpoints(dim);
+        boolean same = (xValues.size() == brkPoints.getDimension());
+        for (int i = 0; same && i < xValues.size(); ++i)
+            same = (xValues.get(i).doubleValue() == brkPoints.getValue(i));
+        if (!same)
+            throw new IOException(format(RESOURCES.getString("p2VarBreakpointsErr"), table.getName()));
 
         if (dim == numDims-1) {
             //  Reached the lowest dimension.
@@ -495,7 +507,7 @@ public class POST2TableReader implements FTableReader {
                 indep.set(dim, Integer64.valueOf(i));
 
                 // Go on to the next lower dimension.
-                rConvertData( numDims, dim + 1, yValues.get(i).intValue(), indep, tblYs, table );
+                rConvertData( numDims, dim + 1, yValues.get(i).intValue(), indep, tblXs, tblYs, table );
             }
         }
     }
@@ -621,7 +633,7 @@ public class POST2TableReader implements FTableReader {
             //  Write out the table at this level.
 
             //  Write out the header line.
-            String tblName = table.getName().toString();
+            String tblName = TRUtils.replaceIllegalChars(table.getName(), " \t\r\n,=");
             out.print(" ");
             out.print(tblName);
             out.print(" = ");
@@ -632,7 +644,7 @@ public class POST2TableReader implements FTableReader {
             else
                 out.print("monovar");
             out.print(", ");
-            out.print(table.getIndepName(dim).toString());
+            out.print(TRUtils.replaceIllegalChars(table.getIndepName(dim), " \t\r\n,="));
             out.print(", ");
             out.print(subTblNum);
             out.print(", ");
@@ -652,13 +664,13 @@ public class POST2TableReader implements FTableReader {
 
         } else {
             //  Write out the header line.
-            String tblName = table.getName().toString();
+            String tblName = TRUtils.replaceIllegalChars(table.getName(), " \t\r\n,=");
             out.print(" ");
             out.print(tblName);
             out.print(" = ");
             out.print(tblName);
             out.print(", multi, ");
-            out.print(table.getIndepName(dim).toString());
+            out.print(TRUtils.replaceIllegalChars(table.getIndepName(dim), " \t\r\n,="));
             out.print(", ");
             out.print(subTblNum);
             out.print(", ");
