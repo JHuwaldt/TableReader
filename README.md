@@ -1,4 +1,4 @@
-<img src="resources/Icon64x64.png" alt="Table Reader icon" width="64">
+<img src="art/TableReader_Icon_512x512.png" alt="Table Reader icon" width="160">
 
 # Table Reader
 

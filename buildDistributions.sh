@@ -49,7 +49,8 @@ git archive HEAD | tar -x -C $DEST_DIR
 rm -f $DEST_DIR/.gitignore $DEST_DIR/.gitattributes
 mkdir -p $DEST_DIR/dist
 rm -rf $DEST_DIR/dist/"Table Reader.app"
-rm -rf $DEST_DIR/art
+# Keep only the icon that README.md shows.
+find $DEST_DIR/art -type f ! -name "TableReader_Icon_512x512.png" -delete
 cp dist/TableReader.jar $DEST_DIR/dist/.
 cp -r dist/"Table Reader.app" $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party
