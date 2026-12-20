@@ -1,7 +1,7 @@
 Table Reader Source Code README
 15-JAN-2024
 
-Most of the source code for Table Reader is protected either by the General Public License (GPL) or by the Lesser General Public License (LGPL).  Copies of both licenses are provided along with the source code and the header of each source file indicates its legal status (GPL, LGPL, public domain, or not written by me).
+Most of the source code for Table Reader is protected either by the GNU General Public License (GPL), version 3 or later, or by the GNU Lesser General Public License (LGPL), version 3 or later.  Copies of both licenses are provided along with the source code and the header of each source file indicates its legal status (GPL, LGPL, public domain, or not written by me).
 
 The Table Reader source code is 100% pure Java.  It uses a number of open source libraries all of which are included in the source distribution.
 
