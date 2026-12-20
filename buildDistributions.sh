@@ -22,9 +22,7 @@ fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
 mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
 mkdir $DEST_DIR/"Sample Data"
 cp "Sample Data"/*.* $DEST_DIR/"Sample Data"/.
-# "zip -l" below adds the DOS line endings.  Some sample files already have them,
-# so remove them first or they would be doubled, which makes the files unreadable.
-dos2unix $DEST_DIR/"Sample Data"/*.*
+# The text files here have LF line endings; "zip -l" below converts them to DOS ones.
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -l -r $DEST_FILE_PFX $DEST_FILE_PFX

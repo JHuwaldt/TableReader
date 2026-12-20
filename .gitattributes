@@ -3,3 +3,5 @@
 *.properties text eol=lf
 *.md         text eol=lf
 *.sh         text eol=lf
+# Sample files: LF in the repository, native line endings when checked out.
+"Sample Data/*" text
