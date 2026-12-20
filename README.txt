@@ -20,6 +20,25 @@ POST, POST II, and OTIS (http://otis.grc.nasa.gov/background.html) are trajector
 S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hypersonic impact angle method that has a long history.  This program attempts to read tables from S/HABP Mark V print files, but will not work with S&C derivatives or overly complex combinations of cases.
 
 
+Installing on macOS:
+Download TableReader_MacOS.dmg, mount it by double-clicking on it, and drag the Table Reader icon to a convenient location on your hard drive (usually the "Applications" folder).  No additional software is required.
+
+On macOS the security settings will prevent you from being able to run this program since it was downloaded from the internet and does not have an Apple Developer ID signature (I am not an "identified developer").  After trying to run it for the first time and dismissing the warnings, you will need to do the following:
+
+1) Open System Settings
+2) Open Privacy & Security
+3) Scroll down to "Security"
+4) Find a message saying that Table Reader was prevented from running because it is from an unknown developer and click the "Open Anyway" button.
+
+You should be able to run Table Reader from then on.
+
+Alternatively, you can remove the quarantine flag that macOS puts on downloaded files, using the Terminal.  Copy the application to its final location first, then open Terminal and run this command (adjust the path if you put the application somewhere other than "Applications"):
+
+    xattr -dr com.apple.quarantine "/Applications/Table Reader.app"
+
+After that the application should start with a double-click.  You can also drag the application icon onto the Terminal window after typing "xattr -dr com.apple.quarantine " (with a trailing space) to fill in the path.
+
+
 Revision History:
 Version: 1.14.0 20-DEC-2026
 * Saving a file now never damages an existing file if something goes wrong while writing it.

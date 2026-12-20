@@ -43,6 +43,23 @@ java -jar TableReader.jar [--dir <folder>] [file ...]
 | `-v` | Print the version |
 | `-h`, `--help` | Print the command line help |
 
+### First run on macOS
+
+macOS will block Table Reader the first time you open it, because it was downloaded from the internet and does not have an Apple Developer ID signature. Drag the application from the disk image to your Applications folder, try to open it once and dismiss the warning, and then:
+
+1. Open **System Settings**.
+2. Open **Privacy & Security**.
+3. Scroll down to **Security**.
+4. Find the message saying that Table Reader was prevented from running and click **Open Anyway**.
+
+You should be able to run Table Reader normally from then on.
+
+Alternatively, remove the quarantine flag that macOS puts on downloaded files by running this command in Terminal (adjust the path if you put the application somewhere else):
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Table Reader.app"
+```
+
 ## Building
 
 You need a Java 11 or later JDK and [Apache Ant](https://ant.apache.org/). The required libraries are in `lib/`.
