@@ -5,17 +5,17 @@ Date:  December 20, 2026
 Web site:  https://github.com/JHuwaldt/TableReader
 
 
-Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but cannot write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
+Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but cannot write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found in the "Sample Data" folder.
 
 FDA stands for "Function Data Handling System ASCII". FDA is the most complete ASCII format that this program supports. It allows for any number of tables per file, with any number of dimensions per table, and it allows for both table level and file level comments (which are currently ignored by the table classes implemented in Table Reader).
 
-CSV stands for "Comma Separated Value". The CSV format is convenient for moving tables to and from Excel, but it requires that all the tables in the file have the exact same set of breakpoints and has only file level notes (not table level) that are contained in 4 lines of header at the start of the file.
+CSV stands for "Comma Separated Values". The CSV format is convenient for moving tables to and from Excel, but it requires that all the tables in the file have the exact same set of breakpoints and has only file level notes (not table level) that are contained in 4 lines of header at the start of the file.
 
 The SAV file formats are specific to ART's (Advanced Rotorcraft Technology's) FlightLab simulation system (http://www.flightlab.com/).  These formats are only useful when working with FlightLab and are not useful for any other purpose.  Per FlightLab's requirements, they are hard coded with certain table names and relationships.  There are actually two different FlightLab SAV formats supported:  2D airfoil aero data SAV files and 3D uniform fuselage aero data SAV files.
 
 C81 airfoil aerodynamics tables are data tables used to provide airfoil aerodynamics data to the Bell C81 helicopter simulation system.  Table Reader assumes that there are three tables per file and that they are (in order):  sectional cl, cd, and cm.  Each of these three tables can have a different set of Mach and angle of attack breakpoints.
 
-POST, POST II, and OTIS (http://otis.grc.nasa.gov/background.html) are trajectory optimization programs commonly used in the U.S. aerospace industry.  POST and POST II were developed by Lockheed-Martin and NASA and OTIS was developed by Boeing and NASA.
+POST, POST II, and OTIS (http://otis.grc.nasa.gov/background.html) are trajectory optimization programs commonly used in the U.S. aerospace industry.  POST and POST II were developed by Lockheed Martin and NASA, and OTIS was developed by Boeing and NASA.
 
 S/HABP is the Supersonic/Hypersonic Arbitrary Body Program and is a simple hypersonic impact angle method that has a long history.  This program attempts to read tables from S/HABP Mark V print files, but will not work with S&C derivatives or overly complex combinations of cases.
 
@@ -29,27 +29,27 @@ Version: 1.14.0 20-DEC-2026
 * Fixed the FDA reader to handle numbers that run together because they fill their columns.
 * The POST writer now refuses tables with more than 3 dimensions, and the POST 2 reader now refuses tables with sub-tables that have different breakpoints.
 * Fixed the POST and POST 2 readers to handle tables named "e" or "e1", and the POST 2 reader to handle tables with names that start with "c".
-* Characters in table and variable names that the FDA, CSV, and POST 2 formats can not hold are now replaced with "_" when writing.
+* Characters in table and variable names that the FDA, CSV, and POST 2 formats cannot hold are now replaced with "_" when writing.
 * Fixed problems with selecting several dimensions at once in the plot dimensions dialog, with plotting tables that have repeated or single breakpoints, and with the plot step buttons.
 * Fixed the lookup window so that typed values are used exactly as entered and small or large results are displayed properly.
-* Files that can not be read now give an error message and no longer stop the other files dropped with them from being read.
+* Files that cannot be read now give an error message and no longer stop the other files dropped with them from being read.
 * Notes from files that are added to a window are now kept.
 * The "--dir" command line option now reports a missing or invalid folder.
 * Fixed the "-v" command line option, which crashed instead of printing the version.
-* The MacOS version now uses the Java version that is bundled with it in preference to any other installed version when opened from the Finder.
+* The macOS version now uses the Java version that is bundled with it in preference to any other installed version when opened from the Finder.
 * Removed the obsolete NASA 2, 3, or 4 argument table format reader.
 * Changed the license to the GNU General Public License version 3 or later.
 
 Version: 1.13.7c 26-NOV-2026
-* Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
+* Fixed an issue with running on macOS 27.2. Other OS versions are unchanged.
 
 Version: 1.13.7b 05-FEB-2025
-* Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
+* Fixed an issue with running on macOS 15.1. Other OS versions are unchanged.
 
 Version: 1.13.7 15-JAN-2024
-* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
-* Modified MacOS application bundle to work better on modern versions of MacOS.
-* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+* Removed the seriously out-of-date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified macOS application bundle to work better on modern versions of macOS.
+* The macOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
 * Removed obsolete Dynetics table format reader.
 
 Version: 1.13.6 09-OCT-2020
@@ -58,11 +58,10 @@ Version: 1.13.6 09-OCT-2020
 Version: 1.13.5 23-OCT-2018
 * Fixed the POST2 table reader to always reserve the first column of the output file for comment characters.  All data is indented by at least one space/column.
 
-Revision History:
 Version: 1.13.4 15-MAR-2017
 * Fixed OTISTableReader to ignore anything after the 30th column in most of the table header lines.  Some users were putting comments out there.
-* Modified CVSTableReader to not write out blank lines in the header but instead to write out a single comma.  Recent versions of Excel simply skip the blank lines messing up the format completely.
-* Fixed a long-standing bug with the Windows menu getting out of synch with the open windows.
+* Modified CSVReader to not write out blank lines in the header but instead to write out a single comma.  Recent versions of Excel simply skip the blank lines, messing up the format completely.
+* Fixed a long-standing bug with the Windows menu getting out of sync with the open windows.
 * Improved an error message output from POST2TableReader to better explain what really happened.
 * Modernized code to use more features of recent versions of Java.  Cleaned up and reformatted.
 
@@ -87,7 +86,7 @@ Version: 1.13.0 02-NOV-2013
 * Minor corrections to messages displayed.
 
 Version: 1.12.0 27-OCT-2013
-* Modified the POST3D table reader to try and be more robust.
+* Modified the POST3D table reader to be more robust.
 * Corrected CSV reader to never use commas as decimal separators no matter the user's locale.
 * Changed the OTIS table file comment character to "!" and output tables are now always set to be linearly interpolated.
 * Added support for using drag-and-drop to open files (just drag the file onto the main window's table list area).
@@ -108,7 +107,7 @@ Version: 1.10.0 07-NOV-2010
 * Added the ability to run TableReader from a UNIX/DOS command line environment.
 * Fixed a bug where removing tables from the table list would not actually remove them, causing much confusion.
 * Modified plot renderer to always show plot symbols.
-* Added the ability to display an optional cubic spline on mono-varient tables.
+* Added the ability to display an optional cubic spline on mono-variant tables.
 * OTIS tables that use "!" as a comment delimiter can now be read.
 
 Version: 1.9.2	11-SEP-2009
@@ -118,7 +117,7 @@ Version: 1.9.0	7-SEP-2009
 Added the ability to read and write POST II table files.  There are some known limitations: table interpolation/extrapolation methods are ignored; all "multisub" tables that are part of a "multi" multivariate table must have the same set of breakpoints.
 
 Version: 1.8.0	9-MAY-2009
-Completely rewrote the table manipulation library from scratch.  This was done to support another project, but the results of that effort are being published here.  The new library uses JScience (http://jscience.org/) and, other than the FTableReader instances, is realtime safe.  Other changes: Tables can now be written out in OTIS table format, and a simple ability to read the output from S/HABP has been added, but it is extremely limited in what it can handle.
+Completely rewrote the table manipulation library from scratch.  This was done to support another project, but the results of that effort are being published here.  The new library uses JScience (http://jscience.org/) and, other than the FTableReader instances, is real-time safe.  Other changes: Tables can now be written out in OTIS table format, and a simple ability to read the output from S/HABP has been added, but it is extremely limited in what it can handle.
 
 Version: 1.7.0	4-JAN-2009
 Added support for saving plotted tables as Scaled Vector Graphics (SVG) files using the Apache Batik library (http://xmlgraphics.apache.org/batik/).  Corrected a bug with reading POST tables with zero dimensions (zero dimension tables--constants--are now ignored).  Added support for reading and writing POST tables with 3 independent variables.
@@ -127,7 +126,7 @@ Version: 1.6.0	14-DEC-2008
 Added support for reading and writing POST table files.
 
 Version: 1.5.0	17-FEB-2008
-Added a completely new plotting package which allows interactive axis scaling (by dragging the mouse in the plot area), printing of plots and saving plots to a PNG file. Also added the ability to cross-plot data on tables with more than one independent variable. The project build process is now Apache Ant (http://ant.apache.org/) based.
+Added a completely new plotting package that allows interactive axis scaling (by dragging the mouse in the plot area), printing of plots, and saving plots to a PNG file. Also added the ability to cross-plot data on tables with more than one independent variable. The project build process is now Apache Ant (http://ant.apache.org/) based.
 
 Version: 1.4.1	3-MAY-2005
 Increased the number of fraction digits in FDA output files from 4 to 5.
@@ -136,24 +135,24 @@ Fixed a problem with the frameless menu bar on MacOS X.
 Version: 1.4.0	18-JUN-2004
 Installer will now work with Windows XP.
 New pluggable architecture makes adding new table readers/writers easy.
-Started using a new library that improves  MacOS X integration.  As a side-effect, the application on any platform has a "Windows" menu that can be used to navigate between all open windows.
+Started using a new library that improves MacOS X integration.  As a side-effect, the application on any platform has a "Windows" menu that can be used to navigate between all open windows.
 Dropped support for the "tblz" file format.  If you have any files in this format, they will need to be converted to an ASCII format such as FDA before upgrading to this version.
 
 
 Version: 1.3.1	16-NOV-2002
-Added the ability to read C81 airfoil aero table files. I do not plan on adding the ability to write C81 format  files unless someone requests it.
+Added the ability to read C81 airfoil aero table files. I do not plan on adding the ability to write C81 format files unless someone requests it.
 
 Version: 1.3.0	25-OCT-2002
-Added ability to view tables in tabular form and copy  table contents to the clipboard for pasting into a  spreadsheet like Excel.
-Fixed a bug with writing out CSV files where a comma was  added, incorrectly, to numbers greater than 1000.
-Made the program more MacOS X friendly (about box, better  menu integration, etc).
-Program first came under the GLP license.
+Added ability to view tables in tabular form and copy table contents to the clipboard for pasting into a spreadsheet like Excel.
+Fixed a bug with writing out CSV files where a comma was added, incorrectly, to numbers greater than 1000.
+Made the program more MacOS X friendly (about box, better menu integration, etc.).
+Program first came under the GPL license.
 
 Version 1.2.4	08-SEP-2002
-ixed a bug in reading FlightLab Airfoil SAV files that  was introduced in version 1.2.2.
+Fixed a bug in reading FlightLab Airfoil SAV files that was introduced in version 1.2.2.
 
 Version 1.2.3	12-AUG-2002
-Fixed a serious bug introduced in Version 1.2.2 that caused the program to ignore the name of the file to save tables to provided by the user (it would just overwrite the  file last opened).
+Fixed a serious bug introduced in Version 1.2.2 that caused the program to ignore the name of the file to save tables to provided by the user (it would just overwrite the file last opened).
 
 Version 1.2.2	10-AUG-2002
 Learned that FlightLab Fuselage 2D uniform tables can come in any order in the SAV file. Modified the SAV file reader to reflect this reality.
