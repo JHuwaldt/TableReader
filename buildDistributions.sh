@@ -19,10 +19,12 @@ cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/TableReader.jar $DEST_DIR/.
 cp README.txt $DEST_DIR/.
 fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
-unix2dos -n $DEST_DIR/tmp.txt $DEST_DIR/README.txt
-rm $DEST_DIR/tmp.txt
+mv $DEST_DIR/tmp.txt $DEST_DIR/README.txt
 mkdir $DEST_DIR/"Sample Data"
 cp "Sample Data"/*.* $DEST_DIR/"Sample Data"/.
+# "zip -l" below adds the DOS line endings.  Some sample files already have them,
+# so remove them first or they would be doubled, which makes the files unreadable.
+dos2unix $DEST_DIR/"Sample Data"/*.*
 cd dist
 rm $DEST_FILE_PFX.zip &>/dev/null
 zip -9 -l -r $DEST_FILE_PFX $DEST_FILE_PFX
@@ -65,16 +67,14 @@ cd ..
 
 
 # Build the MacOS distribution.
-export DEST_FILE_PFX="TableReader_MacOS"
-export DEST_DIR="dist/"$DEST_FILE_PFX
-rm -rf $DEST_DIR &>/dev/null
+DEST_FILE_PFX="TableReader_MacOS"
+DEST_DIR="dist/"$DEST_FILE_PFX
+rm -rf $DEST_DIR dist/$DEST_FILE_PFX.dmg &>/dev/null
 mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
-cp -r dist/"Table Reader.app" $DEST_DIR/Table\ Reader.app
+cp -R dist/"Table Reader.app" $DEST_DIR/"Table Reader.app"
+ln -s /Applications $DEST_DIR/Applications
 cp README.txt $DEST_DIR/.
 cp -r dist/TableReader_Windows/Sample\ Data $DEST_DIR/Sample\ Data
-hdiutil create dist/TableReader_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname "Table Reader" -ov 
-# hdiutil convert dist/TableReader_tmp.dmg -format UDBZ -o dist/$DEST_FILE_PFX.dmg
-# rm dist/TableReader_tmp.dmg
-
+./makeDmg.sh $DEST_DIR "Table Reader" dist/$DEST_FILE_PFX.dmg "Table Reader.app"
