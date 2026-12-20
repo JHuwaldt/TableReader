@@ -9,6 +9,8 @@ Table Reader is a Java desktop application for viewing, plotting, looking up val
 - **Plot** tables, including cross-plots of tables with many dimensions, and save plots as PNG or SVG files.
 - **Look up** values interactively, with linear interpolation between breakpoints.
 
+![Table Reader's main, lookup, table view and plot windows showing a drag coefficient table](art/Screen_Shots/ScreenShot1.png)
+
 See [README.txt](README.txt) for the full revision history. The program's home page is [github.com/JHuwaldt/TableReader](https://github.com/JHuwaldt/TableReader).
 
 ## Supported formats
