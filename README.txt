@@ -2,7 +2,7 @@ README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
 Version:  1.14.0
 Date:  December 20, 2026
-Web site:  http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
+Web site:  https://github.com/JHuwaldt/TableReader
 
 
 Table Reader is a Java program that can read n-dimensional functional tables from various file formats and convert between them. In addition, the program allows you to interactively do lookups into the tables and make simple plots of the tables. The Table Reader program can currently read and write several table file formats including: FDA, specially formatted CSV, ART FlightLab SAV, POST, POST 2, and OTIS table files.  In addition, it can read, but cannot write, C81 format airfoil aerodynamics tables and S/HABP print files.  Examples of most of these table file formats can be found on my web site.
@@ -35,6 +35,7 @@ Version: 1.14.0 20-DEC-2026
 * Files that can not be read now give an error message and no longer stop the other files dropped with them from being read.
 * Notes from files that are added to a window are now kept.
 * The "--dir" command line option now reports a missing or invalid folder.
+* Fixed the "-v" command line option, which crashed instead of printing the version.
 * The MacOS version now uses the Java version that is bundled with it in preference to any other installed version when opened from the Finder.
 * Removed the obsolete NASA 2, 3, or 4 argument table format reader.
 * Changed the license to the GNU General Public License version 3 or later.
@@ -181,7 +182,7 @@ Some of the code for this program is protected by the GNU Lesser General Public 
 Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html).  You can find a copy of this license included with the program and with the source code.
 
 The source code for this program is available for download here:
-http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
+https://github.com/JHuwaldt/TableReader
 
 Feel free to contact me if you have any problems or questions about this program.
 

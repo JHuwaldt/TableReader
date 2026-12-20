@@ -1,0 +1,74 @@
+<img src="resources/Icon64x64.png" alt="Table Reader icon" width="64">
+
+# Table Reader
+
+Table Reader is a Java desktop application for viewing, plotting, looking up values in, and converting n-dimensional function tables, such as aerodynamic coefficient tables used by trajectory and flight simulation programs.
+
+- **Convert** tables between the file formats listed below.
+- **View and edit** table values and breakpoints in a grid, and copy them to the clipboard.
+- **Plot** tables, including cross-plots of tables with many dimensions, and save plots as PNG or SVG files.
+- **Look up** values interactively, with linear interpolation between breakpoints.
+
+See [README.txt](README.txt) for the full revision history. The program's home page is [github.com/JHuwaldt/TableReader](https://github.com/JHuwaldt/TableReader).
+
+## Supported formats
+
+| Format | Extension | Read | Write | Notes |
+| --- | --- | :---: | :---: | --- |
+| CSV (specially organized) | `.csv` | ✓ | ✓ | All tables in a file share the same breakpoints |
+| FDA (Function Data Handling System ASCII) | `.fda` | ✓ | ✓ | Any number of tables and dimensions; values are rounded to fit fixed-width fields |
+| ART FlightLab SAV | `.sav` | ✓ | ✓ | Airfoil and uniform fuselage aerodynamics tables only |
+| POST | `.dat` | ✓ | ✓ | Up to 3 dimensions |
+| POST 2 | `.dat` | ✓ | ✓ | Sub-tables must share the same breakpoints |
+| OTIS | `.itd` | ✓ | ✓ | |
+| C81 airfoil aerodynamics | `.c81` | ✓ | | |
+| S/HABP Mark V print file | `.out` | ✓ | | |
+
+The [Sample Data](Sample%20Data) folder has example files for every format except S/HABP.
+
+## Running
+
+The macOS application has its own Java runtime, so nothing else needs to be installed. On other systems, install Java 11 or later and double-click `TableReader.jar`, or run it from the command line:
+
+```bash
+java -jar TableReader.jar [--dir <folder>] [file ...]
+```
+
+| Option | Action |
+| --- | --- |
+| `file ...` | Open these table files |
+| `--dir <folder>` | Ask for a file to open, starting in this folder |
+| `-v` | Print the version |
+| `-h`, `--help` | Print the command line help |
+
+## Building
+
+You need a Java 11 or later JDK and [Apache Ant](https://ant.apache.org/). The required libraries are in `lib/`.
+
+```bash
+ant jar      # build jars/TableReader.jar
+ant run-jar  # build and run the program
+ant test     # run the JUnit 5 tests
+```
+
+Running `ant` with no target also builds the macOS application in `dist/`. That works only on macOS, and it needs a Java runtime in `../MyJavaLib/universal_jre-main`, which is not part of this repository.
+
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `src/` | The application (default package) |
+| `src/jahuwaldt/` | Table, file format and Swing code, kept in step with the author's separate `jahuwaldt-java-lib` library |
+| `resources/` | User interface text, icon and the list of file formats |
+| `test/`, `lib-test/` | Tests and the JUnit launcher |
+| `Sample Data/` | Example table files |
+
+To add a file format, write a class that implements [`FTableReader`](src/jahuwaldt/js/tables/FTableReader.java) and list it in [`FTableReader.properties`](resources/FTableReader.properties).
+
+## License
+
+Copyright © 2000-2026 Joseph A. Huwaldt
+
+Table Reader is free software, licensed under the [GNU General Public License](Licenses/GPL_license_3.0.txt), version 3 or (at your option) any later version. It comes with no warranty.
+
+Some source files are instead under the [GNU Lesser General Public License](Licenses/LesserGPL_license_3.0.txt), version 3 or later, or are in the public domain, as noted at the top of each file. The bundled third-party libraries have their own licenses; see the [Licenses](Licenses) folder.

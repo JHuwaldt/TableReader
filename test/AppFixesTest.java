@@ -290,4 +290,22 @@ class AppFixesTest {
         assertEquals(2, all.numberOfNotes());
         assertTrue(all.getAllNotes().contains(javolution.text.Text.valueOf("second file")));
     }
+
+    // ---- The -v option crashed on a missing string, then hung. ----
+
+    @Test
+    void versionOptionPrintsTheVersionAndExits(@TempDir File dir) throws Exception {
+        File out = new File(dir, "out.txt");
+        Process p = new ProcessBuilder(System.getProperty("java.home") + "/bin/java", "-Dapple.awt.UIElement=true",
+                "-cp", System.getProperty("java.class.path"), "TableReader", "-v")
+                .redirectErrorStream(true).redirectOutput(out).start();
+        try {
+            assertTrue(p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS), "the program did not exit");
+        } finally {
+            p.destroyForcibly();
+        }
+        String text = new String(Files.readAllBytes(out.toPath()));
+        assertEquals(0, p.exitValue(), text);
+        assertEquals("Table Reader Version: " + TableReader.RESBUNDLE.getString("appVersion"), text.trim());
+    }
 }

@@ -125,8 +125,8 @@ public class TableReader implements MainApp {
                 printHelpAndDie();
 
             if (argumentStartsWith(args, "-v") >= 0) {
-                System.out.print(RESBUNDLE.getString("appName") + " " + RESBUNDLE.getString("version") + " ");
-                System.out.println(RESBUNDLE.getString("appVersion"));
+                System.out.println(RESBUNDLE.getString("appName") + " "
+                        + MessageFormat.format(RESBUNDLE.getString("versionLabel"), RESBUNDLE.getString("appVersion")));
                 System.out.println();
             }
 
