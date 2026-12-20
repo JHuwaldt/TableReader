@@ -43,7 +43,7 @@ Version control: this project is a git repository (`main`, GitHub `JHuwaldt/Tabl
 ## Gotchas
 
 - Several readers temporarily call `Locale.setDefault(Locale.US)` while reading and writing, so number formatting is not thread-safe.
-- FDA files use fixed-width fields, so FDA round trips are lossy by design. CSV, POST and POST 2 round trips are exact; OTIS keeps only about 6 digits; NASA files have fixed 10-character columns, so a value that does not fit (for example 1234567890) is refused when writing instead of being cut off.
+- FDA files use fixed-width fields, so FDA round trips are lossy by design. CSV, POST, POST 2 and OTIS round trips are exact; NASA files have fixed 10-character columns, so a value that does not fit (for example 1234567890) is refused when writing instead of being cut off.
 - Names that a format can't hold are changed when writing: spaces, commas and `=` become `_` in FDA and POST 2, and commas become `_` in CSV. POST refuses tables with more than 3 dimensions. POST 2 refuses sub-tables whose breakpoints differ (a `Float64Table` has one set per dimension).
 - OTIS and POST both claim `.dat` files: POST and POST 2 answer `YES` from the file contents, while OTIS answers `MAYBE` from the extension.
 - `build.xml` excludes `*/.java` when it probably means `**/*.java`, so source files are included in the jar. This is harmless.

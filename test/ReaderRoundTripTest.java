@@ -32,7 +32,7 @@ class ReaderRoundTripTest {
     static Stream<Object[]> writableFormats() {
         return Stream.of(new Object[]{"CSVReader", 1e-12}, new Object[]{"POSTTableReader", 1e-7},
                 new Object[]{"POST2TableReader", 1e-12}, new Object[]{"FDAReader", 1e-6},
-                new Object[]{"NASAReader", 1e-5}, new Object[]{"OTISTableReader", 1e-5});
+                new Object[]{"NASAReader", 1e-5}, new Object[]{"OTISTableReader", 0.0});
     }
 
     @ParameterizedTest
@@ -43,6 +43,15 @@ class ReaderRoundTripTest {
             assertEquals(1, back.size(), f.getName());
             ReaderTestSupport.assertSameTable(t, back.get(0), 1e-12);
         }
+    }
+
+    /** OTIS files are free format, so full double precision must survive. */
+    @org.junit.jupiter.api.Test
+    void otisKeepsFullPrecision() throws Exception {
+        Float64Table t = Float64Table.valueOf("CD", "M", new double[]{0.1, 1.0 / 3.0, 2e-9, 12345678.123456789},
+                new double[]{Math.PI, -1e-7, 123456.7890123457, 1e22});
+        Float64Table b = ReaderTestSupport.roundTrip("OTISTableReader", t).get(0);
+        ReaderTestSupport.assertSameTable(t, b, 0.0);
     }
 
     @ParameterizedTest

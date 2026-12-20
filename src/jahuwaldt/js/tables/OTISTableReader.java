@@ -767,7 +767,7 @@ public class OTISTableReader implements FTableReader {
             int icol = 1;
             for (int j = 0; j < numBP; ++j) {
                 double bp = dimBreakpoints.getValue(j);
-                out.printf("%10g ", bp);
+                out.print(formatNumber(bp));
                 if (icol == MAX_COLUMNS) {
                     out.println();
                     icol = 0;
@@ -786,6 +786,19 @@ public class OTISTableReader implements FTableReader {
 
         //  Put a blank line in.
         out.println(COMMENT);
+    }
+
+    /**
+     * Format a number for output. The shortest text that reads back as exactly the same
+     * double is used (OTIS files are free format), padded to a minimum width of 10 and
+     * followed by a space.
+     */
+    private static String formatNumber(double value) {
+        String s = Double.toString(value);
+        StringBuilder buf = new StringBuilder(12);
+        for (int i = s.length(); i < 10; ++i)
+            buf.append(' ');
+        return buf.append(s).append(' ').toString();
     }
 
     /**
@@ -837,7 +850,7 @@ public class OTISTableReader implements FTableReader {
         for (int i = 0; i < length; ++i) {
             indep.set(0, Integer64.valueOf(i));     //  indep[0] = i;
             double value = depData.getValue(indep);
-            out.printf("%10g ", value);
+            out.print(formatNumber(value));
             if (icol == MAX_COLUMNS) {
                 out.println();
                 icol = 0;
