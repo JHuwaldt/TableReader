@@ -54,6 +54,33 @@ class ReaderRoundTripTest {
         ReaderTestSupport.assertSameTable(t, b, 0.0);
     }
 
+    /** OTIS and ODIE can't read long lines, so long rows of full precision numbers must wrap. */
+    @Test
+    void otisLargeTableKeepsLinesShort() throws Exception {
+        //  Values that need as many characters as a double can take.
+        double[] mach = new double[25], alpha = new double[37], beta = new double[3];
+        for (int i = 0; i < mach.length; ++i)
+            mach[i] = (i + 1) / 7.0;
+        for (int j = 0; j < alpha.length; ++j)
+            alpha[j] = (j - 18) * Math.PI;
+        for (int k = 0; k < beta.length; ++k)
+            beta[k] = (k + 1) * 1.2345678901234567e-300;
+        double[][][] d = new double[mach.length][alpha.length][beta.length];
+        for (int i = 0; i < mach.length; ++i)
+            for (int j = 0; j < alpha.length; ++j)
+                for (int k = 0; k < beta.length; ++k)
+                    d[i][j][k] = -Math.sqrt(i * 1000 + j * 10 + k + 2) * 1e-200;
+        Float64Table t = Float64Table.valueOf("CD", new String[]{"M", "A", "B"}, mach, alpha, beta, d);
+
+        byte[] file = ReaderTestSupport.write("OTISTableReader", t);
+        for (String line : new String(file, "US-ASCII").split("\\r?\\n"))
+            assertTrue(line.length() <= 130, line.length() + " character line: " + line);
+
+        FTableList back = ReaderTestSupport.read("OTISTableReader", file);
+        assertEquals(1, back.size());
+        ReaderTestSupport.assertSameTable(t, back.get(0), 0.0);
+    }
+
     @ParameterizedTest
     @MethodSource("writableFormats")
     void oneDimensionalTable(String fmt, double tol) throws Exception {

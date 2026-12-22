@@ -1,7 +1,7 @@
 README for:  Table Reader
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.14.0
-Date:  December 20, 2026
+Version:  1.14.1
+Date:  December 22, 2026
 Web site:  https://github.com/JHuwaldt/TableReader
 
 
@@ -40,6 +40,9 @@ After that the application should start with a double-click.  You can also drag 
 
 
 Revision History:
+Version: 1.14.1 22-DEC-2026
+* OTIS table files are now written with no line longer than 130 characters. Version 1.14.0 could write much longer lines of numbers, which OTIS and its ODIE utility cannot read.
+
 Version: 1.14.0 20-DEC-2026
 * Saving a file now never damages an existing file if something goes wrong while writing it.
 * Editing a cell in the table view now keeps every digit that was typed, and copying from the table view copies values at full precision. Only the display is rounded.

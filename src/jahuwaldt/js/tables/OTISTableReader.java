@@ -82,6 +82,10 @@ public class OTISTableReader implements FTableReader {
     //  Wrap output after this many columns of numbers.
     private static final int MAX_COLUMNS = 10;
 
+    //  Also wrap a line of numbers before it gets this long. OTIS and ODIE read lines
+    //  of no more than 132 characters and fail on longer ones.
+    private static final int MAX_LINE_LENGTH = 130;
+
     //  The max. character length for parameters.
     private static final int MAX_CHAR = 30;
 
@@ -764,18 +768,10 @@ public class OTISTableReader implements FTableReader {
             //  Write out the breakpoints for this dimension.
             Float64Vector dimBreakpoints = table.getBreakpoints(i);
             breakpoints.add(dimBreakpoints);
-            int icol = 1;
-            for (int j = 0; j < numBP; ++j) {
-                double bp = dimBreakpoints.getValue(j);
-                out.print(formatNumber(bp));
-                if (icol == MAX_COLUMNS) {
-                    out.println();
-                    icol = 0;
-                }
-                ++icol;
-            }
-            if (icol != 1)
-                out.println();      //  Output a line feed if necessary.
+            double[] values = new double[numBP];
+            for (int j = 0; j < numBP; ++j)
+                values[j] = dimBreakpoints.getValue(j);
+            writeNumbers(out, values);
         }
 
         //  Recursively write out the dependent data.
@@ -846,19 +842,33 @@ public class OTISTableReader implements FTableReader {
             Float64NDimArray depData, int length) throws IOException {
 
         // Loop over all the breakpoints in the last independent (the array) and write the array.
-        int icol = 1;
+        double[] values = new double[length];
         for (int i = 0; i < length; ++i) {
             indep.set(0, Integer64.valueOf(i));     //  indep[0] = i;
-            double value = depData.getValue(indep);
-            out.print(formatNumber(value));
-            if (icol == MAX_COLUMNS) {
-                out.println();
-                icol = 0;
-            }
-            ++icol;
+            values[i] = depData.getValue(indep);
         }
-        if (icol != 1)
-            out.println();      //  Output a line feed if necessary.
+        writeNumbers(out, values);
+    }
+
+    /**
+     * Write out an array of numbers, wrapping after MAX_COLUMNS numbers or before a line
+     * would be longer than MAX_LINE_LENGTH characters. Always ends with a line feed.
+     */
+    private static void writeNumbers(PrintWriter out, double[] values) {
+        int columns = 0, lineLength = 0;
+        for (double value : values) {
+            String text = formatNumber(value);
+            if (columns == MAX_COLUMNS || (columns > 0 && lineLength + text.length() > MAX_LINE_LENGTH)) {
+                out.println();
+                columns = 0;
+                lineLength = 0;
+            }
+            out.print(text);
+            ++columns;
+            lineLength += text.length();
+        }
+        if (columns > 0)
+            out.println();
     }
 
 }
