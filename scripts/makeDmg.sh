@@ -1,6 +1,6 @@
 #!/bin/sh
 # Makes a compressed disk image whose Finder window shows 100x100 icons.
-# Adapted from scripts/makeDmg.sh in the Wing Geometry project.
+# Adapted from makeDmg.sh in the Wing Geometry project.
 # Usage: makeDmg.sh <source folder> <volume name> <output.dmg> <app name>
 # The source folder holds the app, an Applications link, README.txt, Licenses
 # and Sample Data.

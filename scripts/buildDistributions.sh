@@ -1,5 +1,7 @@
 #!/bin/sh
 # Script used to collect together and archive the various distributions.
+# It works from the project folder whatever the current directory is.
+cd "$(dirname "$0")/.." || exit 1
 
 # The MacOS distribution can only be created on a MacOS platform
 # but this can be commented out for running this on other platforms.
@@ -75,4 +77,4 @@ cp -R dist/"Table Reader.app" $DEST_DIR/"Table Reader.app"
 ln -s /Applications $DEST_DIR/Applications
 cp README.txt $DEST_DIR/.
 cp -r dist/TableReader_Windows/Sample\ Data $DEST_DIR/Sample\ Data
-./makeDmg.sh $DEST_DIR "Table Reader" dist/$DEST_FILE_PFX.dmg "Table Reader.app"
+scripts/makeDmg.sh $DEST_DIR "Table Reader" dist/$DEST_FILE_PFX.dmg "Table Reader.app"
